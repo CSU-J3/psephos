@@ -7,6 +7,7 @@ import { Grade } from "@/components/Grade";
 import { Timeline } from "@/components/Timeline";
 import { MergeNote } from "@/components/MergeNote";
 import { latestNote, ledgerNote } from "@/lib/merge-notes";
+import { partiesOf } from "@/lib/parties";
 
 // Live Turso per request, no build-time dependency -- same as home.
 export const dynamic = "force-dynamic";
@@ -28,6 +29,8 @@ export default async function CasePage({
   // Timelines stay separate: folding the district items into the appeal would misdate it.
   const successor = c.superseded_by ? await getCaseRef(c.superseded_by) : null;
   const predecessor = await getPredecessorRef(case_id);
+  // The caption the heading shows, split: never the stored columns (lib/parties.ts).
+  const parties = partiesOf(c.caption);
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-12">
@@ -55,9 +58,9 @@ export default async function CasePage({
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-neutral-400">
           {c.court && <span>{c.court}</span>}
           {c.docket_number && <span className="font-mono">{c.docket_number}</span>}
-          {c.plaintiff && c.defendant && (
+          {parties && (
             <span>
-              {c.plaintiff} v. {c.defendant}
+              {parties[0]} v. {parties[1]}
             </span>
           )}
         </div>

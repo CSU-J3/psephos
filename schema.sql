@@ -109,6 +109,13 @@ CREATE TABLE IF NOT EXISTS bill_relations (
 CREATE TABLE IF NOT EXISTS cases (
     case_id         TEXT PRIMARY KEY,        -- courtlistener docket id, or slug if seeded by hand
     caption         TEXT NOT NULL,
+    -- DISPLAY CAPTIONS (shape ruled 2026-09-27, built 2026-10-05 before the EO 14248 seeds,
+    -- ruling 4). `caption` stays CourtListener's case_name, verbatim. This is the one
+    -- exception, written from a config seed's `display_caption` by upsert_case on every run
+    -- and NULL where the seed sets none; the page reads COALESCE(display_caption, caption).
+    -- Never title-cased in code: the seed carries the words (NAACP, DSCC and USPS would
+    -- break). Migrated onto the live table by db._MIGRATIONS.
+    display_caption TEXT,
     court           TEXT,
     docket_number   TEXT,
     filed_at        TEXT,

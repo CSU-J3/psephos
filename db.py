@@ -416,6 +416,8 @@ _MIGRATIONS = [
     ("items", "display_summary", "TEXT"),
     ("items", "display_at", "TEXT"),
     ("items", "updated_at", "TEXT"),
+    # Display captions (2026-10-05): the page's caption where a config seed sets one.
+    ("cases", "display_caption", "TEXT"),
 ]
 
 

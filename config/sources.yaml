@@ -476,6 +476,14 @@ litigation:
     # subject line), so they state docket facts only; this page's bookkeeping sits in
     # these comments. A note edited after its first bind writes a second B2 row.
     #
+    # DISPLAY CAPTIONS (shape ruled 2026-09-27, built 2026-10-05). The stored caption is
+    # CourtListener's case_name, verbatim, and the page shows a seed's `display_caption` in
+    # its place where one is set. A seed sets one where CourtListener's caption is in
+    # capitals, or where two different suits would otherwise read alike; a suit's appeals
+    # carry its display caption. The words are written here, never title-cased in code.
+    # tests/test_display_captions.py holds the class to both: no counted suit's caption in
+    # capitals, and no two counted suits alike.
+    #
     # THE ORDER IS THE WALK PLAN. The 30-request full-walk budget is checked before each
     # walk, never during one. The first run walks 1:26-cv-11549 (19 pages) and
     # 1:26-cv-11581 (12) and defers the rest; all seven bind on it. The second walks
@@ -496,6 +504,7 @@ litigation:
         implementation. The Sep 4 preliminary injunction against the Postal Service's
         final rule issued here jointly with 1:26-cv-13917.
     - caption: State of California v. Trump
+      display_caption: State of California v. Trump (2026)
       docket_number: 1:26-cv-11581
       court: D. Mass.
       court_id: mad
@@ -534,6 +543,7 @@ litigation:
     # Held and not counted; 26-1779 is carried on this lead (the 26-5301 precedent,
     # ruled 2026-09-27 in 26-1779's place).
     - caption: State of California v. Trump (1st Cir.)
+      display_caption: State of California v. Trump (2026)
       docket_number: 26-1774
       court: First Circuit
       court_id: ca1
@@ -546,6 +556,7 @@ litigation:
         followed through this docket. The Supreme Court's Aug 24 stay (No. 26A124) came
         on this appeal.
     - caption: National Association for the Advancement of Colored People v. Donald J. Trump
+      display_caption: National Association for the Advancement of Colored People v. Donald J. Trump
       docket_number: 1:26-cv-01151
       court: D.D.C.
       court_id: dcd
@@ -570,6 +581,7 @@ litigation:
           quote: "The following cases have been consolidated with this case: 26cv1132, 26cv1151"
         ruled: "Corey, 2026-09-29"
     - caption: DSCC v. Trump
+      display_caption: DSCC v. Trump
       docket_number: 1:26-cv-01114
       court: D.D.C.
       court_id: dcd
@@ -581,6 +593,7 @@ litigation:
         vires and void. The D.C. Circuit issued a decision in the case on Jul 28
         (2026 WL 2168617).
     - caption: League of United Latin American Citizens v. Executive Office of the President (2026)
+      display_caption: League of United Latin American Citizens v. Executive Office of the President (2026)
       docket_number: 1:26-cv-01132
       court: D.D.C.
       court_id: dcd

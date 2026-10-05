@@ -468,7 +468,7 @@ export async function getBillTimeline(billId: string): Promise<TimelineItem[]> {
 // Cases. `cases` already stores the latest entry; most-recently-moved first.
 export async function getCases(): Promise<Case[]> {
   const rs = await db.execute(
-    `SELECT case_id, caption, court, docket_number, status, category,
+    `SELECT case_id, COALESCE(display_caption, caption) AS caption, court, docket_number, status, category,
             filed_at, latest_entry_at, source_url, plaintiff, defendant, superseded_by
      FROM cases
      ORDER BY COALESCE(latest_entry_at, filed_at) DESC, case_id`,
@@ -479,7 +479,7 @@ export async function getCases(): Promise<Case[]> {
 // One case by id (CourtListener numeric id or a hand-seeded slug), or null.
 export async function getCase(caseId: string): Promise<Case | null> {
   const rs = await db.execute({
-    sql: `SELECT case_id, caption, court, docket_number, status, category,
+    sql: `SELECT case_id, COALESCE(display_caption, caption) AS caption, court, docket_number, status, category,
                  filed_at, latest_entry_at, source_url, plaintiff, defendant, superseded_by
           FROM cases WHERE case_id = ?`,
     args: [caseId],
@@ -490,7 +490,8 @@ export async function getCase(caseId: string): Promise<Case | null> {
 // The successor: the row this case names via superseded_by. Court + docket only.
 export async function getCaseRef(caseId: string): Promise<CaseRef | null> {
   const rs = await db.execute({
-    sql: `SELECT case_id, caption, court, docket_number FROM cases WHERE case_id = ?`,
+    sql: `SELECT case_id, COALESCE(display_caption, caption) AS caption, court, docket_number
+          FROM cases WHERE case_id = ?`,
     args: [caseId],
   });
   return firstOrNull(rs.rows, toCaseRef);
@@ -499,7 +500,8 @@ export async function getCaseRef(caseId: string): Promise<CaseRef | null> {
 // The predecessor: the row whose superseded_by names this case. Reverse of the column.
 export async function getPredecessorRef(caseId: string): Promise<CaseRef | null> {
   const rs = await db.execute({
-    sql: `SELECT case_id, caption, court, docket_number FROM cases WHERE superseded_by = ?`,
+    sql: `SELECT case_id, COALESCE(display_caption, caption) AS caption, court, docket_number
+          FROM cases WHERE superseded_by = ?`,
     args: [caseId],
   });
   return firstOrNull(rs.rows, toCaseRef);
@@ -961,7 +963,7 @@ export const getTimelineEntries = unstable_cache(
                    CASE WHEN ${outletPredicate("i.outlet")} THEN '2'
                         ELSE i.admiralty_info END AS admiralty_info,
                    i.bill_id, i.case_id, i.state_bill_id,
-                   c.caption AS c_caption, c.court AS c_court,
+                   COALESCE(c.display_caption, c.caption) AS c_caption, c.court AS c_court,
                    c.docket_number AS c_docket, c.status AS c_status,
                    s.case_id AS s_case_id, s.court AS s_court,
                    s.docket_number AS s_docket,
@@ -1220,7 +1222,8 @@ function toDocketRow(r: Row): DocketRow {
  *  category and plaintiff; nothing here decides that. */
 export async function getDocketRows(): Promise<DocketRow[]> {
   const rs = await db.execute(
-    `SELECT case_id, state, caption, court, status, superseded_by, plaintiff, category
+    `SELECT case_id, state, COALESCE(display_caption, caption) AS caption, court, status,
+            superseded_by, plaintiff, category
      FROM cases
      ORDER BY state, case_id`,
   );
@@ -1232,8 +1235,8 @@ export async function getCampaignRows(): Promise<CampaignRow[]> {
     // One scalar subquery per row on a query that already returns ~40. Counted in
     // SQL rather than joined and grouped: a LEFT JOIN on case_entries would fan the
     // result out to one row per docket entry (4,594 of them) to recover 46 integers.
-    `SELECT case_id, state, caption, court, docket_number, status, filed_at,
-            latest_entry_at, status_checked_at, superseded_by, source_url,
+    `SELECT case_id, state, COALESCE(display_caption, caption) AS caption, court, docket_number,
+            status, filed_at, latest_entry_at, status_checked_at, superseded_by, source_url,
             (SELECT COUNT(*) FROM record_entries e WHERE e.case_id = cases.case_id)
               AS entry_count
      FROM cases

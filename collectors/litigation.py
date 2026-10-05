@@ -372,6 +372,15 @@ def upsert_case(conn, case_id: str, seed: dict, docket: dict | None) -> str | No
     row = {
         "case_id": case_id,
         "caption": caption,
+        # THE PAGE'S CAPTION WHERE A SEED SETS ONE (display captions, shape ruled
+        # 2026-09-27, built 2026-10-05). Seed-derived like court and category, so it is
+        # written every run, fresh resolve or reuse, and a seed that drops it clears it.
+        # `caption` above stays CourtListener's case_name; the page reads
+        # COALESCE(display_caption, caption). Never title-cased here: the seed carries the
+        # words. A tracker row writes NULL, so an override on a docket the tracker also
+        # lists would be cleared by the tracker's later write; tests/test_display_captions.py
+        # refuses that pairing.
+        "display_caption": (seed.get("display_caption") or "").strip() or None,
         # COURT AND DOCKET_NUMBER COME STRAIGHT OFF THE SEED, NEVER OFF THE DOCKET,
         # and three separate things depend on that being true. It reads like a
         # detail and it is load-bearing, so changing it means changing them:
