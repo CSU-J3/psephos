@@ -82,6 +82,16 @@
   {
     "channel": "news",
     "grade": "C3",
+    "id": 173803,
+    "kind": "item",
+    "occurred_at": "2025-06-30T07:00:00+00:00",
+    "source_id": "google-news",
+    "source_url": "https://news.google.com/rss/articles/CBMickFVX3lxTE53U2Rsc05DT0lDQS12UTZxQ1Fjc09hbzB1b242WlZpY3ZheW5JUHV6NU0wZVpkaDFQN1dXMkptcWRPNGsyZk0yOUxmV1lJRTRXNUR2Ym4wa2NNSVFXVE1zcVlIdjBWQVYtUk54QkRUc19UUQ?oc=5",
+    "title": "Federal Court Rejects Much of the Election Executive Order - States United Democracy Center"
+  },
+  {
+    "channel": "news",
+    "grade": "C3",
     "id": 838,
     "kind": "item",
     "occurred_at": "2025-09-04T07:00:00+00:00",
