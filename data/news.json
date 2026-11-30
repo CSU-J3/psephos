@@ -15178,5 +15178,25 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/with-a-new-trifecta-wisconsin-democrats-set-their-sights-on-pro-voting-changes",
     "title": "With a new trifecta, Wisconsin Democrats set their sights on pro-voting changes"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 174926,
+    "kind": "item",
+    "occurred_at": "2026-11-30T11:00:00+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/pennsylvania/2026/11/30/sure-voter-registration-system-upgrade-2027-launch",
+    "title": "Pennsylvania making progress toward goal of new voter registration system in 2027"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 174927,
+    "kind": "item",
+    "occurred_at": "2026-11-30T18:30:26+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/mississippi-governor-targets-state-supreme-court-for-redistricting-in-special-session",
+    "title": "Mississippi governor targets state Supreme Court for redistricting in special session"
   }
 ]
