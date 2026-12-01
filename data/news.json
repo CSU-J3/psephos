@@ -15228,5 +15228,35 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/top-house-goper-alleges-possible-ballot-harvesting-because-some-voters-were-named-mohammed-and-abdul",
     "title": "Top House GOPer alleges possible ‘ballot harvesting’ because some voters were named ‘Mohammed’ and ‘Abdul’"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 175630,
+    "kind": "item",
+    "occurred_at": "2026-12-01T11:00:00+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/pennsylvania/2026/12/01/write-in-votes-workload-election-officials",
+    "title": "James Bond, Peter Griffin, and a ham sandwich all got votes in Pennsylvania’s 2026 elections"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 175631,
+    "kind": "item",
+    "occurred_at": "2026-12-01T15:49:41+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/trump-nominates-louie-gohmert-who-attempted-to-overturn-2020-election-for-top-texas-u-s-attorney",
+    "title": "Trump nominates Louie Gohmert, who attempted to overturn 2020 election, for top Texas U.S. attorney"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 175632,
+    "kind": "item",
+    "occurred_at": "2026-12-01T15:53:21+00:00",
+    "source_id": "bolts",
+    "source_url": "https://boltsmag.org/oklahoma-county-jail-funding",
+    "title": "After Voters Reject New Jail Funding, An Uncertain Future for One of the Nation’s Deadliest Lockups"
   }
 ]
