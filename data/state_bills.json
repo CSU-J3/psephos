@@ -30590,8 +30590,8 @@
   {
     "bill_number": "HB503",
     "is_vehicle": false,
-    "last_action": "Referred to committee: Ways and Means",
-    "last_action_at": "2026-03-04T00:00:00",
+    "last_action": "Reported - Amended: Ways and Means",
+    "last_action_at": "2026-12-01T00:00:00",
     "session": "136th General Assembly",
     "state": "OH",
     "state_bill_id": "2045954",
@@ -30656,6 +30656,16 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/OH/bill/HB503/2025",
         "title": "OH HB503: Referred to committee: Ways and Means"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 175875,
+        "kind": "item",
+        "occurred_at": "2026-12-01T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/OH/bill/HB503/2025",
+        "title": "OH HB503: Reported - Amended: Ways and Means"
       }
     ],
     "title": "Regards voter approval of municipal income tax reciprocity credit",
@@ -47510,5 +47520,53 @@
     ],
     "title": "Permanent early voting list",
     "url": "https://legiscan.com/AZ/bill/SB1001/2027"
+  },
+  {
+    "bill_number": "HB1291",
+    "is_vehicle": false,
+    "last_action": "Filed",
+    "last_action_at": "2026-11-30T00:00:00",
+    "session": "90th Legislature Regular Session",
+    "state": "TX",
+    "state_bill_id": "2164572",
+    "status": "1",
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 175867,
+        "kind": "item",
+        "occurred_at": "2026-11-30T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/TX/bill/HB1291/2027",
+        "title": "TX HB1291: Filed"
+      }
+    ],
+    "title": "Relating to the use of preferential voting in certain elections.",
+    "url": "https://legiscan.com/TX/bill/HB1291/2027"
+  },
+  {
+    "bill_number": "SB1010",
+    "is_vehicle": false,
+    "last_action": "Prefile",
+    "last_action_at": "2026-12-01T00:00:00",
+    "session": "Fifty-eighth Legislature - First Regular Session (2027)",
+    "state": "AZ",
+    "state_bill_id": "2164758",
+    "status": null,
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 175868,
+        "kind": "item",
+        "occurred_at": "2026-12-01T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/AZ/bill/SB1010/2027",
+        "title": "AZ SB1010: Prefile"
+      }
+    ],
+    "title": "HOA voting; elections; ballot measures",
+    "url": "https://legiscan.com/AZ/bill/SB1010/2027"
   }
 ]

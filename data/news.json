@@ -15258,5 +15258,65 @@
     "source_id": "bolts",
     "source_url": "https://boltsmag.org/oklahoma-county-jail-funding",
     "title": "After Voters Reject New Jail Funding, An Uncertain Future for One of the Nation’s Deadliest Lockups"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 175864,
+    "kind": "item",
+    "occurred_at": "2026-12-01T18:17:34+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/voting-rights-group-sues-doj-for-records-on-prosecutor-leading-trumps-election-denial-probes",
+    "title": "Voting rights group sues DOJ for records on prosecutor leading Trump’s election denial probes"
+  },
+  {
+    "channel": "news",
+    "grade": "C3",
+    "id": 175865,
+    "kind": "item",
+    "occurred_at": "2026-12-01T19:01:41+00:00",
+    "source_id": "google-news",
+    "source_url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPcVlpenRmY051TUJONkJuYlp6T1UxLUtLZlJEV1gwbGdnZ1otQm5lR19FdTFiWTRUbUV3M3l5YUlEZzNMZkpLd3R1RVFDSm9ETFNpTi04Znh3dE9zVjU0Nkk0M19zejVidGI2eGJCZ3V0bnFYNHJnWk5CLXVYLWJJNWVfcEpqdw?oc=5",
+    "title": "🚨 Southern Coalition for Social Justice v. DOJ - Democracy Docket"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 175863,
+    "kind": "item",
+    "occurred_at": "2026-12-01T19:10:53+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/schumer-evades-question-on-ending-filibuster-after-being-elected-democratic-senate-leader",
+    "title": "Schumer evades question on ending filibuster after being elected Democratic Senate leader"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 175862,
+    "kind": "item",
+    "occurred_at": "2026-12-01T20:42:00+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/a-trump-appointee-claimed-voter-fraud-is-rampant-he-also-illegally-registered-to-vote-a-watchdog-alleges",
+    "title": "A Trump appointee claimed voter fraud is ‘rampant.’ He also illegally registered to vote, a watchdog alleges"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 175861,
+    "kind": "item",
+    "occurred_at": "2026-12-01T22:26:52+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/top-republican-who-went-on-racist-rant-has-spent-years-falsely-attacking-minnesotas-elections",
+    "title": "Top Republican who went on racist rant has spent years falsely attacking Minnesota’s elections"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 175860,
+    "kind": "item",
+    "occurred_at": "2026-12-01T22:27:55+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/ohio-county-discovers-uncounted-ballots-changing-state-house-race-results-after-certification",
+    "title": "Ohio county discovers uncounted ballots, changing state House race results after certification"
   }
 ]
