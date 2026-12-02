@@ -27376,7 +27376,7 @@
     "date_terminated": null,
     "defendant": "Jared DeMarinis",
     "docket_number": "26-1878",
-    "entry_count": 134,
+    "entry_count": 135,
     "entry_moves": [
       {
         "entries": [
@@ -27397,7 +27397,7 @@
       }
     ],
     "filed_at": "2026-07-13T00:00:00",
-    "latest_entry_at": "2026-11-30T00:00:00",
+    "latest_entry_at": "2026-12-02T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73608654/united-states-v-jared-demarinis/",
     "state": "Maryland",
@@ -28801,7 +28801,7 @@
     "date_terminated": null,
     "defendant": "Lieutenant Governor and Secretary of State of New",
     "docket_number": "26-3085",
-    "entry_count": 45,
+    "entry_count": 55,
     "entry_moves": [
       {
         "kind": "merge",
@@ -28814,7 +28814,7 @@
       }
     ],
     "filed_at": "2026-08-20T00:00:00",
-    "latest_entry_at": "2026-10-06T00:00:00",
+    "latest_entry_at": "2026-12-02T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/74676722/united-states-v-lieutenant-governor-and-secretary-of-state-of-new/",
     "state": "New Jersey",
@@ -28871,6 +28871,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/74676722/45/united-states-v-lieutenant-governor-and-secretary-of-state-of-new/",
         "title": "United States v. New Jersey: TEXT ORDER (Clerk) granting motion by Appellee Lieutenant Governor and Secretary of State of New Jersey for extension of time to file answering brief until 11/27/2026. In accordanc"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 176362,
+        "kind": "item",
+        "occurred_at": "2026-12-01T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74676722/58/united-states-v-lieutenant-governor-and-secretary-of-state-of-new/",
+        "title": "United States v. New Jersey: TEXT ORDER (Clerk) directing Attorney Uzoma N. Nkwonta, Esq. for Intervenor-appellee Make the Road New Jersey, Jamie Ding and Danielle Litwak to submit corrected paper copies of th"
       }
     ]
   },
@@ -30576,7 +30586,7 @@
     "date_terminated": null,
     "defendant": "Kris Warner",
     "docket_number": "26-2262",
-    "entry_count": 18,
+    "entry_count": 19,
     "entry_moves": [
       {
         "entries": [
@@ -30597,7 +30607,7 @@
       }
     ],
     "filed_at": null,
-    "latest_entry_at": "2026-12-01T00:00:00",
+    "latest_entry_at": "2026-12-02T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/74793201/united-states-v-kris-warner/",
     "state": "West Virginia",
@@ -30633,6 +30643,16 @@
         "occurred_at": "2026-12-01T00:00:00",
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/74793201/26/united-states-v-kris-warner/",
+        "title": "United States v. West Virginia: Order filed"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 176374,
+        "kind": "item",
+        "occurred_at": "2026-12-02T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74793201/28/united-states-v-kris-warner/",
         "title": "United States v. West Virginia: Order filed"
       }
     ]

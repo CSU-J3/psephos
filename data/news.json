@@ -15318,5 +15318,35 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/ohio-county-discovers-uncounted-ballots-changing-state-house-race-results-after-certification",
     "title": "Ohio county discovers uncounted ballots, changing state House race results after certification"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 176553,
+    "kind": "item",
+    "occurred_at": "2026-12-02T16:44:34+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/wisconsin-gerrymander-foes-ask-top-state-court-to-delay-congressional-map-decision",
+    "title": "Wisconsin gerrymander foes ask top state court to delay congressional map decision"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 176552,
+    "kind": "item",
+    "occurred_at": "2026-12-02T19:31:23+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/ohio-county-explains-how-2500-uncounted-ballots-flipped-closely-watched-state-house-race",
+    "title": "Ohio county explains how 2,500 uncounted ballots flipped closely watched state House race"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 176551,
+    "kind": "item",
+    "occurred_at": "2026-12-02T20:53:45+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/new-hampshires-new-election-chief-vows-to-help-students-vote-after-legislature-boots-gop-incumbent",
+    "title": "New Hampshire’s new election chief vows to help students vote after legislature boots GOP incumbent"
   }
 ]
