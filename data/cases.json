@@ -26599,9 +26599,9 @@
     "date_terminated": null,
     "defendant": "Trump",
     "docket_number": "26-1774",
-    "entry_count": 65,
+    "entry_count": 66,
     "filed_at": "2026-07-02T00:00:00",
-    "latest_entry_at": "2026-11-18T00:00:00",
+    "latest_entry_at": "2026-11-20T00:00:00",
     "plaintiff": "State of California",
     "source_url": "https://www.courtlistener.com/docket/73568304/state-of-california-v-trump/",
     "state": null,
@@ -26818,6 +26818,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73568304/00108539490/state-of-california-v-trump/",
         "title": "State of California v. Trump (1st Cir.): MOTION to dismiss case filed by Appellants State of Alabama, State of Florida, State of Indiana, State of Kansas, State of Louisiana, State of Missouri, State of Montana, State of "
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 177028,
+        "kind": "item",
+        "occurred_at": "2026-11-20T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73568304/00108540948/state-of-california-v-trump/",
+        "title": "State of California v. Trump (1st Cir.): MOTION to dismiss or for summary disposition filed by Appellants Frank J. Bisignano, Todd Blanche, DHS, Derek T. Kan, Amber McReynolds, Markwayne Mullin, SSA, David Steiner, Ronald"
       }
     ]
   },
@@ -26829,7 +26839,7 @@
     "date_terminated": null,
     "defendant": "Secretary Commonwealth of Pennsylvania",
     "docket_number": "26-2684",
-    "entry_count": 81,
+    "entry_count": 82,
     "entry_moves": [
       {
         "entries": [
@@ -26867,7 +26877,7 @@
       }
     ],
     "filed_at": "2026-07-07T00:00:00",
-    "latest_entry_at": "2026-12-02T00:00:00",
+    "latest_entry_at": "2026-12-03T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73582123/united-states-v-secretary-commonwealth-of-pennsylvania/",
     "state": "Pennsylvania",
@@ -30606,7 +30616,7 @@
     "date_terminated": null,
     "defendant": "Kris Warner",
     "docket_number": "26-2262",
-    "entry_count": 19,
+    "entry_count": 28,
     "entry_moves": [
       {
         "entries": [
@@ -30663,7 +30673,7 @@
         "occurred_at": "2026-12-01T00:00:00",
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/74793201/26/united-states-v-kris-warner/",
-        "title": "United States v. West Virginia: Order filed"
+        "title": "United States v. West Virginia: ORDER filed granting filing of amicus curiae brief (Historians J. Morgan Kousser, Orville Vernon Burton, and James Peyton McCrary). Disclosure Statement filed (if corporate amicus)"
       },
       {
         "channel": "litigation",
@@ -30673,7 +30683,7 @@
         "occurred_at": "2026-12-02T00:00:00",
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/74793201/28/united-states-v-kris-warner/",
-        "title": "United States v. West Virginia: Order filed"
+        "title": "United States v. West Virginia: ORDER filed granting filing of amicus curiae brief (Lawyers' Committee for Civil Rights Under Law, National Urban League, League of United Latin American Citizens, and Asian Law Ca"
       }
     ]
   },
