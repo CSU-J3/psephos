@@ -47568,5 +47568,77 @@
     ],
     "title": "HOA voting; elections; ballot measures",
     "url": "https://legiscan.com/AZ/bill/SB1010/2027"
+  },
+  {
+    "bill_number": "HB1365",
+    "is_vehicle": false,
+    "last_action": "Filed",
+    "last_action_at": "2026-12-02T00:00:00",
+    "session": "90th Legislature Regular Session",
+    "state": "TX",
+    "state_bill_id": "2165843",
+    "status": "1",
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 176785,
+        "kind": "item",
+        "occurred_at": "2026-12-02T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/TX/bill/HB1365/2027",
+        "title": "TX HB1365: Filed"
+      }
+    ],
+    "title": "Relating to electronic voter registration.",
+    "url": "https://legiscan.com/TX/bill/HB1365/2027"
+  },
+  {
+    "bill_number": "HJR83",
+    "is_vehicle": false,
+    "last_action": "Filed",
+    "last_action_at": "2026-12-02T00:00:00",
+    "session": "90th Legislature Regular Session",
+    "state": "TX",
+    "state_bill_id": "2165844",
+    "status": "1",
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 176786,
+        "kind": "item",
+        "occurred_at": "2026-12-02T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/TX/bill/HJR83/2027",
+        "title": "TX HJR83: Filed"
+      }
+    ],
+    "title": "Proposing a constitutional amendment establishing the Texas Redistricting Commission to redistrict the Texas Legislature, Texas congressional districts, and State Board of Education districts and revising procedures for redistricting.",
+    "url": "https://legiscan.com/TX/bill/HJR83/2027"
+  },
+  {
+    "bill_number": "HB1364",
+    "is_vehicle": false,
+    "last_action": "Filed",
+    "last_action_at": "2026-12-02T00:00:00",
+    "session": "90th Legislature Regular Session",
+    "state": "TX",
+    "state_bill_id": "2165860",
+    "status": "1",
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 176784,
+        "kind": "item",
+        "occurred_at": "2026-12-02T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/TX/bill/HB1364/2027",
+        "title": "TX HB1364: Filed"
+      }
+    ],
+    "title": "Relating to the Texas Redistricting Commission.",
+    "url": "https://legiscan.com/TX/bill/HB1364/2027"
   }
 ]

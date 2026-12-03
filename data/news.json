@@ -15348,5 +15348,25 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/new-hampshires-new-election-chief-vows-to-help-students-vote-after-legislature-boots-gop-incumbent",
     "title": "New Hampshire’s new election chief vows to help students vote after legislature boots GOP incumbent"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 176780,
+    "kind": "item",
+    "occurred_at": "2026-12-02T22:50:12+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/mississippi-gop-targets-sole-black-supreme-court-district-in-new-gerrymander",
+    "title": "Mississippi GOP targets sole Black Supreme Court district in new gerrymander"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 176779,
+    "kind": "item",
+    "occurred_at": "2026-12-03T01:45:35+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/trump-doj-asks-supreme-court-to-make-voting-restrictions-harder-to-challenge-ahead-of-2028",
+    "title": "Trump DOJ asks Supreme Court to make voting restrictions harder to challenge ahead of 2028"
   }
 ]
