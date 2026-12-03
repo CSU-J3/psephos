@@ -1428,5 +1428,15 @@
     "source_id": "federal-register",
     "source_url": "https://www.federalregister.gov/documents/2026/11/23/2026-23787/sunshine-act-meetings",
     "title": "Sunshine Act Meetings"
+  },
+  {
+    "channel": "executive",
+    "grade": "A1",
+    "id": 176838,
+    "kind": "item",
+    "occurred_at": "2026-12-03T00:00:00",
+    "source_id": "federal-register",
+    "source_url": "https://www.federalregister.gov/documents/2026/12/03/2026-24574/sunshine-act-meetings-correction",
+    "title": "Sunshine Act Meetings; Correction"
   }
 ]

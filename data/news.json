@@ -15368,5 +15368,15 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/trump-doj-asks-supreme-court-to-make-voting-restrictions-harder-to-challenge-ahead-of-2028",
     "title": "Trump DOJ asks Supreme Court to make voting restrictions harder to challenge ahead of 2028"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 177014,
+    "kind": "item",
+    "occurred_at": "2026-12-03T10:00:00+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/arizona/2026/12/03/ballot-id-verify-voters-speed-election-results-maricopa-pima-gila-cochise-mohave",
+    "title": "Did Arizona’s new ballot drop-off option speed up 2026 election results? Officials are mixed."
   }
 ]
