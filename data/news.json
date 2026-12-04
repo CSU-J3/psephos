@@ -6601,6 +6601,16 @@
   },
   {
     "channel": "news",
+    "grade": "C3",
+    "id": 177707,
+    "kind": "item",
+    "occurred_at": "2026-08-27T07:00:00+00:00",
+    "source_id": "google-news",
+    "source_url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNSmM3c1ZnZ0t0bGNPVFp2OUZNekk5UTFrTm9RY25aZnI3emVza01SS3FNNlV3Y0ZfNmlmMlBaSDByMFRET3JZLVI0V01KRzhyLVlyZlM1NnpMbkg0U3RFOGxpa3JnMjZCNDg3Nk5nU1RlMXZBTENROHUwUWRGcXdtbVhaWDNROTl5cXl3N0ltNA?oc=5",
+    "title": "🚨 Americans for Citizen Voting v. The Board of State Canvassers - Democracy Docket"
+  },
+  {
+    "channel": "news",
     "grade": "B2",
     "id": 89590,
     "kind": "item",

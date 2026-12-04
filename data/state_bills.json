@@ -26212,12 +26212,12 @@
   {
     "bill_number": "HB180",
     "is_vehicle": false,
-    "last_action": "Referred to committee: Commerce and Labor",
-    "last_action_at": "2025-03-26T00:00:00",
+    "last_action": "Passed",
+    "last_action_at": "2026-12-02T00:00:00",
     "session": "136th General Assembly",
     "state": "OH",
     "state_bill_id": "2010890",
-    "status": "1",
+    "status": "2",
     "timeline": [
       {
         "channel": "state",
@@ -26238,6 +26238,26 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/OH/bill/HB180/2025",
         "title": "OH HB180: Referred to committee: Commerce and Labor"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 177712,
+        "kind": "item",
+        "occurred_at": "2026-12-02T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/OH/bill/HB180/2025",
+        "title": "OH HB180: Reported - Substitute: Commerce and Labor"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 177713,
+        "kind": "item",
+        "occurred_at": "2026-12-02T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/OH/bill/HB180/2025",
+        "title": "OH HB180: Passed"
       }
     ],
     "title": "Bar adverse employment action against precinct election officials",
@@ -30590,12 +30610,12 @@
   {
     "bill_number": "HB503",
     "is_vehicle": false,
-    "last_action": "Reported - Amended: Ways and Means",
-    "last_action_at": "2026-12-01T00:00:00",
+    "last_action": "Passed",
+    "last_action_at": "2026-12-02T00:00:00",
     "session": "136th General Assembly",
     "state": "OH",
     "state_bill_id": "2045954",
-    "status": "2",
+    "status": "3",
     "timeline": [
       {
         "channel": "state",
@@ -30666,6 +30686,26 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/OH/bill/HB503/2025",
         "title": "OH HB503: Reported - Amended: Ways and Means"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 177721,
+        "kind": "item",
+        "occurred_at": "2026-12-02T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/OH/bill/HB503/2025",
+        "title": "OH HB503: Concurred in Senate amendments"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 177722,
+        "kind": "item",
+        "occurred_at": "2026-12-02T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/OH/bill/HB503/2025",
+        "title": "OH HB503: Passed"
       }
     ],
     "title": "Regards voter approval of municipal income tax reciprocity credit",
