@@ -15408,5 +15408,35 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/trumps-doj-tells-supreme-court-voting-is-not-a-constitutionally-protected-right-in-dangerous-new-argument",
     "title": "Trump’s DOJ tells Supreme Court voting is not a ‘constitutionally protected right’ in dangerous new argument"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 177478,
+    "kind": "item",
+    "occurred_at": "2026-12-03T19:55:45+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/trump-administration-still-pursuing-federal-voter-lists-for-2028-election-legal-filing-suggests",
+    "title": "Trump administration still pursuing federal voter lists for 2028 election, legal filing suggests"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 177477,
+    "kind": "item",
+    "occurred_at": "2026-12-03T20:53:33+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/a-legal-doctrine-youve-likely-never-heard-of-has-protected-the-rights-of-countless-voters-trumps-doj-wants-to-gut-it",
+    "title": "A legal doctrine you’ve likely never heard of has protected the rights of countless voters. Trump’s DOJ wants to gut it"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 177476,
+    "kind": "item",
+    "occurred_at": "2026-12-03T22:27:16+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/new-election-officials-group-led-by-anti-voting-extremists",
+    "title": "New election officials group led by anti-voting extremists"
   }
 ]

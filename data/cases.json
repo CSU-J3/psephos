@@ -27075,7 +27075,7 @@
     "date_terminated": null,
     "defendant": "Scanlan",
     "docket_number": "26-1783",
-    "entry_count": 92,
+    "entry_count": 94,
     "entry_moves": [
       {
         "kind": "merge",
@@ -27088,7 +27088,7 @@
       }
     ],
     "filed_at": "2026-07-07T00:00:00",
-    "latest_entry_at": "2026-11-25T00:00:00",
+    "latest_entry_at": "2026-12-03T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73607684/united-states-v-scanlan/",
     "state": "New Hampshire",
@@ -27385,6 +27385,26 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73607684/00108536517/united-states-v-scanlan/",
         "title": "United States v. New Hampshire: MOTION requesting leave for Attorney Audrey A. Weaver to enter an appearance filed by Appellant US. Served on 11/12/2026. [26-1783] (AAW) [Entered: 11/12/2026 05:08 PM]"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 177285,
+        "kind": "item",
+        "occurred_at": "2026-12-01T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73607684/00108544627/united-states-v-scanlan/",
+        "title": "United States v. New Hampshire: MOTION to enlarge time for oral argument filed by Appellees Neal Kurk, Robert Perry, Louise Spencer, Christopher Cole, David M. Scanlan, and State of New Hampshire. Served on 12/01"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 177286,
+        "kind": "item",
+        "occurred_at": "2026-12-03T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73607684/00108545826/united-states-v-scanlan/",
+        "title": "United States v. New Hampshire: ORDER entered by Lara E. Montecalvo, Appellate Judge: The motion of Appellees David M. Scanlan, et al., is granted. The parties are allotted a total of thirteen minutes of argument"
       }
     ]
   },
@@ -28912,7 +28932,7 @@
     "date_terminated": null,
     "defendant": "Steve Simon",
     "docket_number": "26-2679",
-    "entry_count": 112,
+    "entry_count": 113,
     "entry_moves": [
       {
         "entries": [
@@ -28938,7 +28958,7 @@
       }
     ],
     "filed_at": "2026-08-21T00:00:00",
-    "latest_entry_at": "2026-12-02T00:00:00",
+    "latest_entry_at": "2026-12-03T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/74687843/united-states-v-steve-simon/",
     "state": "Minnesota",
