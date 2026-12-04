@@ -25362,7 +25362,7 @@
     "date_terminated": null,
     "defendant": "Amore",
     "docket_number": "26-1665",
-    "entry_count": 134,
+    "entry_count": 136,
     "entry_moves": [
       {
         "entries": [
@@ -25379,7 +25379,7 @@
       }
     ],
     "filed_at": "2026-06-09T00:00:00",
-    "latest_entry_at": "2026-11-13T00:00:00",
+    "latest_entry_at": "2026-12-03T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73470017/united-states-v-amore/",
     "state": "Rhode Island",
@@ -25676,6 +25676,26 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73470017/00108534756/united-states-v-amore/",
         "title": "United States v. Rhode Island: ORDER entered: Upon consideration, the motion to withdraw Attorney James J. Arguin as counsel for Appellee Gregg Amore is granted. Attorney Arguin is hereby withdrawn as counsel of"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 177771,
+        "kind": "item",
+        "occurred_at": "2026-12-01T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73470017/00108544549/united-states-v-amore/",
+        "title": "United States v. Rhode Island: MOTION to enlarge time for oral argument filed by Appellees Common Cause, Catherine Saunders, Stuart Waldman and Julia Sanches. Served on 12/01/2026. [26-1665] (AJS) [Entered: 12/0"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 177772,
+        "kind": "item",
+        "occurred_at": "2026-12-03T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73470017/00108545813/united-states-v-amore/",
+        "title": "United States v. Rhode Island: ORDER entered by Lara E. Montecalvo, Appellate Judge: The motion of Appellees Gregg Amore, et al., is granted. The parties are allotted a total of thirteen minutes of argument time"
       }
     ]
   },
@@ -26839,7 +26859,7 @@
     "date_terminated": null,
     "defendant": "Secretary Commonwealth of Pennsylvania",
     "docket_number": "26-2684",
-    "entry_count": 82,
+    "entry_count": 83,
     "entry_moves": [
       {
         "entries": [
@@ -26877,7 +26897,7 @@
       }
     ],
     "filed_at": "2026-07-07T00:00:00",
-    "latest_entry_at": "2026-12-03T00:00:00",
+    "latest_entry_at": "2026-12-04T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73582123/united-states-v-secretary-commonwealth-of-pennsylvania/",
     "state": "Pennsylvania",
@@ -28609,9 +28629,9 @@
     "date_terminated": null,
     "defendant": "Griswold",
     "docket_number": "26-1326",
-    "entry_count": 26,
+    "entry_count": 33,
     "filed_at": "2026-08-18T00:00:00",
-    "latest_entry_at": "2026-12-03T00:00:00",
+    "latest_entry_at": "2026-12-04T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/74667007/united-states-v-griswold/",
     "state": "Colorado",
@@ -28678,6 +28698,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/74667007/23/united-states-v-griswold/",
         "title": "United States v. Colorado: [11328013] Order filed by Clerk of the Court granting appellees' unopposed motion for extension of time to file the response brief to 12/04/2026 for Jena Griswold, Anne Keke, Kyle "
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 177744,
+        "kind": "item",
+        "occurred_at": "2026-12-04T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74667007/33/united-states-v-griswold/",
+        "title": "United States v. Colorado: [11343130] Minute order filed - the brief submitted by appellees Common Cause, Giddings and Keke is accepted for filing. The parties will be notified via separate docket entry if p"
       }
     ]
   },
@@ -28841,7 +28871,7 @@
     "date_terminated": null,
     "defendant": "Lieutenant Governor and Secretary of State of New",
     "docket_number": "26-3085",
-    "entry_count": 55,
+    "entry_count": 63,
     "entry_moves": [
       {
         "kind": "merge",
@@ -28854,7 +28884,7 @@
       }
     ],
     "filed_at": "2026-08-20T00:00:00",
-    "latest_entry_at": "2026-12-02T00:00:00",
+    "latest_entry_at": "2026-12-04T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/74676722/united-states-v-lieutenant-governor-and-secretary-of-state-of-new/",
     "state": "New Jersey",
@@ -28911,6 +28941,26 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/74676722/45/united-states-v-lieutenant-governor-and-secretary-of-state-of-new/",
         "title": "United States v. New Jersey: TEXT ORDER (Clerk) granting motion by Appellee Lieutenant Governor and Secretary of State of New Jersey for extension of time to file answering brief until 11/27/2026. In accordanc"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 177762,
+        "kind": "item",
+        "occurred_at": "2026-11-20T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74676722/46/1/united-states-v-lieutenant-governor-and-secretary-of-state-of-new/",
+        "title": "United States v. New Jersey: ECF FILER: UNOPPOSED Motion filed by Appellant USA to supplement the appendix. Certificate of Service dated 11/20/2026. Service made by ECF. [26-3085] (JN) [Entered: 11/20/2026 07:"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 177763,
+        "kind": "item",
+        "occurred_at": "2026-11-23T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74676722/47/united-states-v-lieutenant-governor-and-secretary-of-state-of-new/",
+        "title": "United States v. New Jersey: TEXT ORDER (Clerk) granting Unopposed Motion for Leave to File a Supplemental Joint Appendix filed by Appellant USA. It is noted that if costs are awarded, costs cannot be recovere"
       },
       {
         "channel": "litigation",
@@ -30306,9 +30356,9 @@
     "date_terminated": null,
     "defendant": "Trump",
     "docket_number": "26-2029",
-    "entry_count": 78,
+    "entry_count": 80,
     "filed_at": "2026-09-04T00:00:00",
-    "latest_entry_at": "2026-10-30T00:00:00",
+    "latest_entry_at": "2026-12-02T00:00:00",
     "plaintiff": "League of Women Voters of Massachusetts",
     "source_url": "https://www.courtlistener.com/docket/74755121/league-of-women-voters-of-massachusetts-v-trump/",
     "state": null,
@@ -30625,6 +30675,26 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/74755121/00108530354/state-of-california-v-trump/",
         "title": "League of Women Voters of Massachusetts v. Trump (1st Cir.): ORDER entered by Gustavo A. Gelpí, Jr., Appellate Judge; Julie Rikelman, Appellate Judge; and Seth Robert Aframe, Appellate Judge: In these consolidated appeals, we earlier denied "
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 177734,
+        "kind": "item",
+        "occurred_at": "2026-12-02T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74755121/00108545543/state-of-california-v-trump/",
+        "title": "League of Women Voters of Massachusetts v. Trump (1st Cir.): MOTION to dismiss case filed by Appellants State of Alabama, State of Missouri, State of Florida, State of Indiana, State of Kansas, State of Louisiana, State of Montana, State of "
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 177735,
+        "kind": "item",
+        "occurred_at": "2026-12-02T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74755121/00108545654/state-of-california-v-trump/",
+        "title": "League of Women Voters of Massachusetts v. Trump (1st Cir.): MOTION to dismiss case filed by Appellants Frank J. Bisignano, Board of Governors of the United States Postal Service, DHS, Derek T. Kan, Joseph B. Edlow, Amber McReynolds, Markway"
       }
     ]
   },

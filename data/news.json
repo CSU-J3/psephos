@@ -15448,5 +15448,35 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/new-election-officials-group-led-by-anti-voting-extremists",
     "title": "New election officials group led by anti-voting extremists"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 177957,
+    "kind": "item",
+    "occurred_at": "2026-12-04T18:36:36+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/mississippi-gop-warns-more-gerrymanders-may-come-after-targeting-supreme-court",
+    "title": "Mississippi GOP warns more gerrymanders may come after targeting Supreme Court"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 177956,
+    "kind": "item",
+    "occurred_at": "2026-12-04T18:58:31+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/trump-smears-democrats-as-he-braces-for-a-new-wave-of-congressional-oversight",
+    "title": "Trump smears Democrats as he braces for a new wave of congressional oversight"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 177955,
+    "kind": "item",
+    "occurred_at": "2026-12-04T19:50:17+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/wife-of-ohio-democrat-detected-uncounted-ballots-that-flipped-state-house-race",
+    "title": "Wife of Ohio Democrat detected uncounted ballots that flipped state House race"
   }
 ]
