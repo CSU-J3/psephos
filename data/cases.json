@@ -19108,7 +19108,7 @@
     "date_terminated": "2026-06-24T00:00:00",
     "defendant": "Jocelyn Benson",
     "docket_number": "26-1225",
-    "entry_count": 131,
+    "entry_count": 132,
     "entry_moves": [
       {
         "entries": [
@@ -19129,7 +19129,7 @@
       }
     ],
     "filed_at": "2026-02-27T00:00:00",
-    "latest_entry_at": "2026-08-24T00:00:00",
+    "latest_entry_at": "2026-11-13T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/72347022/united-states-v-jocelyn-benson/",
     "state": "Michigan",
@@ -25173,7 +25173,7 @@
     "date_terminated": null,
     "defendant": "Wisconsin Elections Commission",
     "docket_number": "26-2217",
-    "entry_count": 112,
+    "entry_count": 115,
     "entry_moves": [
       {
         "entries": [
@@ -25194,7 +25194,7 @@
       }
     ],
     "filed_at": "2026-06-05T00:00:00",
-    "latest_entry_at": "2026-11-18T00:00:00",
+    "latest_entry_at": "2026-12-04T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73453198/united-states-v-wisconsin-elections-commission/",
     "state": "Wisconsin",
@@ -25707,7 +25707,7 @@
     "date_terminated": null,
     "defendant": "Galvin",
     "docket_number": "26-1657",
-    "entry_count": 143,
+    "entry_count": 146,
     "entry_moves": [
       {
         "entries": [
@@ -25724,7 +25724,7 @@
       }
     ],
     "filed_at": "2026-06-09T00:00:00",
-    "latest_entry_at": "2026-11-19T00:00:00",
+    "latest_entry_at": "2026-12-03T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73479340/united-states-v-galvin/",
     "state": "Massachusetts",
@@ -26031,6 +26031,36 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73479340/00108535206/united-states-v-galvin/",
         "title": "United States v. Massachusetts: MOTION requesting leave for Attorney Michael T. Hayes to enter an appearance filed by Appellant US. Served on 11/10/2026. [26-1657] (MTH) [Entered: 11/10/2026 12:02 PM]"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 177994,
+        "kind": "item",
+        "occurred_at": "2026-12-01T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73479340/00108544630/united-states-v-galvin/",
+        "title": "United States v. Massachusetts: MOTION to enlarge time for oral argument filed by Appellees New England State Area Conference of the National Association for the Advancement of Colored People and Massachusetts Al"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 177995,
+        "kind": "item",
+        "occurred_at": "2026-12-03T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73479340/00108545798/united-states-v-galvin/",
+        "title": "United States v. Massachusetts: ORDER entered by Lara E. Montecalvo, Appellate Judge: The motion of Appellees William F. Galvin, et al., is granted. The parties are allotted a total of thirteen minutes of argumen"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 177996,
+        "kind": "item",
+        "occurred_at": "2026-12-03T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73479340/00108546017/united-states-v-galvin/",
+        "title": "United States v. Massachusetts: MOTION for Attorney Michael T. Hayes for Joshua R. Zuckerman to withdraw as counsel filed by Appellant US. Served on 12/03/2026. [26-1657] (MTH) [Entered: 12/03/2026 12:01 PM]"
       }
     ]
   },
@@ -26042,7 +26072,7 @@
     "date_terminated": null,
     "defendant": "Bellows",
     "docket_number": "26-1676",
-    "entry_count": 128,
+    "entry_count": 130,
     "entry_moves": [
       {
         "kind": "merge",
@@ -26055,7 +26085,7 @@
       }
     ],
     "filed_at": "2026-06-15T00:00:00",
-    "latest_entry_at": "2026-11-18T00:00:00",
+    "latest_entry_at": "2026-12-03T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73488435/united-states-v-bellows/",
     "state": "Maine",
@@ -26382,6 +26412,26 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73488435/00108516443/united-states-v-bellows/",
         "title": "United States v. Maine: ORDER entered. On August 24, 2026, Local Election Officials filed a brief as amici curiae. The brief is noncompliant because the front cover of the brief does not contain the corre"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 177990,
+        "kind": "item",
+        "occurred_at": "2026-12-01T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73488435/00108544574/united-states-v-bellows/",
+        "title": "United States v. Maine: MOTION to enlarge time for oral argument filed by Appellee League of Women Voters of Maine. Served on 12/01/2026. [26-1676] (SSJ) [Entered: 12/01/2026 02:02 PM]"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 177991,
+        "kind": "item",
+        "occurred_at": "2026-12-03T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73488435/00108545820/united-states-v-bellows/",
+        "title": "United States v. Maine: ORDER entered by Lara E. Montecalvo, Appellate Judge: The motion of Appellees Shenna Bellows, et al., is granted. The parties are allotted a total of thirteen minutes of argument t"
       }
     ]
   },
@@ -26859,7 +26909,7 @@
     "date_terminated": null,
     "defendant": "Secretary Commonwealth of Pennsylvania",
     "docket_number": "26-2684",
-    "entry_count": 83,
+    "entry_count": 88,
     "entry_moves": [
       {
         "entries": [
@@ -28470,7 +28520,7 @@
     "date_terminated": null,
     "defendant": "Steven Koski",
     "docket_number": "26-2002",
-    "entry_count": 63,
+    "entry_count": 66,
     "entry_moves": [
       {
         "entries": [
@@ -28491,7 +28541,7 @@
       }
     ],
     "filed_at": "2026-07-29T00:00:00",
-    "latest_entry_at": "2026-11-30T00:00:00",
+    "latest_entry_at": "2026-12-03T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73690636/united-states-v-steven-koski/",
     "state": "Virginia",
@@ -28800,7 +28850,7 @@
     "date_terminated": null,
     "defendant": "Monica Evans",
     "docket_number": "26-5296",
-    "entry_count": 20,
+    "entry_count": 22,
     "entry_moves": [
       {
         "kind": "merge",
@@ -28813,7 +28863,7 @@
       }
     ],
     "filed_at": "2026-08-19T00:00:00",
-    "latest_entry_at": "2026-11-11T00:00:00",
+    "latest_entry_at": "2026-11-30T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/74671625/united-states-v-monica-evans/",
     "state": "DC",
@@ -28860,6 +28910,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/74671625/01208902337/united-states-v-monica-evans/",
         "title": "United States v. DC: CLERK'S ORDER [2200358] filed directing parties to file briefing format - Proposed formats due 11/30/2026 [26-5296] [Entered: 10/26/2026 06:18 PM]"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 177980,
+        "kind": "item",
+        "occurred_at": "2026-11-30T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74671625/01208913229/united-states-v-monica-evans/",
+        "title": "United States v. DC: JOINT UNOPPOSED MOTION [2205845] concerning briefing format filed by Monica H. Evans, Karyn Greenfield and Gregory McCarthy [Service Date: 11/30/2026 ] Length Certification: 250 wo"
       }
     ]
   },
@@ -28871,7 +28931,7 @@
     "date_terminated": null,
     "defendant": "Lieutenant Governor and Secretary of State of New",
     "docket_number": "26-3085",
-    "entry_count": 63,
+    "entry_count": 68,
     "entry_moves": [
       {
         "kind": "merge",
@@ -30785,9 +30845,9 @@
     "date_terminated": null,
     "defendant": "Secretary of State for the State of Georgia",
     "docket_number": "26-14057",
-    "entry_count": 25,
+    "entry_count": 35,
     "filed_at": "2026-10-30T00:00:00",
-    "latest_entry_at": "2026-11-19T00:00:00",
+    "latest_entry_at": "2026-12-02T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/75088916/united-states-v-secretary-of-state-for-the-state-of-georgia/",
     "state": "Georgia",
