@@ -15518,5 +15518,55 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/law-experts-question-whether-mississippi-republicans-goal-to-maximize-political-gerrymandering-is-legally-protected",
     "title": "Law experts question whether Mississippi Republicans’ goal to ‘maximize’ political gerrymandering is legally protected"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 180456,
+    "kind": "item",
+    "occurred_at": "2026-12-07T10:00:00+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/national/2026/12/07/noncitizen-voting-cases-dismissed-federal-law-unconstitutional",
+    "title": "Trump’s crackdown on noncitizen voting could undo the federal law banning it"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 180454,
+    "kind": "item",
+    "occurred_at": "2026-12-07T12:00:00+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/national/2026/12/07/trump-voter-fraud-election-noncitizen-voters",
+    "title": "Trump suffered a humbling Election Day setback. Where does he go from here on elections?"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 180455,
+    "kind": "item",
+    "occurred_at": "2026-12-07T12:00:00+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/national/2026/12/07/save-noncitizen-voters-bpc-report-voter-fraud",
+    "title": "Controversial federal tool to check voter citizenship is valuable, if imperfect, report finds"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 180458,
+    "kind": "item",
+    "occurred_at": "2026-12-07T15:26:41+00:00",
+    "source_id": "bolts",
+    "source_url": "https://boltsmag.org/legislative-elections-results-2026",
+    "title": "GOP Lost Over 600 Legislative Seats, Giving Democrats Extensive Power in State Capitals"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 180457,
+    "kind": "item",
+    "occurred_at": "2026-12-07T16:53:12+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/democrats-will-prioritize-fixing-voting-rights-act-schumer-says",
+    "title": "Democrats will prioritize fixing Voting Rights Act, Schumer says"
   }
 ]
