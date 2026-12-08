@@ -26212,8 +26212,8 @@
   {
     "bill_number": "HB180",
     "is_vehicle": false,
-    "last_action": "Passed",
-    "last_action_at": "2026-12-02T00:00:00",
+    "last_action": "Introduced",
+    "last_action_at": "2026-12-07T00:00:00",
     "session": "136th General Assembly",
     "state": "OH",
     "state_bill_id": "2010890",
@@ -26258,6 +26258,16 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/OH/bill/HB180/2025",
         "title": "OH HB180: Passed"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 181411,
+        "kind": "item",
+        "occurred_at": "2026-12-07T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/OH/bill/HB180/2025",
+        "title": "OH HB180: Introduced"
       }
     ],
     "title": "Bar adverse employment action against precinct election officials",
@@ -30610,8 +30620,8 @@
   {
     "bill_number": "HB503",
     "is_vehicle": false,
-    "last_action": "Passed",
-    "last_action_at": "2026-12-02T00:00:00",
+    "last_action": "Sent To The Governor",
+    "last_action_at": "2026-12-04T00:00:00",
     "session": "136th General Assembly",
     "state": "OH",
     "state_bill_id": "2045954",
@@ -30706,6 +30716,16 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/OH/bill/HB503/2025",
         "title": "OH HB503: Passed"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 181421,
+        "kind": "item",
+        "occurred_at": "2026-12-04T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/OH/bill/HB503/2025",
+        "title": "OH HB503: Sent To The Governor"
       }
     ],
     "title": "Regards voter approval of municipal income tax reciprocity credit",
@@ -47680,5 +47700,53 @@
     ],
     "title": "Relating to the Texas Redistricting Commission.",
     "url": "https://legiscan.com/TX/bill/HB1364/2027"
+  },
+  {
+    "bill_number": "H0013",
+    "is_vehicle": false,
+    "last_action": "Filed",
+    "last_action_at": "2026-12-04T00:00:00",
+    "session": "2027 Regular Session",
+    "state": "FL",
+    "state_bill_id": "2166384",
+    "status": "1",
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 181405,
+        "kind": "item",
+        "occurred_at": "2026-12-04T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/FL/bill/H0013/2027",
+        "title": "FL H0013: Filed"
+      }
+    ],
+    "title": "Restoration of Voting Rights Database",
+    "url": "https://legiscan.com/FL/bill/H0013/2027"
+  },
+  {
+    "bill_number": "HJR84",
+    "is_vehicle": false,
+    "last_action": "Filed",
+    "last_action_at": "2026-12-07T00:00:00",
+    "session": "90th Legislature Regular Session",
+    "state": "TX",
+    "state_bill_id": "2166465",
+    "status": "1",
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 181404,
+        "kind": "item",
+        "occurred_at": "2026-12-07T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/TX/bill/HJR84/2027",
+        "title": "TX HJR84: Filed"
+      }
+    ],
+    "title": "Proposing a constitutional amendment establishing the Texas Redistricting Commission to redistrict the Texas Legislature and Texas congressional districts and revising procedures for redistricting.",
+    "url": "https://legiscan.com/TX/bill/HJR84/2027"
   }
 ]
