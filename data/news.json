@@ -292,6 +292,16 @@
   {
     "channel": "news",
     "grade": "C3",
+    "id": 181656,
+    "kind": "item",
+    "occurred_at": "2026-03-16T07:00:00+00:00",
+    "source_id": "google-news",
+    "source_url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPeWNBN1I0YzFRODU1cmpuS01jNG9HWEdMY1BxYmRxY1YyY0lhaWhrYTJWdUNTN05lWFpNZkdLUlZXUzlhWWFpNHFUTF9EWmxBQlVKYWxrTUlUb1RVdTB5aUtlWjBqVDl4SkxRYVU3LWdLVkpqcGdKVXNBUUR5dVVzX1RkM2hKNXJ5MktIdWJOc25XUW9YcHppRHlfS3d1b09pdkhlSVFOREhsek9BXzZwT1ltRDRaTV9PbHM2cE9n?oc=5",
+    "title": "The SAVE America Act is headed to a vote, but it’s hard to say what happens next - Votebeat"
+  },
+  {
+    "channel": "news",
+    "grade": "C3",
     "id": 518,
     "kind": "item",
     "occurred_at": "2026-03-23T07:00:00+00:00",
@@ -15658,5 +15668,85 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/1-in-5-potential-noncitizens-flagged-by-dhs-database-are-citizens-report-finds",
     "title": "1 in 5 ‘potential noncitizens’ flagged by DHS database are citizens, report finds"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 181654,
+    "kind": "item",
+    "occurred_at": "2026-12-08T18:43:49+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/supreme-court-could-greenlight-proof-of-citizenship-requirements-after-arguments-in-arizona-voting-case",
+    "title": "Supreme Court could greenlight proof of citizenship requirements after arguments in Arizona voting case"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 181653,
+    "kind": "item",
+    "occurred_at": "2026-12-08T18:48:56+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/at-supreme-court-trump-administration-targeted-quiet-period-that-protects-voters",
+    "title": "At Supreme Court, Trump administration targeted ‘quiet period’ that protects voters"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 181652,
+    "kind": "item",
+    "occurred_at": "2026-12-08T18:52:22+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/top-arizona-election-official-vows-to-roll-back-citizenship-laws-at-heart-of-supreme-court-case",
+    "title": "Top Arizona election official vows to roll back citizenship laws at heart of Supreme Court case"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 181651,
+    "kind": "item",
+    "occurred_at": "2026-12-08T19:48:47+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/trump-doj-shrugs-off-liberal-justices-concerns-about-voters-obtaining-citizenship-proof-at-supreme-court-argument",
+    "title": "Trump DOJ shrugs off liberal justices’ concerns about voters obtaining citizenship proof at Supreme Court argument"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 181650,
+    "kind": "item",
+    "occurred_at": "2026-12-08T20:22:52+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/at-supreme-court-trump-administration-touts-federal-voter-registration-safeguard-it-has-sought-to-restrict",
+    "title": "At Supreme Court, Trump administration touts federal voter registration safeguard it has sought to restrict"
+  },
+  {
+    "channel": "news",
+    "grade": "C3",
+    "id": 181660,
+    "kind": "item",
+    "occurred_at": "2026-12-08T21:03:40+00:00",
+    "source_id": "google-news",
+    "source_url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOOXZhbXh4ZkZPOXE0OFRNd3pjVk9DN3BBeDhVSklCVVV2WnFnbFhSVFdoWTltQlJlN1VEZjFId1gtRDNxSzBoWkduSGtxcDYxS01aU2g0bFhxc1dNbUZQRGxVQ2JwUlZTbEFsNGNiWF84aVpvdnVKWEQ0NWN5a1hqeE5QVEhMbFZ3VjB3QW8zNUkxM0xEa05reWVkXzB3alVoLVNyTDFQbU42amRad3dkOU1FYkRVbTBuQ0R1MHNhTVA?oc=5",
+    "title": "Supreme Court weighs GOP push for voter purges, citizenship proof - Democracy Docket"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 181649,
+    "kind": "item",
+    "occurred_at": "2026-12-08T21:05:32+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/why-protestors-and-advocates-rallied-outside-the-supreme-court-today",
+    "title": "Why protesters and advocates rallied outside the Supreme Court today"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 181648,
+    "kind": "item",
+    "occurred_at": "2026-12-08T22:15:48+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/missing-from-the-supreme-court-argument-evidence-that-noncitizen-voting-is-a-problem",
+    "title": "Missing from the Supreme Court argument: Evidence that noncitizen voting is a problem"
   }
 ]
