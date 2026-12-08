@@ -15618,5 +15618,35 @@
     "source_id": "votebeat",
     "source_url": "https://www.votebeat.org/wisconsin/2026/12/07/judge-dismisses-three-noncitizen-voting-cases",
     "title": "Federal judge dismisses 3 Wisconsin noncitizen voter cases, ruling federal law is unconstitutional"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 181153,
+    "kind": "item",
+    "occurred_at": "2026-12-08T10:00:00+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/arizona/2026/12/08/supreme-court-rnc-mi-familia-vota-voter-registration-citizenship-nvra",
+    "title": "Supreme Court to hear case that could reshape registration, voter list maintenance requirements nationwide"
+  },
+  {
+    "channel": "news",
+    "grade": "C3",
+    "id": 181159,
+    "kind": "item",
+    "occurred_at": "2026-12-08T10:00:00+00:00",
+    "source_id": "google-news",
+    "source_url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPa1ZrYmZsVGx5UDBkbW5ZRGpnZ3hYWUxxczNpTlFBS0N2a1lBV1VtNjRZMG1xN3RpREJIUjEyZU5SRHIxbFF2QU1BVG5hTG00QUVyTjg4QUNuQU9sTkFuQjNxTHlyOEFRZmtFcnBMYTZobjk4Ulc0ZGFzMmNWdkVpa0ZvR2JRWXR2VlpwYk01d3hsNTBzWkNnUEZBR092N1VkcHBLNlBFY082TDd6QnNtZzc2Slc?oc=5",
+    "title": "The Supreme Court is hearing another big voting rights case - Votebeat"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 181154,
+    "kind": "item",
+    "occurred_at": "2026-12-08T11:00:00+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/live-updates-supreme-court-to-hear-gop-assault-on-crucial-voter-protection-law",
+    "title": "Live updates: Supreme Court to hear GOP assault on crucial voter protection law"
   }
 ]
