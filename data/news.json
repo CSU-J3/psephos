@@ -15551,6 +15551,16 @@
   },
   {
     "channel": "news",
+    "grade": "C3",
+    "id": 180700,
+    "kind": "item",
+    "occurred_at": "2026-12-07T12:00:00+00:00",
+    "source_id": "google-news",
+    "source_url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQZ0JXbXR0VktBbWt4dTA3RXVLaUxDM0NRbjNIcUNKSkNUSmd4bHV5WHdtbnRzY2NlR0NUYVVHa0xvQXhiMFYxbENSeV9aM0hDbGFtQzdhWlhBdmduS19HbEtBZHhxUV9QdXdUZUFOeXE5c2JxLUVvSVhnNUs4N0tkdGJna28wRUN2aURpUnJ6anFCbkM3eWdmTUFjUi1Fa0E2bmhsZk1xaGhmbWhvZWpRaGtsWHg?oc=5",
+    "title": "The Supreme Court could fundamentally reshape who gets to vote in America - Democracy Docket"
+  },
+  {
+    "channel": "news",
     "grade": "B2",
     "id": 180458,
     "kind": "item",
@@ -15568,5 +15578,45 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/democrats-will-prioritize-fixing-voting-rights-act-schumer-says",
     "title": "Democrats will prioritize fixing Voting Rights Act, Schumer says"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 180687,
+    "kind": "item",
+    "occurred_at": "2026-12-07T19:51:22+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/mississippi-to-gerrymander-state-legislature-days-after-targeting-state-supreme-court",
+    "title": "Mississippi to gerrymander state legislature days after targeting state Supreme Court"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 180686,
+    "kind": "item",
+    "occurred_at": "2026-12-07T20:02:50+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/the-quiet-period-has-protected-countless-voters-in-recent-years-republicans-want-the-supreme-court-to-weaken-it",
+    "title": "The quiet period has protected countless voters in recent years. Republicans want the Supreme Court to weaken it"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 180685,
+    "kind": "item",
+    "occurred_at": "2026-12-07T21:38:58+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/alaskas-new-democratic-governor-sworn-in-thwarting-ploy-to-block-senate-win",
+    "title": "Alaska’s new Democratic governor sworn in, thwarting ploy to block Senate win"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 180684,
+    "kind": "item",
+    "occurred_at": "2026-12-07T21:53:28+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/wisconsin/2026/12/07/judge-dismisses-three-noncitizen-voting-cases",
+    "title": "Federal judge dismisses 3 Wisconsin noncitizen voter cases, ruling federal law is unconstitutional"
   }
 ]
