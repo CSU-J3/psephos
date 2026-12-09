@@ -15758,5 +15758,25 @@
     "source_id": "votebeat",
     "source_url": "https://www.votebeat.org/michigan/2026/12/09/ranked-choice-national-popular-vote-democratic-trifecta",
     "title": "Michigan Democrats are about to have control of state gov. Here’s what voting rights advocates want from them"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 182374,
+    "kind": "item",
+    "occurred_at": "2026-12-09T16:42:44+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/america-is-going-to-be-better-obama-calls-on-democrats-to-abolish-filibuster",
+    "title": "‘America is going to be better’: Obama calls on Democrats to abolish filibuster"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 182373,
+    "kind": "item",
+    "occurred_at": "2026-12-09T19:50:58+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/appeals-court-revives-lawsuit-challenging-idaho-student-id-ban-for-voting",
+    "title": "Appeals court revives lawsuit challenging Idaho student ID ban for voting"
   }
 ]
