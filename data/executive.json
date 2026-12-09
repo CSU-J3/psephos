@@ -1438,5 +1438,15 @@
     "source_id": "federal-register",
     "source_url": "https://www.federalregister.gov/documents/2026/12/03/2026-24574/sunshine-act-meetings-correction",
     "title": "Sunshine Act Meetings; Correction"
+  },
+  {
+    "channel": "executive",
+    "grade": "A1",
+    "id": 182077,
+    "kind": "item",
+    "occurred_at": "2026-12-09T00:00:00",
+    "source_id": "federal-register",
+    "source_url": "https://www.federalregister.gov/documents/2026/12/09/2026-24973/agency-information-collection-activities-proposed-ecollection-ecomments-requested-new-collection",
+    "title": "Agency Information Collection Activities; Proposed eCollection eComments Requested; New Collection: Requests for DOJ Certification Letters for T Visa Holders"
   }
 ]
