@@ -15788,5 +15788,95 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/mississippi-republicans-rush-to-pass-new-gerrymanders-targeting-state-legislature",
     "title": "Mississippi Republicans rush to pass new gerrymanders targeting state legislature"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 183311,
+    "kind": "item",
+    "occurred_at": "2026-12-10T16:50:24+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/florida-anti-voting-activist-arrested-for-mailing-tracking-device-to-voters-home",
+    "title": "Florida anti-voting activist arrested for mailing tracking device to voter’s home"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 183310,
+    "kind": "item",
+    "occurred_at": "2026-12-10T18:01:42+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/louisiana-tried-to-block-bus-to-polls-because-it-showed-civil-rights-leader-john-lewis",
+    "title": "Louisiana tried to block bus to polls because it showed John Lewis"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 183309,
+    "kind": "item",
+    "occurred_at": "2026-12-10T18:33:04+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/trump-appointed-judge-tears-down-doj-arguments-for-seizing-wisconsins-full-voter-rolls",
+    "title": "Trump-appointed judge tears down DOJ arguments for seizing Wisconsin’s full voter rolls"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 183308,
+    "kind": "item",
+    "occurred_at": "2026-12-10T18:44:18+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/what-are-we-doing-here-appeals-court-casts-doubt-on-doj-bid-for-new-england-states-voter-rolls",
+    "title": "‘What are we doing here?’: Appeals court casts doubt on DOJ bid for New England states’ voter rolls"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 183307,
+    "kind": "item",
+    "occurred_at": "2026-12-10T18:57:48+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/doj-lawyer-admits-he-cant-defend-trumps-voter-data-grab-i-apologize-i-dont-know",
+    "title": "DOJ lawyer admits he can’t defend Trump’s voter data grab: ‘I apologize. I don’t know.’"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 183306,
+    "kind": "item",
+    "occurred_at": "2026-12-10T19:11:15+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/doj-pretends-to-be-civil-rights-champion-while-defending-voter-purge-attempts",
+    "title": "DOJ pretends to be civil rights champion while defending voter purge attempts"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 183305,
+    "kind": "item",
+    "occurred_at": "2026-12-10T19:39:02+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/virginia-restored-voting-rights-to-ex-offenders-but-the-work-of-turning-them-into-voters-is-far-from-over",
+    "title": "Virginia restored voting rights to ex-offenders. But the work of turning them into voters is far from over"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 183304,
+    "kind": "item",
+    "occurred_at": "2026-12-10T21:05:53+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/mississippi-senate-gerrymanders-its-districts-day-after-house-redrew-its-own-maps",
+    "title": "Mississippi Senate gerrymanders its districts day after House redrew its own maps"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 183303,
+    "kind": "item",
+    "occurred_at": "2026-12-10T21:26:07+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/dojs-doomed-voter-roll-crusade-takes-two-steps-closer-to-the-grave",
+    "title": "DOJ’s doomed voter roll crusade takes two steps closer to the grave"
   }
 ]
