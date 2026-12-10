@@ -23457,7 +23457,7 @@
     "date_terminated": "2026-07-07T00:00:00",
     "defendant": "Trump",
     "docket_number": "1:26-cv-11581",
-    "entry_count": 226,
+    "entry_count": 228,
     "entry_moves": [
       {
         "entries": [
@@ -23478,7 +23478,7 @@
       }
     ],
     "filed_at": "2026-04-03T00:00:00",
-    "latest_entry_at": "2026-08-27T00:00:00",
+    "latest_entry_at": "2026-12-09T00:00:00",
     "plaintiff": "State of California",
     "source_url": "https://www.courtlistener.com/docket/73141063/state-of-california-v-trump/",
     "state": null,
@@ -24435,6 +24435,26 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73141063/214/state-of-california-v-trump/",
         "title": "State of California v. Trump: MOTION for Leave to File Granted by Society for the Rule of Law.(Bernstein, Inga)"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 182845,
+        "kind": "item",
+        "occurred_at": "2026-12-09T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73141063/214/state-of-california-v-trump/",
+        "title": "State of California v. Trump: USCA Judgment as to 201 Notice of Appeal, filed by State of Oklahoma, State of Indiana, State of Kansas, State of South Dakota, State of South Carolina, State of Montana, State of "
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 182846,
+        "kind": "item",
+        "occurred_at": "2026-12-09T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73141063/215/state-of-california-v-trump/",
+        "title": "State of California v. Trump: MANDATE of USCA as to 201 Notice of Appeal, filed by State of Oklahoma, State of Indiana, State of Kansas, State of South Dakota, State of South Carolina, State of Montana, State o"
       }
     ]
   },
