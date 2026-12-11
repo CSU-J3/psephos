@@ -21307,7 +21307,7 @@
     "date_terminated": null,
     "defendant": "Trump",
     "docket_number": "1:26-cv-11549",
-    "entry_count": 341,
+    "entry_count": 342,
     "entry_moves": [
       {
         "entries": [
@@ -23235,6 +23235,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73133197/league-of-women-voters-of-massachusetts-v-trump/",
         "title": "League of Women Voters of Massachusetts v. Trump: 1 - Terminate Hearings AND Order AND ~Util - Set Hearings AND ~Util - Terminate Motions"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 183334,
+        "kind": "item",
+        "occurred_at": "2026-12-10T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73133197/315/league-of-women-voters-of-massachusetts-v-trump/",
+        "title": "League of Women Voters of Massachusetts v. Trump: Judge Indira Talwani: ELECTRONIC ORDER entered granting 314 Joint MOTION for Extension of Time to 1/19/2027 to Continue Scheduling Conference and Related Deadlines filed by Associa"
       }
     ]
   },
