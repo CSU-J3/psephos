@@ -2,11 +2,35 @@
 
 Living doc. Belongs at `docs/status.md`, **tracked** (`docs/handoffs/` is ignored via `~/.gitignore_global`, so nothing durable goes there). Update it at the end of a session, not the start.
 
-Last updated: 2026-10-05 (UTC).
+Last updated: 2026-12-11 (UTC).
 
 ---
 
 ## Owed right now
+
+### The session-open reds of 2026-12-10: Georgia's suit READ on its Eleventh Circuit appeal and §1's one row NAMED 2026-12-11; a lapsed acknowledgement §1 never counts FOUND and RULED counted the same day, its build OWED after the D0; the D0 OPENED, read-only and held for Corey's rulings
+
+The lanes read at the 2026-12-10 session open found dom-checks red every day since 10-16 (eight gates past their recheck dates), audit red every day since 11-05, and eight collect reds from 11-17 to 12-06. The audit red is read here, and the D0 at the foot of this entry takes the rest.
+
+Georgia's suit is still on the record, on its appeal. Each point below was read 2026-12-11 at 20:15Z by direct Turso query, and in git at origin/main 769bfa4.
+- In fdde7e0 (2026-11-04T19:52:47Z) the tracker swapped *United States v. Georgia*'s row in `data/doj_cases.json` from its N.D. Ga. docket, 1:26-cv-00485, to its Eleventh Circuit appeal, 26-14057 (`gand` to `ca11`), its notes citing DOJ's notice of appeal of 10-30. The artifact holds no CourtListener docket ids, so the change there is a docket swap.
+- 72193752, the N.D. Ga. docket, is terminated (`date_terminated` 2026-09-30) with `superseded_by` NULL. Its entries from 09-30 on are the order granting the motions to dismiss in part, the clerk's judgment and the case's termination (09-30), a notice of appearance for the United States (10-05), and DOJ's notice of appeal and the record's transmission to the Eleventh Circuit (10-30).
+- 75088916, the Eleventh Circuit's 26-14057 (filed 10-30), is held, pending and polling, its latest entry dated 12-08. `data/cases.json` on 74c0ab8 carries it as pending.
+- M.D. Ga. 72053306 still points forward to 72193752, the refile pair.
+- That leaves 72193752 matching no seed and carrying no `superseded_by`, the state `coverage_audit`'s §1 notes describe: the tracker rewrote the state's row to its circuit appeal, and the district row stopped being seeded.
+- `tests/test_case_state.py::test_load_artifact_keys_the_real_file_the_way_the_collector_does` still expects ("1:26-cv-00485", "Northern District of Georgia") in the artifact. It's the one pytest failure, on main and on the captions branch alike.
+
+§1's count of 1 is Georgia's 72193752, the one FIRES row in the local run of 2026-12-11 at 20:15Z. West Virginia's 72335259 prints under it as LAPSED, "condition fired -- source_terminated -- counted again", under a header reading "1 lapsed and counted", and §1 doesn't count it.
+- `partition_alarm` puts a lapsed row in a list of its own, and the count and the exit code read the unacknowledged list alone (`tools/coverage_audit.py`, lines 281-289, 546 and 684 at 769bfa4). The comment over the exit code says a lapsed entry is back in `unack`, and no line puts it there. Three tests in `tests/test_coverage_audit.py` assert a lapsed row's lists as (0, 0, 1), which keeps it out of `unack`, and the comment in the first says a lapsed row reaches the exit code. No test runs `main()` with a lapsed row.
+- It has been live since 10-17. 72335259 read terminated at its status check of 2026-10-17T04:41:24Z (`date_terminated` 2026-09-28). The audit run of 10-16 (38883620292) printed it BLOCKED. From 10-17 (39021183297) to 11-04 (41834593830), 19 scheduled runs printed it LAPSED and "counted again", read §1 at 0 and went green. The audit turned red on 11-05 (42034293238) because Georgia's row fired.
+- Corey RULED on 2026-12-11 that a lapsed acknowledgement counts in §1's count and in the exit code, as the printed count line, the comment in the lapsed loop and the comment over the exit code already say. The three tests asserting (0, 0, 1) change to match, and a new test runs `main()` with a lapsed row and expects exit 1. It's built as its own unit after the D0, and nothing in `coverage_audit`, `docs/audit-acks.yaml` or PAIRS changes before then.
+
+The D0 is next, read-only and held for Corey's rulings, with its CourtListener request count recorded against the daily cap (Corey, 2026-12-11). Point 5, the widened order-like test, waits behind it.
+1. The eight expired gates first, since the homepage prints their lapsed "recheck by" dates beside A1 sentences. Each gate's dockets are read through the day of the read, with what changed, a proposed sentence and a new recheck date.
+2. The Georgia pair, 72193752 to 75088916, read and proposed for PAIRS, with what the 09-30 order dismissed: its entry reads "granted in part", and the tracker calls the suit dismissed on the merits.
+3. West Virginia's lapsed acknowledgement on 72335259: what terminated it, and whether a successor docket exists.
+4. W.D. Wash. 3:25-cv-06078's Ninth Circuit appeal, noticed by DOJ on 10-30, found on CourtListener ahead of the tracker's swap.
+5. The logs of the 12-06 06:17Z, 12:17Z and 18:17Z Verdict-only failures, and why `tracker_uw` raised "suit table not found" on 11-28 and 11-29. The 11-17 06:17Z red is the executive collector's, a Turso "stream not found" (run 44119829461).
 
 ### Cron lag: READ 2026-12-10, read-only; `bands.yaml`, `collect.yml` and `staleness.ts` HELD for Corey's ruling; `lanes_since`'s 100-run window and a schedule for `ci.yml` OWED
 
@@ -70,7 +94,7 @@ Six runs wrote no data commit.
 - `tools.lanes_since` reads at most 100 runs per workflow (`gh run list --limit 100`). Collect fires four times a day and passes 100 runs in 25 days, so after this session's two-month gap its collect reading began at 2026-11-14T13:26:34Z, with no word of the cut. The 10-05 to 11-14 runs reached this read only through the full `gh api` pull. A fix is OWED, and none goes into `lanes_since`, the staleness element or the cron this session (Corey, 2026-12-11).
 - `ci.yml` has no schedule, and the bot's data pushes start no run of it (its triggers are a push to main, a pull request and a dispatch; its last run before this session's push was 2026-10-05 on 3e0a8b0). So a data commit can break a test that reads the committed artifact and nothing reports it. fdde7e0 did that on 11-04 (the session-open entry above), and the break surfaced only in `ci_local` on 12-10. The owed fix is a daily schedule on `ci.yml` (Corey, 2026-12-11).
 
-### Display captions: BUILT 2026-10-05 on the local branch `display-captions`, frames SHOT; HELD at the pixel checkpoint for Corey's word
+### Display captions: BUILT 2026-10-05 on the local branch `display-captions`; frames RE-SHOT 2026-12-10 and PASSED by Corey 2026-12-11; MERGED by fast-forward in the push that carries this entry
 
 **The EO 14248 unit's ruling 4** (Corey, 2026-10-05; the entry below): the display-caption unit is built before seeding. The shape was ruled 2026-09-27, in the opening record under *Open units*.
 
@@ -97,16 +121,23 @@ Six runs wrote no data commit.
 - **Turso, for the frames:** the column was applied through `db.init_db`, and the five values were written from the seeds, at 21:01:48Z. The deployed page and main's collector read neither, so production is unchanged until the branch lands. On the branch's merge, the next collect run writes the same five values from the seeds.
 - **The frames:**
   - A local production build of the branch on 3001, at 1440 and 390: the homepage's case list (opened) and the five case pages. 28 frames, sent to Corey as one PDF.
-  - No CourtListener capitals are left on any framed page, and nothing scrolls sideways.
+  - No caption on the five seeds' pages reads in CourtListener's capitals, and nothing scrolls sideways. This line read "No CourtListener capitals are left on any framed page" until 2026-12-11. The opened case list keeps four (below, and the falsified list).
   - DOM lanes against it: gates 27/0, encodings 35/0, layout 78/0, attribution 38/0, dated 74/0.
 - **For Corey:**
   1. the frames;
   2. the five display strings;
   3. at 390, the LULAC (2026) heading wraps to eight lines beside its two chips. This is the existing layout with a long caption;
   4. the parties line repeats the heading's text on these pages, as it already did on every case whose stored caption splits on one " v. ".
-- **Known, outside the rule's reach:** Pennsylvania's terminated district row (71453026) reads "United States v. COMMONWEALTH OF PENNSYLVANIA". No seed polls it, so a seed's display caption cannot reach it.
-- **On the branch, by subject:** "feat(captions): the page shows a seed's display caption in CourtListener's place".
-- **On Corey's word:** merge to main and push. Next by point 11 is the widened order-like test.
+- Four terminated district rows on the opened case list keep CourtListener's capitals, outside the rule's reach. They're Pennsylvania's 71453026 ("United States v. COMMONWEALTH OF PENNSYLVANIA"), Georgia's 72053306 ("United States v. RAFFENSPERGER"), the District of Columbia's 72055344 ("United States v. EVANS") and New Jersey's 72333329 ("United States v. CALDWELL"). Each is continued by its `superseded_by`. Three are polled by no seed. Georgia's M.D. Ga. row is still the tracker's "Georgia (1)" and polls (the falsified list), and a tracker row writes no display caption, which `tests/test_display_captions.py` keeps that way. A seed's display caption reaches none of the four. This line named Pennsylvania's alone until 2026-12-11.
+- The branch's one commit is "feat(captions): the page shows a seed's display caption in CourtListener's place".
+- Re-shot 2026-12-10 after the two-month hold, and Corey passed the frames 2026-12-11.
+  - The branch was intact and never pushed. It rebased onto origin/main 74c0ab8 on 12-10 and onto the tip it lands on 2026-12-11, with no conflict either time. `git range-diff` reads the patch unchanged, and `git patch-id --stable` reads `4a3c7a37…` on the 10-05 commit and after each rebase. The two earlier hashes stay off this page: neither reached origin, and a dead hash quoted here goes back into the corpus `sha_sweep` scans.
+  - Turso still held the five values as written 10-05 at 21:01:48Z, read 2026-12-10 at about 20:00Z.
+  - The export exited 0 with no diff in `data/`, and `sha_sweep` read 374 cited shas on origin and none off it.
+  - `ci_local` exited 1 on two steps the branch doesn't touch. pytest failed 1 of 1,239, the same test on main alone, which still expects Georgia's N.D. Ga. docket (the session-open entry above). The gates expiry step failed on the same eight lapsed recheck dates production does. vitest (538), tsc and assert-casts passed.
+  - The set came to 23 frames against this entry's 28. The 10-05 frame script lived in a session scratchpad and didn't survive, so the set was rebuilt from this entry's description: the rail with its list opened, in viewport-height frames (6 at 1440, 7 at 390), and each case page as one full-page frame at each width. Nothing scrolls sideways, and points 3 and 4 above still hold.
+  - The DOM lanes read gates 19/8 (the same eight lapsed dates), encodings 35/0, layout 78/0, attribution 38/0 and dated 74/0, the last four as on 10-05.
+- Merged on Corey's word by fast-forward, in the push that carries this entry. The frame script and its PDF binder go under `tools/` in their own commit, so the next pixel checkpoint re-runs the same frames. Point 5 waits behind the session-open D0 (the entry above).
 
 ### The EO 14248 unit RULED 2026-10-05 on all eleven points; A (export after a red step) BUILT; B READ and EPIC v. USCIS SEEDED into the EO 14399 class; next, the display captions
 
@@ -4837,6 +4868,15 @@ The companion to the list below, and the difference is the whole point: a falsif
 
 Spans sessions, not just the current one. Kept because the pattern matters more than the individual errors: every one was a confident claim about read cost or repo state, and every one died to a single command or a single chart. Every entry is a claim made in review or in a handoff, with **one exception — the collected label, below**, which was a claim the *shipped page* made to its readers. It is filed here rather than only in a section because that is what it was: a confident statement of fact, held for sixteen days, that died to a single comparison. **The "one exception" has been more than one for some time, and saying so is cheaper than maintaining the count.** Besides the collected label there are now two entries that falsify nothing: the **CRLF near-miss**, filed because a watch condition got its first live test and held, and the **2026-09-09 positive entry**, filed because a transcription error could not propagate and the reason it could not is reusable. Both announce themselves in their own first words. The rule still describes the overwhelming majority — an entry here is normally something someone asserted, not something the code did — but it is a description now rather than an invariant, and the exceptions are the ones worth reading twice. **Attribution follows the author, not the messenger, ruled 2026-09-10.** A claim written by the review layer is filed as the review layer's even when it reached this page through Corey relaying it, the form the pin-brief and two-outcome entries already use; a claim with two authors names both. Re-attribution is a correction like any other and is marked in place rather than done silently — two entries carry that mark, the cron count and the `docs/gates.yaml` reading.
 
+- "No seed reaches them", of the four all-caps rows on the opened case list: mine, 2026-12-10, in the report that sent the re-shot frames. Georgia's 72053306 (M.D. Ga. 5:25-cv-00548) still polls as the tracker's "Georgia (1)". Pennsylvania's, the District of Columbia's and New Jersey's rows are in no seed. The same sentence called all four continued as appeals, and Georgia's is continued by its N.D. Ga. refile.
+  - The seed list read for the four ids is the instrument: `config/sources.yaml`'s `seed_cases` and `data/doj_cases.json`, read 2026-12-11.
+- "Why tracker_uw raised 'suit table not found' on 11-17, 11-28 and 11-29", for 11-17: the planning chat's, 2026-12-10, in the D0 list of the brief Corey pasted with his word on the frames. The 11-17 06:17Z red is the executive collector's, a Turso "stream not found" (run 44119829461).
+  - The brief stretched the one log read, 11-28 00:17Z (46123475676), over four collectors-step reds whose logs nobody had read: 11-17 06:17Z, 11-28 12:17Z and 18:17Z, and 11-29 06:17Z.
+  - Each run's own log is the instrument.
+- "No CourtListener capitals are left on any framed page." Mine, 2026-10-05, in the display-captions entry (*Owed right now*), of frames that included the homepage's case list opened. Four rows on that list read in CourtListener's capitals: 71453026 ("United States v. COMMONWEALTH OF PENNSYLVANIA"), 72053306 ("United States v. RAFFENSPERGER"), 72055344 ("United States v. EVANS") and 72333329 ("United States v. CALDWELL"), each with the same caption at 3e0a8b0. The entry's known line named the first alone.
+  - The capitals test in `tests/test_display_captions.py` covers only the class's counted suits, and the rail renders more rows than that. That is the instrument gap.
+  - Its measure, more than 60% of a caption's letters in capitals, would miss three of the four even in scope: Raffensperger's reads 0.58, Caldwell's 0.48 and Evans's 0.39. Pennsylvania's reads 0.72.
+  - Found at the 2026-12-10 re-shoot, in that set's frames 4 and 6 at 1440 and 16 and 18 at 390.
 - "A weekly median of 4.7h" slot-to-commit lag for the week of 2026-09-14: the planning chat's, 2026-12-10, in the brief Corey pasted to open the cron lag read (*Owed right now*). The brief's "I" was the chat's. It's 4h49m00s over that week's 24 labelled commits.
   - The `git log --since=2026-09-15` behind it was date-only, and git reads a date-only `--since` as that date at the current time of day. The bucket opened on 09-15 at about 19:40Z and held 21 commits, after that day's first three labelled ones (05:10:33Z, 11:46:22Z and 17:07:09Z). The 21's median is 4h41m00s, 4.68h.
   - Each bucket's n printed beside the week's commit count is the instrument that catches it. The date-only reading is now a standing invariant.
