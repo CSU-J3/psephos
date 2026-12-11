@@ -15898,5 +15898,65 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/democrats-in-congress-want-to-investigate-trump-they-could-face-legal-roadblocks",
     "title": "Democrats in Congress want to investigate Trump. They could face legal roadblocks"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 184245,
+    "kind": "item",
+    "occurred_at": "2026-12-11T15:39:21+00:00",
+    "source_id": "bolts",
+    "source_url": "https://boltsmag.org/virginia-sheriffs-suspending-contracts-with-ice-immigration",
+    "title": "A New Law Is Forcing Virginia Sheriffs to Suspend Their ICE Partnerships"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 184244,
+    "kind": "item",
+    "occurred_at": "2026-12-11T17:12:03+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/doj-to-face-its-friendliest-court-yet-in-floundering-crusade-for-state-voter-rolls",
+    "title": "DOJ to face its friendliest court yet in floundering crusade for state voter rolls"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 184243,
+    "kind": "item",
+    "occurred_at": "2026-12-11T17:28:39+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/kafkaesque-court-rejects-trump-admin-attempt-to-demote-sen-mark-kelly-over-video-to-u-s-troops",
+    "title": "‘Kafkaesque’: Court rejects Trump admin attempt to demote Sen. Mark Kelly over video to U.S. troops"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 184242,
+    "kind": "item",
+    "occurred_at": "2026-12-11T18:13:44+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/mississippi-legislature-sends-gerrymandered-state-maps-to-governor-for-signature",
+    "title": "Mississippi legislature sends gerrymandered state maps to governor for signature"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 184241,
+    "kind": "item",
+    "occurred_at": "2026-12-11T19:52:08+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/usps-planned-to-reject-large-number-of-mail-ballots-inspector-general-finds-confirming-whistleblower-claims",
+    "title": "USPS planned to reject large number of mail ballots, inspector general finds, confirming whistleblower claims"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 184240,
+    "kind": "item",
+    "occurred_at": "2026-12-11T22:14:47+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/trump-admin-takes-another-step-toward-leaving-noncitizens-off-census-to-reshape-congressional-maps",
+    "title": "Trump admin takes another step toward leaving noncitizens off census to reshape congressional maps"
   }
 ]

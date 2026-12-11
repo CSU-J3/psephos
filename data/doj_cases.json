@@ -131,7 +131,7 @@
     "court": "First Circuit",
     "court_id": "ca1",
     "docket_number": "26-1657",
-    "notes": "Claims: Civil Rights Act 1960 | Status: Briefing of appeal completed as of 9/3/26. | Key decisions: District Court's 4/9/26 dismissal.",
+    "notes": "Claims: Civil Rights Act 1960 | Status: Briefing of appeal completed as of 9/3/26; awaiting decision. | Key decisions: District Court's 4/9/26 dismissal.",
     "state": "Massachusetts"
   },
   {
@@ -266,7 +266,7 @@
     "court": "Western District of Washington",
     "court_id": "wawd",
     "docket_number": "3:25-cv-06078",
-    "notes": "Claims: Civil Rights Act 1960 | Status: On 10/30/2026, DOJ filed a notice that it will appeal the district court's dismissal of the suit to the Ninth Circuit. | Key decisions: District Court's 9/22/26 dismissal.",
+    "notes": "Claims: Civil Rights Act 1960 | Status: On 12/10/26, the Ninth Circuit stayed the proceedings pending its resolution of the appeals in the Oregon case. | Key decisions: District Court's 9/22/26 dismissal.",
     "state": "Washington"
   },
   {
