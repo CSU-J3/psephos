@@ -8,6 +8,68 @@ Last updated: 2026-10-05 (UTC).
 
 ## Owed right now
 
+### Cron lag: READ 2026-12-10, read-only; `bands.yaml`, `collect.yml` and `staleness.ts` HELD for Corey's ruling; `lanes_since`'s 100-run window and a schedule for `ci.yml` OWED
+
+Slot-to-commit lag grew from about 4h50m in mid-September to about 12h40m in the week of 2026-12-07, and fire lag carries all of it. Run time held at a weekly median of 10 to 12 minutes throughout.
+
+- The brief's figure was re-derived from origin/main's `data:` commits, as the message's `date -u` stamp minus the slot its label names, in Monday weeks by stamp date.
+  - In the week of 12-07 both figures reproduce, at n=12, median 12h39m30s and max 14h52m00s.
+  - In the week of 09-14 the max reproduces at 5h32m00s. The median reads 4h49m00s (4.82h) on the week's 24 labelled commits. The brief's 4.7h came from a date-only `git log --since=2026-09-15`, which git reads at the current time of day. Its bucket opened on 09-15 at about 19:40Z, after that day's first three labelled commits, and held 21 with a median of 4h41m00s (4.68h). Any opening after 17:07:09Z and no later than 21:29:21Z gives the same 21 (the falsified list). The week's two 09-14 commits carry no label (85762ac, dd3af8c), and every slot they could take leaves the week's median, at n=26, between 4h48m30s and 4h49m30s.
+- Every figure below comes from three reads made 2026-12-10 near 20:02Z. They're every scheduled `collect.yml` run from `gh api repos/CSU-J3/psephos/actions/workflows/collect.yml/runs` (`run_attempt` 1 on all, `run_started_at` equal to `created_at` on all), origin/main at 74c0ab8, and Turso `runs` at 328 rows.
+- A run's slot is the latest time its title's cron names at or before `run_started_at`. Its data commit is the bot commit carrying the same label whose author date falls inside the run. Fire lag is `run_started_at` minus the slot. Run time is the data commit's author date minus `run_started_at`, which is `bands.yaml`'s `commit_lag`.
+- Three checkers re-derived the figures independently (git alone, the gh split, and the real `missingSlots` replayed), and every count, median and instant matched.
+
+Weeks run by slot date. The 12-07 week runs through the 12-10 00:17Z slot; the 12-10 06:17Z, 12:17Z and 18:17Z slots had not fired at 20:02Z.
+
+| Week of | Slots | Runs | No run | Data commits | Fire lag, median | Fire lag, max | Run time, median | Run time, max | Slot to commit, median | Slot to commit, max | Commits past 6h02m14s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10-05 | 28 | 28 | 0 | 27 | 5h56m33.5s | 8h16m26s | 0h10m51s | 0h17m13s | 6h06m41s | 8h25m19s | 15 |
+| 10-12 | 28 | 28 | 0 | 28 | 4h36m22s | 8h59m19s | 0h12m03.5s | 0h17m03s | 4h47m18.5s | 9h06m49s | 6 |
+| 10-19 | 28 | 28 | 0 | 28 | 4h39m13.5s | 6h48m38s | 0h11m50.5s | 0h17m07s | 4h51m45.5s | 7h00m29s | 2 |
+| 10-26 | 28 | 28 | 0 | 28 | 5h38m20s | 6h58m27s | 0h11m58s | 0h21m27s | 5h51m22s | 7h05m34s | 11 |
+| 11-02 | 28 | 28 | 0 | 28 | 6h37m37.5s | 9h24m58s | 0h12m02.5s | 0h26m55s | 6h48m22s | 9h38m36s | 19 |
+| 11-09 | 28 | 28 | 0 | 27 | 7h04m37.5s | 10h03m06s | 0h11m07s | 0h21m09s | 7h18m08s | 10h11m01s | 21 |
+| 11-16 | 28 | 28 | 0 | 28 | 7h27m43.5s | 9h43m03s | 0h10m18s | 0h14m13s | 7h36m01.5s | 9h52m15s | 25 |
+| 11-23 | 28 | 28 | 0 | 27 | 8h42m35s | 11h41m40s | 0h10m07s | 0h14m33s | 9h07m34s | 11h48m12s | 25 |
+| 11-30 | 28 | 24 | 4 | 23 | 8h22m04s | 22h33m39s | 0h10m41s | 0h28m43s | 8h40m42s | 22h45m26s | 19 |
+| 12-07 | 13 | 13 | 0 | 11 | 11h56m17s | 14h42m25s | 0h10m35s | 0h17m19s | 13h08m05s | 14h52m50s | 11 |
+| all | 265 | 261 | 4 | 255 | 6h29m38s | 22h33m39s | 0h11m05s | 0h28m43s | 6h39m00s | 22h45m26s | 154 |
+
+- Over the window, 172 of 261 runs fired later than `fire.far` (5h37m52s), the first on the 10-05 06:17Z slot at 8h13m38s, and 154 of 255 data commits landed later than the landing far edge (6h02m14s).
+- The 10-05 week's fire figures include 37370477202, which never got a runner; its start is the moment it was queued. Without it that week's fire max is 8h13m38s.
+
+The window breaks four declared edges. `bands.yaml` is unchanged.
+
+| Edge | Declared | Broken by |
+|---|---:|---|
+| `fire.far` | 5h37m52s | 172 runs, highest 22h33m39s (46865255433, the 12-01 12:17Z slot, started 12-02 10:50:39Z) |
+| `fire.near` | 2h05m29s | three runs right after the December gap: 0h47m43s (47054998476, 12-03 06:17Z), 0h52m19s (47240840739, 12-04 00:17Z), 1h11m59s (47185476766, 12-03 18:17Z) |
+| `commit_lag.far` | 24m22s | 26m55s (42417337805, 11-07 18:17Z) and 28m43s (47667816182, 12-06 06:17Z) |
+| `commit_lag.near` | 5m38s | eight runs, lowest 4m11s (47240840739) |
+
+- Four slots produced no run, the 12-02 06:17Z, 12:17Z and 18:17Z slots and 12-03 00:17Z. The count is 265 slots less 261 runs with no slot holding two, so it stands under any assignment of runs to their own cron's slots. Which four it names rests on reading every run as under 24h late. The runs before the gap fired 19h54m44s to 22h33m39s late, and the first after it 47m43s late.
+- A fifth slot, 10-05 12:17Z, produced a run that never got a runner, in the 2026-10-05 GitHub incident recorded in the EO 14248 entry below.
+
+Six runs wrote no data commit.
+
+| Run | Slot | Conclusion | Why no commit |
+|---|---|---|---|
+| 37370477202 | 10-05 12:17Z | failure | its one job never got a runner |
+| 43748976975 | 11-15 12:17Z | success | the commit step printed "No changes." |
+| 46123475676 | 11-28 00:17Z | failure | `tracker_uw` raised "suit table not found", and the commit step printed "No changes." |
+| 47624147696 | 12-06 00:17Z | success | the commit step printed "No changes." |
+| 47780089460 | 12-07 00:17Z | success | the commit step printed "No changes." |
+| 47999252766 | 12-07 18:17Z | success | the commit step printed "No changes." |
+
+- `missingSlots` flagged 33 slots in the window, one at a time, for 56s to 2h35m14s each. That's the real function in `web/lib/staleness.ts` at 74c0ab8, replayed on `runs.finished_at` the way `RunStatus` calls it, at all 1,327 instants where its answer can change.
+  - In October it flagged 10-05 06:17Z (2h15m09s), 10-06 00:17Z (13m59s), 10-10 06:17Z (14m56s), 10-11 06:17Z (28m24s), 10-19 06:17Z (50m21s), 10-26 06:17Z (40m15s), 10-28 06:17Z (31m46s), 10-29 06:17Z (35m04s), 10-30 06:17Z (38m12s) and 10-31 06:17Z (6m33s).
+  - In November it flagged 11-02 00:17Z (5m49s), 11-04 00:17Z (21m33s), 11-05 00:17Z (35m24s), 11-06 00:17Z (41m07s), 11-08 00:17Z (56s), 11-09 00:17Z (29m53s), 11-11 00:17Z (18m40s), 11-13 00:17Z (34m52s), 11-14 00:17Z (16m33s), 11-15 00:17Z (26m25s), 11-16 00:17Z (26m16s), 11-21 00:17Z (58m22s), 11-22 00:17Z (41m08s), 11-23 00:17Z (1h27m16s), 11-29 00:17Z (1h20m11s), 11-30 00:17Z (2h16m50s) and 11-30 12:17Z (50m01s).
+  - In December it flagged 12-01 18:17Z (1h51m33s), 12-03 00:17Z (47m06s), 12-04 06:17Z (2h30m34s), 12-07 12:17Z (57m56s), 12-08 12:17Z (1m29s) and 12-09 12:17Z (2h35m14s).
+- It flagged one of the four no-run slots, 12-03 00:17Z. A late run of an earlier slot finished inside each of the other three's windows, 46865255433 at 12-02 11:02:36Z for 06:17Z, 46910091472 at 15:17:47Z for 12:17Z, and 46976613629 at 21:44:09Z for 18:17Z.
+- The function opens its window at the newest heartbeat, so the first row to finish after a slot clears it, whichever slot that row's run names. Its own-window test (`staleness.ts:119`, `t >= from && t <= to`) compares finishes at or before the newest one against slots after it, and it cannot pass.
+- `tools.lanes_since` reads at most 100 runs per workflow (`gh run list --limit 100`). Collect fires four times a day and passes 100 runs in 25 days, so after this session's two-month gap its collect reading began at 2026-11-14T13:26:34Z, with no word of the cut. The 10-05 to 11-14 runs reached this read only through the full `gh api` pull. A fix is OWED, and none goes into `lanes_since`, the staleness element or the cron this session (Corey, 2026-12-11).
+- `ci.yml` has no schedule, and the bot's data pushes start no run of it (its triggers are a push to main, a pull request and a dispatch; its last run before this session's push was 2026-10-05 on 3e0a8b0). So a data commit can break a test that reads the committed artifact and nothing reports it. fdde7e0 did that on 11-04 (the session-open entry above), and the break surfaced only in `ci_local` on 12-10. The owed fix is a daily schedule on `ci.yml` (Corey, 2026-12-11).
+
 ### Display captions: BUILT 2026-10-05 on the local branch `display-captions`, frames SHOT; HELD at the pixel checkpoint for Corey's word
 
 **The EO 14248 unit's ruling 4** (Corey, 2026-10-05; the entry below): the display-caption unit is built before seeding. The shape was ruled 2026-09-27, in the opening record under *Open units*.
@@ -4499,6 +4561,8 @@ Cheaper is not worth doing, and nothing in handoff 18 touched the benefit side. 
 
 Things that have bitten before and will again.
 
+- A date-only `--since` or `--until` is read at the current time of day, so pass a full timestamp with Z (Corey, 2026-12-11). git reads `--since=2026-09-15` as 09-15 at the clock time the command runs, so a run at 19:40Z opens the window at 2026-09-15T19:40Z, and `--until` closes the same way. That dropped three of a week's 24 labelled commits from a median with no sign (the falsified list). Write `--since=2026-09-15T00:00:00Z`, and print each bucket's n beside the count it should hold.
+
 - **SESSION OPEN READS THE LANES FIRST** (Corey, 2026-10-05). Before anything else, `python -m tools.lanes_since`: every collect, audit and dom-checks run since the last session's push with its conclusion, and every new comment on the standing issues, the reds first, reported before any other work. **A lane read only to gate a push is not read:** the 2026-10-04 06:17Z slot's collect red sat unread from 12:23Z that day to Corey's screenshot the next, while this session listed collect runs with `--limit 1` to `3` before each push and never saw it.
 
 - **LEGISCAN IS 10,000 QUERIES A MONTH AND ~2 REQ/S FROM 2026-10-01, AND FROM 2026-11-01 ATTRIBUTION AND ONE KEY ARE BAN CONDITIONS.** The source is the LegiScan API Team email of 2026-09-23. It replaces the 30,000/month this project assumed until then.
@@ -4773,6 +4837,9 @@ The companion to the list below, and the difference is the whole point: a falsif
 
 Spans sessions, not just the current one. Kept because the pattern matters more than the individual errors: every one was a confident claim about read cost or repo state, and every one died to a single command or a single chart. Every entry is a claim made in review or in a handoff, with **one exception — the collected label, below**, which was a claim the *shipped page* made to its readers. It is filed here rather than only in a section because that is what it was: a confident statement of fact, held for sixteen days, that died to a single comparison. **The "one exception" has been more than one for some time, and saying so is cheaper than maintaining the count.** Besides the collected label there are now two entries that falsify nothing: the **CRLF near-miss**, filed because a watch condition got its first live test and held, and the **2026-09-09 positive entry**, filed because a transcription error could not propagate and the reason it could not is reusable. Both announce themselves in their own first words. The rule still describes the overwhelming majority — an entry here is normally something someone asserted, not something the code did — but it is a description now rather than an invariant, and the exceptions are the ones worth reading twice. **Attribution follows the author, not the messenger, ruled 2026-09-10.** A claim written by the review layer is filed as the review layer's even when it reached this page through Corey relaying it, the form the pin-brief and two-outcome entries already use; a claim with two authors names both. Re-attribution is a correction like any other and is marked in place rather than done silently — two entries carry that mark, the cron count and the `docs/gates.yaml` reading.
 
+- "A weekly median of 4.7h" slot-to-commit lag for the week of 2026-09-14: the planning chat's, 2026-12-10, in the brief Corey pasted to open the cron lag read (*Owed right now*). The brief's "I" was the chat's. It's 4h49m00s over that week's 24 labelled commits.
+  - The `git log --since=2026-09-15` behind it was date-only, and git reads a date-only `--since` as that date at the current time of day. The bucket opened on 09-15 at about 19:40Z and held 21 commits, after that day's first three labelled ones (05:10:33Z, 11:46:22Z and 17:07:09Z). The 21's median is 4h41m00s, 4.68h.
+  - Each bucket's n printed beside the week's commit count is the instrument that catches it. The date-only reading is now a standing invariant.
 - **"For 63 of the 266 pairs, 'same-run' holds only because the docket's bootstrap load first held both rows", and "the other 203 were first held together by a later poll".** Mine, 2026-10-01, in `docs/findings/r1-reader-check-2026-10-01.md`, `config/entry_links.yaml` and this page's R1 entry. It was put to Corey as option (b), which he ruled on 2026-10-02 on those figures.
   - **It is 259 and 7.** By the rule's own run clock, 259 of the 266 were first held by their docket's first load. Id blocks read the same 259. All 20 of the 2026-10-01 sample are among them, and none of the 7.
   - **The measure compared `seen_at` strings.** A pre-R1 row with an A1 item carries its item's own `fetched_at`, seconds apart from its neighbours inside one run; one without carries its run's start. So the strings matched only for two item-less rows pinned to the first run: 63 pairs.
