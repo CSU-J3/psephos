@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import json
 import sys
+import time
+from datetime import datetime, timezone
 
 import common
 import config
@@ -73,15 +75,33 @@ def map_relation(rel_text: str | None, related_bill_id: str, current_is_vehicle:
     return "related"
 
 
-def fetch_page_list(base: str, path: str, key: str, field: str, throttle: float) -> list:
+def _stamp(t: float) -> str:
+    """A wall-clock instant as HH:MM:SS.mmmZ, for the timing lines."""
+    return datetime.fromtimestamp(t, timezone.utc).strftime("%H:%M:%S.%f")[:-3] + "Z"
+
+
+def _get(url: str, params: dict, throttle: float, reads: list | None, label: str) -> dict:
+    """common.http_get, appending (seconds, label) to `reads` when it is given. The seconds
+    leave out the throttle's spacing, which common._get sleeps before each request, so the
+    figure is Congress.gov's own time."""
+    start = time.monotonic()
+    data = common.http_get(url, params=params, throttle=throttle)
+    if reads is not None:
+        reads.append((max(0.0, time.monotonic() - start - throttle), label))
+    return data
+
+
+def fetch_page_list(base: str, path: str, key: str, field: str, throttle: float,
+                    reads: list | None = None) -> list:
     """Fetch every page of a list endpoint, accumulating `field` items."""
     out: list = []
     offset = 0
+    label = path.rsplit("/", 1)[-1]
     while True:
-        data = common.http_get(
+        data = _get(
             f"{base}{path}",
-            params={"api_key": key, "format": "json", "limit": PAGE_LIMIT, "offset": offset},
-            throttle=throttle,
+            {"api_key": key, "format": "json", "limit": PAGE_LIMIT, "offset": offset},
+            throttle, reads, label,
         )
         batch = data.get(field) or []
         out.extend(batch)
@@ -108,19 +128,57 @@ def register_source(conn, base: str, gsource: str, ginfo: str) -> None:
     }, pk="id")
 
 
+def fetch_bill(base: str, key: str, throttle: float, entry: dict) -> dict:
+    """Every Congress.gov read one watchlist bill needs, made before anything is written.
+
+    FETCH FIRST, THEN WRITE (Corey, 2026-12-11). The writes used to interleave with these
+    reads: the bill row was upserted, then the actions, amendments and related bills were
+    fetched page by page, each followed by its inserts. So Turso held an interactive
+    transaction open across every Congress.gov wait. From the 12-05 12:17Z slot legislation
+    reached no bill on six straight runs and its receipt went stale. Of their 48 bill
+    failures, 29 were Turso's "stream not found" and 6 its idle rollback ("interactive
+    transaction was rolled back because the stream was idle for too long", SQLITE_BUSY), each
+    on a transaction held open across a Congress.gov wait; 13 were Congress.gov's own "GET
+    failed after 4 attempts", which this does not touch. Now no transaction is open while a
+    request waits, and a bill whose reads fail writes nothing."""
+    stem = f"/bill/{entry['congress']}/{entry['type']}/{entry['number']}"
+    reads: list = []
+    detail = _get(f"{base}{stem}", {"api_key": key, "format": "json"}, throttle, reads,
+                  "detail").get("bill", {})
+    return {
+        "detail": detail,
+        "actions": fetch_page_list(base, f"{stem}/actions", key, "actions", throttle, reads),
+        "amendments": fetch_page_list(base, f"{stem}/amendments", key, "amendments", throttle,
+                                      reads),
+        "related": fetch_page_list(base, f"{stem}/relatedbills", key, "relatedBills", throttle,
+                                   reads),
+        # Read after the last request returned: the moment the bill's write may open.
+        "reads": reads,
+        "last_read_at": time.time(),
+    }
+
+
 def collect_bill(conn, base: str, key: str, throttle: float, entry: dict,
                  gsource: str, ginfo: str, vehicle_ids: set[str], watch_ids: set[str]) -> dict:
-    """Collect one watchlist bill. Returns a per-bill counts summary."""
+    """Collect one watchlist bill: every read first (fetch_bill), then every write, which the
+    caller commits at once. Returns a per-bill counts summary."""
+    fetched = fetch_bill(base, key, throttle, entry)
+    return write_bill(conn, entry, fetched, gsource, ginfo, vehicle_ids, watch_ids)
+
+
+def write_bill(conn, entry: dict, fetched: dict, gsource: str, ginfo: str,
+               vehicle_ids: set[str], watch_ids: set[str]) -> dict:
+    """Write one bill's fetched record: no network call from here to the caller's commit.
+    The transaction opens at the first statement below; `timing` carries that moment, the
+    moment the last read returned, and the reads, for the caller's timing lines."""
+    timing = {"reads": fetched.get("reads", []), "last_read_at": fetched.get("last_read_at"),
+              "write_opened_at": time.time()}
     bill_id = entry["bill_id"]
     congress = entry["congress"]
     bill_type = entry["type"]
     number = entry["number"]
     is_vehicle = bool(entry.get("is_vehicle"))
-    stem = f"/bill/{congress}/{bill_type}/{number}"
-
-    detail = common.http_get(
-        f"{base}{stem}", params={"api_key": key, "format": "json"}, throttle=throttle
-    ).get("bill", {})
+    detail = fetched["detail"]
 
     sponsors = detail.get("sponsors") or []
     sponsor = sponsors[0].get("fullName") if sponsors else None
@@ -146,10 +204,11 @@ def collect_bill(conn, base: str, key: str, throttle: float, entry: dict,
         "updated_at": common.now_iso(),
     }, pk="bill_id")
 
-    counts = {"bill_id": bill_id, "new_actions": 0, "new_relations": 0, "new_items": 0}
+    counts = {"bill_id": bill_id, "new_actions": 0, "new_relations": 0, "new_items": 0,
+              "timing": timing}
 
     # Actions -> bill_actions + an items row per newly seen action.
-    for action in fetch_page_list(base, f"{stem}/actions", key, "actions", throttle):
+    for action in fetched["actions"]:
         action_at = common.to_iso(action.get("actionDate"))
         action_text = action.get("text")
         if not action_text:
@@ -183,7 +242,7 @@ def collect_bill(conn, base: str, key: str, throttle: float, entry: dict,
             counts["new_items"] += 1
 
     # Amendments to this bill -> bill_relations (relation_type 'amendment').
-    for amd in fetch_page_list(base, f"{stem}/amendments", key, "amendments", throttle):
+    for amd in fetched["amendments"]:
         rid = related_id(amd.get("congress", congress), amd.get("type"), amd.get("number"))
         if db.insert_ignore(conn, "bill_relations", {
             "bill_id": bill_id,
@@ -193,7 +252,7 @@ def collect_bill(conn, base: str, key: str, throttle: float, entry: dict,
             counts["new_relations"] += 1
 
     # Related bills -> bill_relations (vehicle / identical / companion / ...).
-    for rel in fetch_page_list(base, f"{stem}/relatedbills", key, "relatedBills", throttle):
+    for rel in fetched["related"]:
         rid = related_id(rel.get("congress"), rel.get("type"), rel.get("number"))
         details = rel.get("relationshipDetails") or [{}]
         rel_text = details[0].get("type") if details else None
@@ -254,6 +313,36 @@ def classify(exc: BaseException, key: str) -> tuple[str, str] | None:
     return None
 
 
+def timing_line(timings: list[tuple[str, dict]]) -> str | None:
+    """The run's one timing line (Corey, 2026-12-11): its slowest read, its longest write
+    transaction with the moment that opened, and how many bills' writes opened after their
+    last read returned. A scheduled run's log showing every write opened after its reads,
+    with no idle rollback or "stream not found" on legislation, is the fetch-first proof."""
+    if not timings:
+        return None
+    reads = [(sec, bill, label) for bill, t in timings for sec, label in t["reads"]]
+    after = sum(1 for _, t in timings
+                if t["last_read_at"] is not None and t["write_opened_at"] >= t["last_read_at"])
+    bill, t = max(timings, key=lambda bt: bt[1]["open_s"])
+    if reads:
+        sec, read_bill, label = max(reads)
+        slow = f"slowest read {sec:.2f}s ({read_bill} {label})"
+    else:
+        slow = "no reads timed"
+    return (f"legislation timing: {slow}; writes opened after their bill's last read: "
+            f"{after} of {len(timings)}; longest write open {t['open_s']:.2f}s ({bill}, "
+            f"opened {_stamp(t['write_opened_at'])})")
+
+
+def error_kind(exc: BaseException) -> str:
+    """The exception's type, and its cause's type where it was chained from one (a
+    RetriesExhausted from a ReadTimeout). Types only: a transport error's text can carry
+    the request URL and its query string, the key's place."""
+    cause = exc.__cause__ if exc.__cause__ is not None else (
+        None if exc.__suppress_context__ else exc.__context__)
+    return type(exc).__name__ + (f" from {type(cause).__name__}" if cause is not None else "")
+
+
 def main() -> int:
     config.load_env()
     db.init_db()
@@ -283,6 +372,7 @@ def main() -> int:
     watch_ids = {b["bill_id"] for b in watchlist}
 
     conn = db.connect()
+    timings: list[tuple[str, dict]] = []
     try:
         register_source(conn, base, gsource, ginfo)
         conn.commit()
@@ -290,16 +380,26 @@ def main() -> int:
             try:
                 counts = collect_bill(conn, base, key, throttle, entry, gsource, ginfo, vehicle_ids, watch_ids)
                 conn.commit()
+                committed = time.time()
                 sig.reached()
+                tail = ""
+                t = counts.get("timing")
+                if t:
+                    t["open_s"] = committed - t["write_opened_at"]
+                    timings.append((counts["bill_id"], t))
+                    last = _stamp(t["last_read_at"]) if t["last_read_at"] is not None else "-"
+                    tail = (f"  last read {last}, write opened {_stamp(t['write_opened_at'])}, "
+                            f"open {t['open_s']:.2f}s")
                 print(
                     f"  {counts['bill_id']:<12} "
                     f"+{counts['new_actions']} actions  "
                     f"+{counts['new_relations']} relations  "
-                    f"+{counts['new_items']} items"
+                    f"+{counts['new_items']} items{tail}"
                 )
             except Exception as exc:  # one bad bill shouldn't sink the run
                 db.recover(conn)      # not rollback(): a dead Hrana stream makes rollback raise
-                print(f"  {entry['bill_id']:<12} ERROR: {run_signals.safe(exc)}", file=sys.stderr)
+                print(f"  {entry['bill_id']:<12} ERROR: {error_kind(exc)}: {run_signals.safe(exc)}",
+                      file=sys.stderr)
                 loud = classify(exc, key)
                 if loud is not None:
                     sig.note(*loud)
@@ -307,6 +407,9 @@ def main() -> int:
                         # R6: the rate window is shared across the key, so every later
                         # bill would spend a request on a spent window. Stop here.
                         break
+        line = timing_line(timings)
+        if line:
+            print(line)
         sig.flush(conn)
     finally:
         conn.close()
