@@ -1448,5 +1448,25 @@
     "source_id": "federal-register",
     "source_url": "https://www.federalregister.gov/documents/2026/12/09/2026-24973/agency-information-collection-activities-proposed-ecollection-ecomments-requested-new-collection",
     "title": "Agency Information Collection Activities; Proposed eCollection eComments Requested; New Collection: Requests for DOJ Certification Letters for T Visa Holders"
+  },
+  {
+    "channel": "executive",
+    "grade": "A1",
+    "id": 183829,
+    "kind": "item",
+    "occurred_at": "2026-12-11T00:00:00",
+    "source_id": "federal-register",
+    "source_url": "https://www.federalregister.gov/documents/2026/12/11/2026-25224/termination-of-family-reunification-parole-processes-for-colombians-cubans-ecuadorians-guatemalans",
+    "title": "Termination of Family Reunification Parole Processes for Colombians, Cubans, Ecuadorians, Guatemalans, Haitians, Hondurans, and Salvadorans"
+  },
+  {
+    "channel": "executive",
+    "grade": "A1",
+    "id": 183940,
+    "kind": "item",
+    "occurred_at": "2026-12-11T00:00:00",
+    "source_id": "federal-register",
+    "source_url": "https://www.federalregister.gov/documents/2026/12/11/2026-25257/exercise-of-time-limited-authority-to-increase-the-fiscal-year-2027-numerical-limitation-for-the",
+    "title": "Exercise of Time-Limited Authority To Increase the Fiscal Year 2027 Numerical Limitation for the H-2B Temporary Nonagricultural Worker Program"
   }
 ]
