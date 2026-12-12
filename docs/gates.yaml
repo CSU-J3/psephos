@@ -98,37 +98,60 @@
 # recheck_after defaults by grade, per recon section 7.5, as starting numbers to
 # be adjusted rather than a law: C3 30 days, B2 90 days, statutes 365 days.
 
-- id: doj-scotus-possibility
-  claim: "the Attorney General called a Supreme Court filing a possibility"
+# FOLDED 2026-12-11 (Corey's D0 rulings, point 1) from two B2 entries: doj-scotus-possibility
+# (Democracy Docket, "the Attorney General called a Supreme Court filing a possibility", Aug 16)
+# and cert-window-nov-12 (the UW tracker's prose, a petition running ~90 days from the Sixth
+# Circuit's Aug 14 rehearing denial, so ~Nov 12). Both went past their Nov 14 recheck, and both
+# were overtaken on the Supreme Court's own docket, No. 26A626, United States, Applicant v.
+# Jocelyn Benson, Michigan Secretary of State, et al. (lower court: 6th Cir. 26-1225), read
+# 2026-12-11:
+#   Nov 02  "Application (26A626) to extend the time to file a petition for a writ of
+#           certiorari from November 12, 2026 to December 11, 2026, submitted to Justice
+#           Kavanaugh."
+#   Nov 04  "Application (26A626) granted by Justice Kavanaugh extending the time to file
+#           until December 11, 2026."
+#   Dec 01  "Application (26A626) to extend further the time from December 11, 2026 to
+#           January 11, 2027, submitted to Justice Kavanaugh."
+#   Dec 03  "Application (26A626) granted by Justice Kavanaugh extending the time to file
+#           until January 11, 2027."
+# So the page's "closes ~Nov 12" was wrong from Nov 4 until the commit that carries this entry.
+# Both B2 sources leave the page with it (Corey, 2026-12-11).
+#
+# JAN 11, 2027 IS FINAL. Supreme Court Rule 13.5, in the Rules adopted Feb 17, 2026 and
+# effective Mar 16, 2026 (supremecourt.gov, 2026RulesoftheCourt_WEB.pdf, p. 10, PDF p. 14, read
+# 2026-12-11; the 2026 revisions do not touch Rule 13): "For good cause, a Justice may extend
+# the time to file a petition for a writ of certiorari for a period not exceeding 60 days."
+# 28 U.S.C. 2101(c) says the same: "for a period not exceeding sixty days". 26A626's two grants
+# use all 60: Nov 12 to Dec 11 is 29 days, Dec 11 to Jan 11 is 31. Nov 12 is the 90th day
+# after the Sixth Circuit's Aug 14 order denying rehearing en banc (held row 85178 on 72347022).
+#
+# NO PETITION IS DOCKETED as of 2026-12-11. 26A626's header carries no "Linked with:" line,
+# the line a docketed petition adds (25A673's reads "Linked with: 25-1017"). All three pages
+# of a caption search for "Jocelyn Benson" (16 items, read by its postback paging at 22:34Z)
+# list 26A626 and no petition from 26-1225. The Sixth Circuit docket is secondary: it entered the Court's letter on the Nov 4 extension, filed Nov 13, on
+# Dec 4 (row 94229). Kentucky's 26-5657 (73674243), held in abeyance on Sep 21 by an order
+# naming no end (row 90952; the tracker ties the hold to the Michigan case), carried the
+# United States' Nov 13 status report naming 26A626 the day it was filed (row 93996).
+#
+# THE RECHECK, 2027-01-15, is four business days after the Jan 11 deadline; the one measured
+# docketing lag, No. 25-1017's (filed Feb 19, 2026, docketed Feb 24), is three. ITS INSTRUMENTS
+# (Corey, 2026-12-12) are 26A626's header, read for a "Linked with:" line, and every page of
+# the Court's caption search for "Jocelyn Benson", three as read 2026-12-11, paged by the
+# search's postback. A search for 26-1225, the number 26A626 names, returns "No items found",
+# 26A626 included, so the recheck does not use it. The reader reads 26A626's header for
+# "Linked with:" before recording that no petition was filed, since a timely petition can be
+# docketed later.
+- id: cert-time-26a626
+  aliases: [cert-window-nov-12, doj-scotus-possibility]
+  claim: "at the Supreme Court (No. 26A626), the United States applied for more time to petition for certiorari from the Sixth Circuit's judgment in the Michigan case (6th Cir. 26-1225) on Nov 2 and Dec 1, 2026, and Justice Kavanaugh extended it to Dec 11, 2026 on Nov 4 and to Jan 11, 2027 on Dec 3"
   kind: authored
-  grade: {source: B, info: 2}
-  source: "Democracy Docket"
-  asserted_on: 2026-08-16
-  recheck_after: 2026-11-14
-  falsified_by: "a docket entry showing a cert petition filed"
+  grade: {source: A, info: 1}
+  source: "Supreme Court of the United States, docket No. 26A626, United States v. Jocelyn Benson, Michigan Secretary of State, et al. (lower court: 6th Cir. No. 26-1225): the applications of Nov 2 and Dec 1, 2026 and Justice Kavanaugh's grants of Nov 4 and Dec 3, 2026; Supreme Court Rule 13.5 for the 60-day limit"
+  asserted_on: 2026-12-03
+  recheck_after: 2027-01-15
+  falsified_by: "a certiorari petition docketed from 6th Cir. 26-1225, or January 11, 2027 passing with none; the instruments are Supreme Court docket 26A626 (its header's 'Linked with:' line) and every page of the Court's caption search for 'Jocelyn Benson' (three as read 2026-12-11), read directly, with 6th Cir. 26-1225 (72347022) and Kentucky's 26-5657 (73674243) secondary; a search for '26-1225' returns 'No items found' and is not used"
   status: active
-  renders_as: "The Attorney General called a Supreme Court filing a possibility on Aug 16."
-
-- id: cert-window-nov-12
-  claim: "a cert petition runs roughly 90 days from the Sixth Circuit's rehearing denial"
-  kind: authored
-  grade: {source: B, info: 2}
-  source: "UW DOJ-suit tracker prose, data/doj_cases.json (Michigan row, ca6 26-1225)"
-  # The tracker's own words: "On 8/14/26, the Sixth Circuit denied DOJ's request to
-  # rehear the appellate panel's decision affirming dismissal of the case."
-  asserted_on: 2026-08-14
-  # Two days AFTER the ~Nov 12 window the claim itself names, so the recheck falls
-  # once the window has closed rather than while it is still open. The section
-  # renders "closes ~Nov 12"; this date is when a human looks again.
-  recheck_after: 2026-11-14
-  falsified_by: "a cert petition docketed"
-  status: active
-  # The gated element is the note's "the clock", which is what the approved mock
-  # renders. This line read "Cert window open -- closes ~Nov 12" from 367d714
-  # until 2026-09-13, which is the Path STEP's text. That step carries no
-  # data-gate, so the two never matched, and check 2 compares ids only, so
-  # nothing noticed.
-  renders_as: "the clock"
+  renders_as: "At the Supreme Court (No. 26A626), the United States applied for more time to petition on Nov 2 and Dec 1, and Justice Kavanaugh extended it to Dec 11 on Nov 4 and to Jan 11, 2027 on Dec 3."
 
 # THE D.D.C. INJUNCTION OF SEP 13, ADDED 2026-09-28 on a finding (docs/status.md, *The
 # EO 14399 dockets*): a second court's order on the rule, broader than the D. Mass. one
@@ -175,6 +198,37 @@
 # Federal Elections, 91 Fed. Reg. 54,966 (Aug. 26, 2026)". And p. 3 again, of the court's
 # first ruling: "a final rule as required by Section 3 of the Executive Order". The Final
 # Rule's own preamble was not needed and was not read.
+#
+# READ AGAIN 2026-12-11 (the session-open D0), AND THE SENTENCE HOLDS (Corey, 2026-12-11).
+# The twelve intervenor-defendant States (Alabama, Florida, Indiana, Kansas, Louisiana,
+# Missouri, Montana, Nebraska, Oklahoma, South Carolina, South Dakota and Texas, granted
+# permissive intervention by the minute order of Apr 30) noticed an interlocutory appeal from
+# ECF 192 and 193 on Nov 12, the 60th day (ECF 211, held row 93808). The D.C. Circuit docketed
+# it as 26-5388 (CourtListener 75137677) on Nov 18; its clerk's order sets Dec 18 for
+# procedural motions and initial submissions and Jan 4, 2027 for dispositive motions, and
+# defers briefing. No federal notice of appeal is on PACER's docket sheet, which runs through
+# ECF 211 and went to the D.C. Circuit as ECF 212 (Nov 13), or in the record through Nov 18; no motion to
+# stay, dissolve or modify ECF 193 is held. The appeal is procedural state, so it lives here
+# and in the falsifier, never on the page. The comment above that says the docket "carries NO
+# NOTICE OF APPEAL FROM ECF 193" and that "THE NEXT RECHECK IS NOV 12" describes it as read
+# 2026-09-28.
+#
+# 26-5388 IS NOT HELD. Corey ruled (2026-12-11) that it is seeded as a held, uncounted lead
+# appeal and listed here after point 5's widened order-like test covers D.C. Circuit text
+# (ruling 5 of 2026-10-05 puts that test ahead of any new court's seeding). Until then the
+# D.D.C. docket is the one instrument the flags read, and it is slow on appellate rulings: in
+# 26-5193 it carried the D.C. Circuit's Jul 28 judgment only as the Sep 18 mandate (ECF 198).
+#
+# THE 11-13 RE-HOLD. 92 rows arrived on this docket in one pass at 2026-11-13T06:55Z, after
+# RECAP re-served its text with bracketed cross-references ("[29]") and without the
+# "(Entered: ...)" tail. All 92 are second rows of entries already held with the same
+# cl_entry_id: 91 of entries under the watermark, and 93905 of ECF 211, first held as 93808
+# on 11-12. Five of the seven flags read at this recheck are among the 92 (recorded as a
+# finding in docs/status.md, with a D0 owed).
+#
+# THE RECHECK, 2027-01-05 (Corey, 2026-12-11), the day after 26-5388's dispositive-motion
+# deadline. No ruling is scheduled before it.
+#
 # THE FIRST READINGS (2026-09-29), on this entry and the three others that list dockets.
 # CLASS DOCKETS: each watermark is the MAX(id) the gate-coverage D0's dump held for the
 # docket (taken 18:13Z). The D0 labelled its window (entries filed 2026-09-15..09-28, 251
@@ -209,8 +263,9 @@
 # CourtListener the same evening as a separate row (see dhs-save-system-stayed's comment),
 # read at 23:39Z, so the verdict is given. That row arrived as 93225 (CourtListener 479868690)
 # and flagged; it is the later row of the twin, a duplicate by Corey's later-row rule
-# (2026-09-30), recorded as the reading moved. It stays above the watermark, marked
-# recorded; the posting step never posts an id twice. The later row of a twin is the
+# (2026-09-30), recorded as the reading moved. It stayed above the watermark, marked
+# recorded, until the 2026-12-11 reading moved the watermark to 93225; the posting step
+# never posts an id twice. The later row of a twin is the
 # duplicate, as Corey ruled the pairs. Each pair is ONE docket entry held as two rows,
 # under its short and its full description (case_entries is unique on the description), not
 # a notice docketed twice. The test stays pinned during the measurement; the
@@ -221,16 +276,23 @@
   grade: {source: A, info: 1}
   source: "United States District Court for the District of Columbia, order of Sep 13, 2026 granting preliminary injunctions, DSCC v. Trump, No. 1:26-cv-01114 (CJN), ECF 193, with League of United Latin American Citizens v. Executive Office of the President, No. 1:26-cv-01132, and NAACP v. Trump, No. 1:26-cv-01151; its memorandum opinion is ECF 192, whose pp. 2-3 carry the rule's issuance at EO 14399's direction"
   asserted_on: 2026-09-13
-  recheck_after: 2026-10-15
-  falsified_by: "an order staying, vacating or modifying the Sep 13 injunction (1:26-cv-01114 ECF 193), by the D.D.C. court, the D.C. Circuit or the Supreme Court, or a D.C. Circuit ruling on an appeal from it; the instrument is the D.D.C. docket 1:26-cv-01114, read directly"
+  recheck_after: 2027-01-05
+  falsified_by: "an order staying, vacating or modifying the Sep 13 injunction (1:26-cv-01114 ECF 193), by the D.D.C. court, the D.C. Circuit or the Supreme Court, or a D.C. Circuit ruling on an appeal from it (the intervenor States' appeal is 26-5388, docketed Nov 18); the instruments are the D.D.C. docket 1:26-cv-01114 and D.C. Circuit docket 26-5388 (CourtListener 75137677), each read directly at every recheck, with 26-5388 going on the flags' list at its seeding"
   status: active
   record_instruments: [73131864]
   record_read:
     - docket: "73131864"
-      read_on: 2026-09-29
-      through_entry_id: 92619
-      through_entry_at: 2026-09-23
-      verdicts: {}
+      read_on: 2026-12-11
+      through_entry_id: 93975
+      through_entry_at: 2026-11-18
+      verdicts:
+        93808: operative
+        93866: duplicate
+        93867: duplicate
+        93899: duplicate
+        93903: duplicate
+        93905: duplicate
+        93907: duplicate
   renders_as: "The Postal Service is preliminarily enjoined from implementing and enforcing the ballot-mail rule it issued on Aug 21 at EO 14399's direction, in full and with no end date, by a D.D.C. order of Sep 13"
 
 # 14 DAYS, NOT THE B2 DEFAULT OF 90, FROM 2026-09-13 TO 09-26, set while 26A305 was
@@ -342,70 +404,152 @@
 # those this claim's falsified_by names -- 26-2029 (74755121), 1:26-cv-11549 (73133197),
 # 1:26-cv-13917 (74701505). Check 4 counts each as pending until it binds, and no later
 # than `record_instruments_due`, the day after the second walking run.
+#
+# READ AGAIN 2026-12-11 (the session-open D0); THE SENTENCE TAKES THE PAST TENSE (Corey,
+# 2026-12-11). The decree reached "elections occurring before or on November 3, 2026", and that
+# election has passed, so "enjoins" became "enjoined". Nothing has vacated, stayed or modified
+# the Sep 4 injunction in the held record.
+#   - The USCA JUDGMENT AND MANDATE rows of Oct 15 on both D. Mass. dockets (11549 ECF 310 and
+#     311, rows 93545 and 93546; 13917 ECF 175 and 176) are the First Circuit's judgment in Nos.
+#     26-1987, 26-1988, 26-1989 and 26-1991, the appeals from the Aug 27 TRO, voluntarily
+#     dismissed under FRAP 42(b)(2); the formal mandate followed Oct 30 (11549 ECF 312, 13917
+#     ECF 180). The appeals from the Sep 4 injunction, 26-2029 to 26-2032, are not among them.
+#   - Dec 2, in 26-2029 to 26-2032 (row 94191): the federal appellants moved to dismiss the
+#     appeals as moot and to vacate "the district court’s opinion and preliminary injunction"
+#     under Munsingwear. Plaintiffs consent to dismissal and oppose vacatur; counsel for the
+#     intervenor-defendants "consent to this motion". The intervenor States filed a motion of
+#     their own the same day (row 94190), unread: RECAP holds no PDF of it. Plaintiffs' response
+#     is due Dec 14 and the reply 7 days after it is served, computed under FRAP 27(a) and
+#     26(a), not read off the docket.
+#   - The comment above that says 26-2029's RECAP copy shows "no briefing schedule" was true as
+#     read Sep 22; one was set that day (row 93407), extended to Dec 2 (93763, 93768), and met
+#     by the Dec 2 motions.
+#   - The merits go on in D. Mass.: the administrative record is due Jan 19, 2027 (13917 ECF
+#     187, row 94034), and 11549's scheduling conference is reset to Jan 22, 2027 (ECF 315, row
+#     94271).
+#   - The recheck paragraph above (Oct 15, "set by the 09-26 brief") describes the dockets as
+#     read 2026-09-26 and 09-27.
+#   - 26A305 shows nothing after the Sep 14 denial.
+# A MUNSINGWEAR VACATUR IS NAMED IN THIS SENTENCE, WITH ITS COURT AND DATE, AND THE GATE STAYS
+# (Corey, 2026-12-11).
+# THE RECHECK, 2027-01-15 (Corey, 2026-12-11): no later than four weeks after the Dec 2 motion
+# is ripe (ruling 3 of the same day), and a week before 11549's Jan 22 scheduling conference.
 - id: eo-14399-usps-rule-enjoined
   aliases: [eo-14399-s3-enjoined]
-  claim: "the Postal Service's final rule implementing EO 14399 section 3 is enjoined in its mandatory provisions for elections through Nov 3, 2026 (D. Mass. preliminary injunction, Sep 4), with First Circuit stays denied Sep 10 and a Supreme Court stay denied Sep 14"
+  claim: "the Postal Service's final rule implementing EO 14399 section 3 was enjoined in its mandatory provisions for elections through Nov 3, 2026 (D. Mass. preliminary injunction, Sep 4), with First Circuit stays denied Sep 10 and a Supreme Court stay denied Sep 14"
   kind: authored
   grade: {source: A, info: 1}
   source: "Supreme Court of the United States, order of Sep 14, 2026 denying the application for stay, United States Postal Service v. California, No. 26A305, https://www.supremecourt.gov/opinions/25pdf/26a305_4g15.pdf; the injunction's terms per the D. Mass. memorandum and order of Sep 4, 2026 (1:26-cv-11549 ECF 285, with 1:26-cv-13917), Part V"
   asserted_on: 2026-09-14
-  recheck_after: 2026-10-15
-  falsified_by: "an order vacating, staying or modifying the Sep 4 injunction: by the D. Mass. court, by the First Circuit (Nos. 26-2029 to 26-2032, consolidated; a merits ruling vacating it among them), or a further Supreme Court order on it; the instruments are Supreme Court docket 26A305 and First Circuit docket 26-2029, read directly, with the D. Mass. docket and the tracker secondary"
+  recheck_after: 2027-01-15
+  falsified_by: "an order vacating, staying or modifying the Sep 4 injunction: by the D. Mass. court, by the First Circuit (Nos. 26-2029 to 26-2032, consolidated; a merits ruling vacating it among them, or a vacatur on the federal appellants' Dec 2 Munsingwear motion, which the sentence then names with its court and date while the gate stays), or a further Supreme Court order on it; the instruments are Supreme Court docket 26A305 and First Circuit docket 26-2029, read directly, with the D. Mass. docket and the tracker secondary"
   status: active
   record_instruments: [74755121, 73133197, 74701505]
   record_instruments_due: 2026-09-28
   record_read:
     - docket: "74755121"
-      read_on: 2026-09-29
-      through_entry_id: 92275
-      through_entry_at: 2026-09-21
-      verdicts: {}
+      read_on: 2026-12-11
+      through_entry_id: 94191
+      through_entry_at: 2026-12-02
+      verdicts:
+        93406: noise
+        93769: noise
     - docket: "73133197"
-      read_on: 2026-09-29
-      through_entry_id: 91777
-      through_entry_at: 2026-09-25
-      verdicts: {}
+      read_on: 2026-12-11
+      through_entry_id: 94271
+      through_entry_at: 2026-12-10
+      verdicts:
+        93545: noise
+        93546: noise  # same-day mandate, counts once with 93545 (Corey, 2026-12-12)
+        93551: duplicate
+        93552: duplicate
+        93682: duplicate
+        93683: duplicate
+        93684: noise
+        94130: duplicate
     - docket: "74701505"
-      read_on: 2026-09-29
-      through_entry_id: 92672
-      through_entry_at: 2026-09-28
-      verdicts: {}
-  renders_as: "A D. Mass. preliminary injunction of Sep 4 enjoins the mandatory provisions of the Postal Service's ballot-mail rule for elections through Nov 3, 2026; the First Circuit denied stays of it on Sep 10, and the Supreme Court denied one on Sep 14"
+      read_on: 2026-12-11
+      through_entry_id: 94035
+      through_entry_at: 2026-11-23
+      verdicts:
+        93553: noise  # same-day mandate, counts once with 93554 (Corey, 2026-12-12)
+        93554: noise
+        93672: duplicate
+        93673: duplicate
+        93685: noise
+        93789: duplicate
+        93790: duplicate
+        93794: duplicate
+        94031: noise
+        94034: duplicate
+  renders_as: "A D. Mass. preliminary injunction of Sep 4 enjoined the mandatory provisions of the Postal Service's ballot-mail rule for elections through Nov 3, 2026; the First Circuit denied stays of it on Sep 10, and the Supreme Court denied one on Sep 14"
 
 # THE STAY OF THE INJUNCTION AGAINST SECTIONS 2 AND 3, split from the entry above on
 # 2026-09-27 when the early read found the rendered clause running the two together.
 # A1: the Supreme Court's own order. It lasts "pending the disposition of the appeal in
 # the United States Court of Appeals for the First Circuit and disposition of a petition
 # for a writ of certiorari in this Court, if such a writ is timely sought. Should
-# certiorari be denied, this stay shall terminate automatically." Nothing on the First
-# Circuit's schedule can end it soon: on Sep 21 it moved the appellants' brief in
-# 26-1774 and 26-1779 to Nov 20, 2026, and that date is the recheck.
+# certiorari be denied, this stay shall terminate automatically." As read 2026-09-29, nothing
+# on the First Circuit's schedule could end it soon: on Sep 21 it moved the appellants' brief
+# in 26-1774 and 26-1779 to Nov 20, 2026, and that date was the recheck.
+#
+# READ AGAIN 2026-12-11 (the session-open D0), AND THE STAY STANDS. The injunction reached
+# "the November 3, 2026 or any earlier federal election" in the plaintiff States (ECF 191,
+# p. 34), and that election has passed; the claims about later elections were dismissed
+# without prejudice as unripe (ECF 190, row 91967). So the sentence names the election
+# (Corey, 2026-12-11).
+#   - Nov 18: the intervening States moved to dismiss their appeal, No. 26-1779, as moot
+#     (row 93989).
+#   - Nov 20, the brief's due date: the federal appellants moved in 26-1774 to vacate the
+#     district court's opinion and judgment and remand with instructions to dismiss as moot,
+#     under Munsingwear (Document 00118540948, Entry ID 6862107; row 94173). The motion
+#     records that plaintiffs consent to dismissal and take no position on vacatur, and that
+#     the intervenors consent. No ruling, schedule change or brief is held. The motion was
+#     ripe Nov 30 (FRAP 27(a)(3)(A)).
+#   - Dec 9: the First Circuit's clerk's judgment dismissed 26-1779 under FRAP 42(b)(2), with
+#     the mandate issued forthwith (D. Mass. ECF 214 and 215, rows 94258 and 94259). The stay
+#     is untouched: 26A124 names 26-1774 alone as the case below.
+#   - 26A124 shows nothing after the Aug 24 grant.
+# THE RECHECK, 2026-12-28 (Corey, 2026-12-11): four weeks after the Nov 20 motion was ripe,
+# ruling 3 of the same day. A vacatur ends the injunction at the mandate, and the First
+# Circuit has issued its mandate forthwith in this case before (Dec 9).
+#
+# THE 11-24 RE-HOLD. 78 rows arrived on 73141063 in one pass at 2026-11-24T17:40:46Z (ids
+# 94036-94113, entries Apr 3 to Jun 18), second rows of entries already held; four of this
+# recheck's six flags are among them (a finding in docs/status.md, with a D0 owed).
+#
 # `record_instruments` is filled by the seed commit (2026-09-27): 26-1774 (73568304) and
 # 1:26-cv-11581 (73141063), the held dockets among those its falsified_by names, due by
 # the day after the second walking run.
 - id: eo-14399-s2-3-stayed
-  claim: "the D. Mass. injunction against implementing sections 2 and 3 of EO 14399 (1:26-cv-11581, final judgment of Jul 7; for the plaintiff States, for elections through Nov 3, 2026) has been stayed by the Supreme Court since Aug 24, pending the First Circuit appeal and any certiorari petition"
+  claim: "the D. Mass. injunction against implementing sections 2 and 3 of EO 14399 (1:26-cv-11581, final judgment of Jul 7; for the plaintiff States, for federal elections through Nov 3, 2026) has been stayed by the Supreme Court since Aug 24, pending the First Circuit appeal and any certiorari petition"
   kind: authored
   grade: {source: A, info: 1}
   source: "Supreme Court of the United States, order of Aug 24, 2026 granting the application for stay, Trump v. California, No. 26A124, https://www.supremecourt.gov/opinions/25pdf/26a124_hgci.pdf"
   asserted_on: 2026-08-24
-  recheck_after: 2026-11-20
-  falsified_by: "a Supreme Court order vacating or modifying the stay, or its end on its own terms: the First Circuit's disposition of No. 26-1774 (consolidated with 26-1779) and then a denial of certiorari, no timely petition, or the Court's judgment sent down; or an order vacating or modifying the Jul 7 injunction itself, by the D. Mass. court (1:26-cv-11581) or by a First Circuit mandate; the instruments are Supreme Court docket 26A124 and First Circuit docket 26-1774, read directly, with the D. Mass. docket secondary"
+  recheck_after: 2026-12-28
+  falsified_by: "a Supreme Court order vacating or modifying the stay, or its end on its own terms: the First Circuit's disposition of No. 26-1774 (consolidated with 26-1779) and then a denial of certiorari, no timely petition, or the Court's judgment sent down; or an order vacating or modifying the Jul 7 injunction itself, by the D. Mass. court (1:26-cv-11581) or by a First Circuit mandate; the likeliest is the First Circuit's ruling on the federal appellants' Nov 20 Munsingwear motion in 26-1774 (26-1779 was dismissed Dec 9). The instruments are Supreme Court docket 26A124 and First Circuit docket 26-1774, read directly, a search of the Court's docket for the captions Trump v. California and California v. Trump, since a certiorari petition takes a new number, and the D. Mass. docket secondary"
   status: active
   record_instruments: [73568304, 73141063]
   record_instruments_due: 2026-09-28
   record_read:
     - docket: "73568304"
-      read_on: 2026-09-29
-      through_entry_id: 92338
-      through_entry_at: 2026-09-21
+      read_on: 2026-12-11
+      through_entry_id: 94173
+      through_entry_at: 2026-11-20
       verdicts: {}
     - docket: "73141063"
-      read_on: 2026-09-29
-      through_entry_id: 92017
-      through_entry_at: 2026-08-27
-      verdicts: {}
-  renders_as: "A D. Mass. injunction against sections 2 and 3 of EO 14399 themselves, for the plaintiff States, has been stayed by the Supreme Court since Aug 24, pending appeal"
+      read_on: 2026-12-11
+      through_entry_id: 94259
+      through_entry_at: 2026-12-09
+      verdicts:
+        94090: duplicate
+        94097: duplicate
+        94111: duplicate
+        94112: duplicate
+        94258: operative
+        94259: noise  # same-day mandate, counts once with 94258 (Corey, 2026-12-12)
+  renders_as: "A D. Mass. injunction against sections 2 and 3 of EO 14399 themselves, for the plaintiff States in federal elections through Nov 3, 2026, has been stayed by the Supreme Court since Aug 24, pending appeal"
 
 # READ 2026-09-29 IN THE COURTS' OWN WORDS, AND REWRITTEN TO NAME THE SECTIONS EACH
 # ENJOINS (Corey's ruling of the same day: no interim wording). Until then this entry was
@@ -507,21 +651,50 @@
 # injunction, is still set for argument Dec 9, 2026; 26-1429 is held; the W.D. Wash.
 # cross-motions on 3(d) can be decided on any day. No docket here is held in the record
 # (the EO 14248 unit has not seeded them), so there are no record_instruments.
+#
+# READ AGAIN 2026-12-11 (the session-open D0), 2 CourtListener requests over the saved pulls of
+# each docket since its read-through above; NO SECTION'S INJUNCTION CHANGED, and the sentence
+# stands (Corey, 2026-12-11).
+#   - 1st Cir. 25-1726, the appeal from D. Mass.'s 2025 preliminary injunction, was dismissed
+#     Oct 21 on the government's FRAP 42(b) motion, which the States did not oppose (notice of
+#     Oct 20), the mandate issuing forthwith; D. Mass. ECF 201 (the judgment) and ECF 202 (the
+#     mandate) were entered Oct 22. The Dec 9 argument never took place, ECF 194 is untouched,
+#     and 25-1726 is no longer an instrument.
+#   - W.D. Wash. 2:25-cv-00602 has not ruled on 3(d). Its ECF 146 (Nov 9) asked for briefs on
+#     the D. Mass. and D.D.C. permanent injunctions, the November 2026 election cycle and any
+#     other pertinent developments, and, if a live controversy remains, why both Washington and
+#     Oregon maintain standing; briefs were due Nov 30, responses Dec 14, and the 3(d)
+#     cross-motions are renoted to Dec 14. Both sides argue the case is live: the government's
+#     ECF 147 says "the President has not rescinded § 3(d)", and the plaintiffs' ECF 148 says
+#     "The President has not rescinded Executive Order 14248". RECAP holds ECF 145-149 without a
+#     gap, through Nov 30.
+#   - D.C. Cir. 25-5476: briefing only, no stay motion; the government's brief was filed Oct 14,
+#     appellees' briefs are due Dec 14, replies Jan 25, 2027. RECAP's listing ends Nov 5.
+#   - 1st Cir. 26-2038: the appellants' brief, extended Oct 28, was tendered Dec 9; appellees'
+#     brief due 30 days after service. RECAP shows nothing on 9th Cir. 26-1429 after ECF 15 (Sep
+#     10), and the appeal stays held, and only withdrawals on D.D.C. 1:25-cv-00946 (ECF 265, Sep
+#     15; ECF 266, Oct 23).
+#   - The Supreme Court's docket shows no application in any of the three suits.
+# The recheck paragraph above (Oct 26, the D.C. Circuit's Oct 14 briefs, 26-2038's Nov 9, 25-1726's
+# Dec 9 argument) and the read-through dates (W.D. Wash. "the widest gap, 81 days") describe the
+# dockets as read 2026-09-29.
+# THE RECHECK, 2026-12-28 (Corey, 2026-12-11): no flag watches the W.D. Wash. docket, since no
+# docket here is held, and its 3(d) ruling can land any day after Dec 14.
 - id: eo-14248-enjoined
   claim: "three federal district courts have permanently enjoined parts of EO 14248, each naming the sections in its decree: D.D.C. (LULAC v. Executive Office of the President, 1:25-cv-00946) section 2(a) (ECF 217, Oct 31, 2025) and sections 2(d) and 3(d) (ECF 235, Jan 30, 2026; final judgment ECF 256, Mar 31, 2026), each in full; W.D. Wash. (Washington v. Trump, 2:25-cv-00602, ECF 126, Jan 9, 2026) sections 2(a) and 4(b) in full, and sections 4(a) and 7(b) and compulsive enforcement of an Election Day ballot-receipt deadline under section 7(a) as to Washington and Oregon; D. Mass. (California v. Trump, 1:25-cv-10810; ruled and enjoined Jun 24, 2026, ECF 190; judgment and order of permanent injunction Jul 13, 2026, ECF 194, which binds the official each section directs) sections 2(a) and 3(d) in full, section 4(a) as to the plaintiff States except Wisconsin, and sections 7(a) and 7(b) as to thirteen of them"
   kind: authored
   grade: {source: A, info: 1}
-  source: "the three decrees, read on RECAP 2026-09-29: United States District Court for the District of Columbia, League of United Latin American Citizens v. Executive Office of the President, No. 1:25-cv-00946 (CKK), ECF 217 (order of Oct 31, 2025), ECF 235 (order of Jan 30, 2026) and ECF 256 (final judgment of Mar 31, 2026); United States District Court for the Western District of Washington, State of Washington v. Trump, No. 2:25-cv-00602 (JHC), ECF 126 (order of Jan 9, 2026); United States District Court for the District of Massachusetts, State of California v. Trump, No. 1:25-cv-10810 (DJC), ECF 190 (memorandum and order of Jun 24, 2026) and ECF 194 (judgment and order of permanent injunction of Jul 13, 2026). A stated limit: RECAP holds W.D. Wash. entries only through Jul 10, 2026, so that court's column is as of that date"
+  source: "the three decrees, read on RECAP 2026-09-29: United States District Court for the District of Columbia, League of United Latin American Citizens v. Executive Office of the President, No. 1:25-cv-00946 (CKK), ECF 217 (order of Oct 31, 2025), ECF 235 (order of Jan 30, 2026) and ECF 256 (final judgment of Mar 31, 2026); United States District Court for the Western District of Washington, State of Washington v. Trump, No. 2:25-cv-00602 (JHC), ECF 126 (order of Jan 9, 2026); United States District Court for the District of Massachusetts, State of California v. Trump, No. 1:25-cv-10810 (DJC), ECF 190 (memorandum and order of Jun 24, 2026) and ECF 194 (judgment and order of permanent injunction of Jul 13, 2026). A stated limit: RECAP holds W.D. Wash. entries through ECF 149 (Nov 30, 2026), read 2026-12-11, so that court's column is as of that date"
   asserted_on: 2026-07-13
-  recheck_after: 2026-10-26
-  falsified_by: "an order staying, vacating or modifying any of these injunctions, by the court that entered it, on appeal or by the Supreme Court; or a further W.D. Wash. order on section 3(d), on cross-motions pending since May 15, 2026, which would change that court's list. The instruments, read directly: D.C. Circuit 25-5476 (consolidated with 25-5478, 26-5099, 26-5102 and 26-5182); W.D. Wash. 2:25-cv-00602 and Ninth Circuit 26-1429 (held since May 6, 2026 pending the district court); First Circuit 26-2038, the appeal from the D. Mass. judgment, and 25-1726, the appeal from its 2025 preliminary injunction; and a search of the Supreme Court's docket by each caption"
+  recheck_after: 2026-12-28
+  falsified_by: "an order staying, vacating or modifying any of these injunctions, by the court that entered it, on appeal or by the Supreme Court; or a further W.D. Wash. order on section 3(d), on cross-motions pending since May 15, 2026 and renoted to Dec 14, 2026, or one on whether its case is still live that alters or vacates ECF 126. The instruments, read directly: D.C. Circuit 25-5476 (consolidated with 25-5478, 26-5099, 26-5102 and 26-5182); W.D. Wash. 2:25-cv-00602 and Ninth Circuit 26-1429 (held since May 6, 2026 pending the district court); First Circuit 26-2038, the appeal from the D. Mass. judgment; the trial dockets D.D.C. 1:25-cv-00946 and D. Mass. 1:25-cv-10810, which kept jurisdiction; and a search of the Supreme Court's docket by each caption"
   status: active
   renders_as: "Three courts have permanently enjoined parts of EO 14248 (D.D.C. from Oct 31, 2025, W.D. Wash. from Jan 9, 2026, D. Mass. from Jun 24, 2026): section 2(a), proof of citizenship on the federal mail registration form, in all three; section 3(d), the same and proof of eligibility in the voter's State on the post card form for military and overseas voters, in D.D.C. and D. Mass.; section 2(d), citizenship checks before agencies offer the registration form, in D.D.C.; section 4(b), new voting-system standards, in W.D. Wash.; and sections 4(a), 7(a) and 7(b), which tie federal election funds to proof of citizenship and to an Election Day ballot-receipt deadline and direct that deadline's enforcement, only as to plaintiff States, in W.D. Wash. and D. Mass."
 
 # RULED 2026-09-29 (Corey): the Supreme Court's stay in the SAVE-system suit, read in the
 # courts' own words the same day, proposed, and approved with changes: this entry as
-# proposed, its text ending at the stay; what the Court said of the NVRA is its own entry
-# and sentence, dhs-save-stay-nvra-limit, directly after. SAVE here is DHS's Systematic
+# proposed, its text ending at the stay; what the Court said of the NVRA was its own entry
+# and sentence, dhs-save-stay-nvra-limit, until its retirement on 2026-12-11 (THE NVRA, below). SAVE here is DHS's Systematic
 # Alien Verification for Entitlements system, not the SAVE Act (the legislation,
 # save-stall-months below).
 #
@@ -542,8 +715,27 @@
 # terminate upon the sending down of the judgment of this Court." The Court stayed an
 # ORDER; it authorized nothing, so the page does not say the system "may run".
 #
-# THE NVRA is dhs-save-stay-nvra-limit's, below: its quotes and its falsifier moved there
-# when it became its own entry, so a decision in No. 25-1017 no longer falsifies this one.
+# THE NVRA, RETIRED FROM THE PAGE 2026-12-11 (Corey's D0 rulings, point 7). From 2026-09-29 it
+# was its own entry and sentence, dhs-save-stay-nvra-limit, rendered "In staying the D.D.C.
+# order that vacated DHS's modified SAVE system, the Supreme Court said the NVRA's 90-day bar on
+# systematic voter-roll removals limits the stay's potential impact, and that individualized
+# inquiries are permitted under federal law in that period". The per curiam (slip op. 6)
+# quotes 52 U.S.C. 20507(c)(2)(A) -- "[a] State shall complete, not later than 90 days prior to
+# the date of a primary or general election for Federal office, any program the purpose of
+# which is to systematically remove the names of ineligible voters from the official lists of
+# eligible voters" -- and says: "To be sure, that moratorium limits the potential impact of
+# staying the District Court's order in this case. Still, all agree that the order prevents the
+# Federal Government from using the modified SAVE program to conduct individualized inquiries,
+# which are permitted under federal law during this period." Its fn. 2: "We will consider the
+# scope of this provision in Republican National Committee v. Mi Familia Vota, et al., No.
+# 25-1017". The tie to 2026 is the per curiam's "the proper administration of the midterm
+# elections" (slip op. 6) and the dissent's "upcoming elections" and "ahead of the November
+# elections" (slip op. 11, 12). The window the Court described, the 90 days before the Nov 3,
+# 2026 general election, closed with it; the statute's window recurs before each federal primary
+# and general election, and the stay runs through the appeal and any timely certiorari
+# petition. Retiring the line drops the falsifier Corey kept on 2026-09-29, a decision in No.
+# 25-1017 (argued Dec 8, 2026, undecided as read 2026-12-11); an owed line in docs/status.md
+# watches that case in its place.
 #
 # EO 14248. The per curiam cites the order's direction to DHS "to put new systems in
 # place" and to SSA "to make its records available to DHS for that purpose" by Federal
@@ -612,26 +804,38 @@
 # RECHECK Oct 26, a month and before the election: 26-5243's Clerk's order of Sep 14
 # deferred the briefing schedule, so no merits ruling is due before Nov 3. The recheck
 # reads both dockets and searches the Court's docket for a certiorari petition under the
-# caption, since a petition takes a new number (the 26A297/26A305 lesson below).
+# caption, since a petition takes a new number (the 26A297/26A305 lesson below). That
+# paragraph describes the dockets as read 2026-09-29: the Oct 7 per curiam replaced the
+# deferral.
+#
+# RECHECKED 2026-12-11 (the session-open D0). Nothing has ended or modified the stay. The D.C.
+# Circuit's per curiam of Oct 7 (row 93390, on the Oct 2 joint motion, 93300) set briefing:
+# appellants Nov 6 (filed, 93741), Texas Nov 13 (filed, 93939), appellees Jan 8, 2027, replies
+# Jan 29, 2027. 26-5243 is held through Nov 23 (94027); the D.D.C. docket through the Sep 29
+# minute order applying the stay. 26A308 ends on its Sep 25 entries. Caption searches find no
+# certiorari petition, under the Department's name or the Secretary's; a search by 26-5243
+# returns the Court's own No. 26-5243 (Ayala v. United States), so a lower-court number is no
+# instrument. The sentence gains the year, "since Sep 25, 2026" (Corey, 2026-12-11).
+# THE RECHECK, 2027-02-01 (Corey, 2026-12-11), the first business day after the Jan 29 replies.
 - id: dhs-save-system-stayed
   claim: "the D.D.C. order of Jun 22, 2026 (1:25-cv-03501 ECF 112) vacating DHS's modified SAVE system -- which added Social Security records, including natural-born citizens' records, and bulk searches -- and the DHS and SSA notices behind it, is stayed by the Supreme Court pending the D.C. Circuit appeal (26-5243, consolidated with 26-5301) and the disposition of any timely certiorari petition (DHS v. League of Women Voters, No. 26A308, per curiam, Sep 25, 2026)"
   kind: authored
   grade: {source: A, info: 1}
   source: "Supreme Court of the United States, per curiam of Sep 25, 2026 granting the application for stay, Department of Homeland Security v. League of Women Voters, No. 26A308, 609 U.S. ___, over a dissent by Justice Jackson, joined by Justices Sotomayor and Kagan; the order stayed is League of Women Voters v. DHS, No. 1:25-cv-03501 (SLS) (D.D.C.), ECF 112 of Jun 22, 2026, with its memorandum opinion ECF 111; the D.C. Circuit docket 26-5243 carries the Clerk of the Supreme Court's letter of Sep 25; the changes' tie to EO 14248, for the page's pointer, is DHS's notice at 90 Fed. Reg. 48,948 (Oct 31, 2025) and the per curiam, slip op. 1"
   asserted_on: 2026-09-25
-  recheck_after: 2026-10-26
+  recheck_after: 2027-02-01
   falsified_by: "a Supreme Court order vacating or modifying the stay, or its end on its own terms: the D.C. Circuit's disposition of 26-5243 (with 26-5301) and then no timely certiorari petition, a denial of certiorari, or, after a grant, the Court's judgment sent down; or an order vacating or modifying the Jun 22 order itself, by the D.D.C. (1:25-cv-03501) or by a D.C. Circuit mandate. The instruments are D.C. Circuit docket 26-5243 and Supreme Court docket 26A308, read directly, and a search of the Court's docket for the caption, since a certiorari petition takes a new number"
   status: active
   record_instruments: [73544809, 71499795]
   record_read:
     - docket: "73544809"
-      read_on: 2026-09-29
-      through_entry_id: 91411
-      through_entry_at: 2026-09-25
+      read_on: 2026-12-11
+      through_entry_id: 94027
+      through_entry_at: 2026-11-23
       verdicts: {}
     - docket: "71499795"
-      read_on: 2026-09-30
-      through_entry_id: 93145
+      read_on: 2026-12-11
+      through_entry_id: 93225
       through_entry_at: 2026-09-29
       verdicts:
         57258: operative
@@ -641,46 +845,7 @@
         86794: duplicate
         93145: operative
         93225: duplicate
-  renders_as: "The D.D.C. order of Jun 22 vacating DHS's modified SAVE system (Systematic Alien Verification for Entitlements, not the SAVE Act), which added Social Security records and bulk searches to its citizenship checks, has been stayed by the Supreme Court since Sep 25, pending appeal and any certiorari petition"
-
-# RULED 2026-09-29 (Corey): what the per curiam says of the NVRA, its own entry and its own
-# sentence, directly after the stay's, attributed to the Court. The per curiam (slip op. 6)
-# quotes 52 U.S.C. 20507(c)(2)(A) -- "[a] State shall complete, not later than 90 days
-# prior to the date of a primary or general election for Federal office, any program the
-# purpose of which is to systematically remove the names of ineligible voters from the
-# official lists of eligible voters" -- and says: "To be sure, that moratorium limits the
-# potential impact of staying the District Court's order in this case. Still, all agree
-# that the order prevents the Federal Government from using the modified SAVE program to
-# conduct individualized inquiries, which are permitted under federal law during this
-# period." Its fn. 2: "We will consider the scope of this provision in Republican National
-# Committee v. Mi Familia Vota, et al., No. 25-1017, which asks whether the NVRA prohibits
-# States from implementing programs within 90 days of federal elections to cancel the
-# registrations of voters who are not U.S. citizens." So a decision there can change what
-# the moratorium covers, and with it the limit the Court described.
-#
-# RECHECK Nov 4 (Corey, 2026-09-29): the sentence describes the window before this
-# election. The 90-day period it speaks of, for the Nov 3, 2026 general election, began
-# Aug 5 and ends with that election; the Court's words stay true as what it said, but a
-# reader after Nov 3 reads a period that has closed. The recheck decides what the
-# sentence says then. It was first proposed as Dec 9, from No. 25-1017's schedule.
-#
-# No. 25-1017 STAYS ITS FALSIFIER. Its docket, read 2026-09-29: certiorari granted Jun 29,
-# 2026; respondents' merits briefs due Oct 13; SET FOR ARGUMENT Tuesday, Dec 8, 2026. A
-# decision in an argued case comes after argument; a dismissal before it would show on
-# the same docket.
-#
-# THE SENTENCE RIDES ON THE STAY. It describes the stay's impact, so it is retired with
-# dhs-save-system-stayed if that entry is falsified, whatever 25-1017 does.
-- id: dhs-save-stay-nvra-limit
-  claim: "the Supreme Court's per curiam of Sep 25, 2026 in No. 26A308 says the NVRA's 90-day moratorium on programs that systematically remove ineligible voters from the rolls (52 U.S.C. 20507(c)(2)(A)) \"limits the potential impact of staying the District Court's order\", and that the stayed order prevents \"individualized inquiries, which are permitted under federal law during this period\""
-  kind: authored
-  grade: {source: A, info: 1}
-  source: "Supreme Court of the United States, per curiam of Sep 25, 2026 granting the application for stay, Department of Homeland Security v. League of Women Voters, No. 26A308, 609 U.S. ___, slip op. 6 and n. 2"
-  asserted_on: 2026-09-25
-  recheck_after: 2026-11-04
-  falsified_by: "a decision in Republican National Committee v. Mi Familia Vota, No. 25-1017 (certiorari granted Jun 29, 2026; set for argument Dec 8, 2026), where the per curiam's fn. 2 says the Court will consider the provision's scope; the instrument is the Supreme Court's docket for No. 25-1017, read directly. Retired with dhs-save-system-stayed if that entry is falsified"
-  status: active
-  renders_as: "In staying the D.D.C. order that vacated DHS's modified SAVE system, the Supreme Court said the NVRA's 90-day bar on systematic voter-roll removals limits the stay's potential impact, and that individualized inquiries are permitted under federal law in that period"
+  renders_as: "The D.D.C. order of Jun 22 vacating DHS's modified SAVE system (Systematic Alien Verification for Entitlements, not the SAVE Act), which added Social Security records and bulk searches to its citizenship checks, has been stayed by the Supreme Court since Sep 25, 2026, pending appeal and any certiorari petition"
 
 - id: doj-demands-all-51
   claim: "the written voter-roll demands went to all 50 states and DC"

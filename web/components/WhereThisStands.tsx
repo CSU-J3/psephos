@@ -173,15 +173,11 @@ export function WhereThisStands({ docketRows, bills, stateBills, collectedAt }: 
                 </span>
                 <span>
                   <Grade grade="A1" dense /> EO 14248 per the D.D.C., W.D. Wash. and D. Mass. dockets{" "}
-                  <span className="rk">recheck by Oct 26</span>
+                  <span className="rk">recheck by Dec 28</span>
                 </span>
                 <span>
                   <Grade grade="A1" dense /> DHS&rsquo;s SAVE system per Supreme Court docket 26A308{" "}
-                  <span className="rk">recheck by Oct 26</span>
-                </span>
-                <span>
-                  <Grade grade="A1" dense /> the NVRA&rsquo;s limit per Supreme Court docket 26A308{" "}
-                  <span className="rk">recheck by Nov 4</span>
+                  <span className="rk">recheck by Feb 1, 2027</span>
                 </span>
               </>
             }
@@ -198,13 +194,7 @@ export function WhereThisStands({ docketRows, bills, stateBills, collectedAt }: 
               </li>
               <li>
                 <span data-gate="dhs-save-system-stayed">
-                  {"The D.D.C. order of Jun 22 vacating DHS's modified SAVE system (Systematic Alien Verification for Entitlements, not the SAVE Act), which added Social Security records and bulk searches to its citizenship checks, has been stayed by the Supreme Court since Sep 25, pending appeal and any certiorari petition"}
-                </span>
-                .
-              </li>
-              <li>
-                <span data-gate="dhs-save-stay-nvra-limit">
-                  {"In staying the D.D.C. order that vacated DHS's modified SAVE system, the Supreme Court said the NVRA's 90-day bar on systematic voter-roll removals limits the stay's potential impact, and that individualized inquiries are permitted under federal law in that period"}
+                  {"The D.D.C. order of Jun 22 vacating DHS's modified SAVE system (Systematic Alien Verification for Entitlements, not the SAVE Act), which added Social Security records and bulk searches to its citizenship checks, has been stayed by the Supreme Court since Sep 25, 2026, pending appeal and any certiorari petition"}
                 </span>
                 .
               </li>
@@ -221,15 +211,15 @@ export function WhereThisStands({ docketRows, bills, stateBills, collectedAt }: 
                 <span>
                   <Grade grade="A1" dense /> the USPS rule in D.D.C. per docket{" "}
                   <span className="whitespace-nowrap">1:26-cv-01114</span>{" "}
-                  <span className="rk">recheck by Oct 15</span>
+                  <span className="rk">recheck by Jan 5, 2027</span>
                 </span>
                 <span>
                   <Grade grade="A1" dense /> the USPS rule in D. Mass. per Supreme Court docket 26A305{" "}
-                  <span className="rk">recheck by Oct 15</span>
+                  <span className="rk">recheck by Jan 15, 2027</span>
                 </span>
                 <span>
                   <Grade grade="A1" dense /> the §§2-3 injunction per Supreme Court docket 26A124{" "}
-                  <span className="rk">recheck by Nov 20</span>
+                  <span className="rk">recheck by Dec 28</span>
                 </span>
               </>
             }
@@ -251,13 +241,13 @@ export function WhereThisStands({ docketRows, bills, stateBills, collectedAt }: 
               </li>
               <li>
                 <span data-gate="eo-14399-usps-rule-enjoined">
-                  {"A D. Mass. preliminary injunction of Sep 4 enjoins the mandatory provisions of the Postal Service's ballot-mail rule for elections through Nov 3, 2026; the First Circuit denied stays of it on Sep 10, and the Supreme Court denied one on Sep 14"}
+                  {"A D. Mass. preliminary injunction of Sep 4 enjoined the mandatory provisions of the Postal Service's ballot-mail rule for elections through Nov 3, 2026; the First Circuit denied stays of it on Sep 10, and the Supreme Court denied one on Sep 14"}
                 </span>
                 .
               </li>
               <li>
                 <span data-gate="eo-14399-s2-3-stayed">
-                  {"A D. Mass. injunction against sections 2 and 3 of EO 14399 themselves, for the plaintiff States, has been stayed by the Supreme Court since Aug 24, pending appeal"}
+                  {"A D. Mass. injunction against sections 2 and 3 of EO 14399 themselves, for the plaintiff States in federal elections through Nov 3, 2026, has been stayed by the Supreme Court since Aug 24, pending appeal"}
                 </span>
                 .
               </li>
@@ -367,25 +357,26 @@ export function WhereThisStands({ docketRows, bills, stateBills, collectedAt }: 
               ["Suits filed", `${new Set(doj.map((r) => r.state).filter(Boolean)).size} jurisdictions`, true],
               ["Appeals taken", `${totals.circuit} dockets`, true],
               ["DOJ wins one", "0 in held dockets", false],
-              ["Cert window open", "closes ~Nov 12", false],
+              ["Cert window open", "closes Jan 11, 2027", false],
               ["Cert granted", "—", false],
             ]}
             note={
               <>
                 Michigan is the one terminated circuit row, so its only continuation is a cert
-                petition. The Sixth Circuit denied rehearing on Aug 14; a petition runs ~90 days
-                from that denial, which is{" "}
-                <span data-gate="cert-window-nov-12">the clock</span>. No petition appears in the
-                dockets psephos holds — a statement about this record, not about the parties&rsquo;
-                intent. <span data-gate="doj-scotus-possibility">
-                  The Attorney General called a Supreme Court filing a possibility on Aug 16.
-                </span>
+                petition. The Sixth Circuit denied rehearing on Aug 14.{" "}
+                <span data-gate="cert-time-26a626">
+                  At the Supreme Court (No. 26A626), the United States applied for more time to
+                  petition on Nov 2 and Dec 1, and Justice Kavanaugh extended it to Dec 11 on Nov 4
+                  and to Jan 11, 2027 on Dec 3.
+                </span>{" "}
+                No petition appears in the dockets psephos holds — a statement about this record,
+                not about the parties&rsquo; intent.
               </>
             }
             src={
               <>
-                <Grade grade="B2" dense /> Democracy Docket{" "}
-                <span className="rk">recheck by Nov 14</span>
+                <Grade grade="A1" dense /> Supreme Court docket 26A626{" "}
+                <span className="rk">recheck by Jan 15, 2027</span>
               </>
             }
           />
@@ -430,8 +421,7 @@ export function WhereThisStands({ docketRows, bills, stateBills, collectedAt }: 
                 // authored gate that is registered, not falsified, and on the page.
                 <>
                   see the first tab for 14399&rsquo;s USPS rule (
-                  <span data-gate-ref="eo-14399-usps-rule-enjoined-ddc">D.D.C.</span> and{" "}
-                  <span data-gate-ref="eo-14399-usps-rule-enjoined">D. Mass.</span>) and{" "}
+                  <span data-gate-ref="eo-14399-usps-rule-enjoined-ddc">D.D.C.</span>) and{" "}
                   <span data-gate-ref="eo-14399-s2-3-stayed">§§2-3 themselves</span>, and for{" "}
                   <span data-gate-ref="eo-14248-enjoined">the enjoined parts of 14248</span>{" "}
                   · the rest not in the record, apart from{" "}
@@ -439,9 +429,11 @@ export function WhereThisStands({ docketRows, bills, stateBills, collectedAt }: 
                   also on the first tab
                 </>,
                 // Not done, on the gated claims: parts of 14248 are enjoined, section by
-                // section, and so is the USPS rule implementing 14399, in full by D.D.C. and
-                // in its mandatory provisions by D. Mass. (the injunction against 14399's own
-                // §§2-3 is stayed), so neither order operates unblocked.
+                // section, and so is the USPS rule implementing 14399, in full by D.D.C. (the
+                // D. Mass. injunction of its mandatory provisions reached elections through Nov 3,
+                // 2026; the injunction against 14399's own §§2-3 is stayed), so neither order
+                // operates unblocked. The pointer names D.D.C. alone since 2026-12-11 (Corey): the
+                // D. Mass. injunction keeps nothing out of force today.
                 false,
               ],
             ]}

@@ -647,10 +647,20 @@ litigation:
         enjoin their disclosure. Partial summary judgment was argued Sep 25; that day the
         court directed the government to give it 30 days' notice before activating the
         lists' portal.
+      # READ AGAIN 2026-12-11 (Corey's D0 rulings, point 8) through ECF 55, the Dec 2 motion to
+      # dismiss, the last filing held. The one flag since Oct 2, Nov 24's paperless order (ECF 54,
+      # row 94115), grants the government's ECF 53 and extends its time to answer to Dec 2:
+      # noise. The rest are filings: the Oct 2 supplemental briefs on summary judgment, the
+      # government's Oct 26 notice (ECF 52, filed the same day as its DSCC v. Trump ECF 210
+      # notice, as ECF 48 directs; its attachment unread), its Nov 23 motion (ECF 53), and the
+      # Dec 2 motion to dismiss. Partial summary judgment is still undecided, and no order bears
+      # on a gate's claim.
       gate_coverage:
         unlisted: no-claim-order
-        read_through: "2026-10-02"
-        ruled: "Corey, 2026-10-05 (ruling B: seeded on passing the membership test)"
+        read_through: "2026-12-02"
+        ruled: "Corey, 2026-10-05 (ruling B: seeded on passing the membership test); read 2026-12-11 through ECF 55 (Dec 2) on Corey's D0 rulings of that day"
+        verdicts:
+          94115: noise
 
   # RETIRED SEEDS: kept as a second source, never polled. Nothing reads this list. A seed
   # retires when its own written removal condition is met; its text stays here, and the

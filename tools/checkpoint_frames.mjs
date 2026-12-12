@@ -1,14 +1,19 @@
 /**
  * The pixel checkpoint's frames, shot against a running production build.
  *
- *   node tools/checkpoint_frames.mjs <outdir> [--base http://localhost:3001] [--case ID ...]
+ *   node tools/checkpoint_frames.mjs <outdir> [--set captions|where] [--base http://localhost:3001] [--case ID ...]
  *
- * Shoots, at 1440x900 and then 390x844:
+ * Two sets, each shot at 1440x900 and then 390x844.
+ *   --set captions (the default), the 2026-12-10 display-captions checkpoint:
  *   - the homepage's case rail with its "The other N dockets" list opened, in
  *     viewport-height frames from the rail's heading to its foot, the last frame
  *     bottom-aligned so nothing is cut between two frames;
  *   - each case page named by --case as one full-page frame. The default is the five
  *     display-caption seeds the 2026-12-10 checkpoint shot.
+ *   --set where, the gate checkpoints (first shot 2026-12-11 for the session-open D0's
+ *     rulings): the homepage's "Where this stands" section, each tab clicked in turn and
+ *     the whole section shot as one frame, so every gated sentence and recheck chip on
+ *     the tab is in view.
  * Writes the PNGs and a manifest.json (frame number, file, url, width, what it shows,
  * and whether the page scrolls sideways), and prints the manifest. Exit 1 on any error.
  * tools/checkpoint_frames_pdf.py binds the frames into one PDF.
@@ -47,14 +52,17 @@ const EXE =
 const args = process.argv.slice(2);
 let out = null;
 let base = "http://localhost:3001";
+let set = "captions";
 const cases = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === "--base") base = args[++i];
+  else if (args[i] === "--set") set = args[++i];
   else if (args[i] === "--case") cases.push(args[++i]);
   else if (out === null) out = args[i];
   else throw new Error(`unexpected argument ${args[i]}`);
 }
-if (!out) throw new Error("usage: node tools/checkpoint_frames.mjs <outdir> [--base URL] [--case ID ...]");
+if (!out) throw new Error("usage: node tools/checkpoint_frames.mjs <outdir> [--set captions|where] [--base URL] [--case ID ...]");
+if (!["captions", "where"].includes(set)) throw new Error(`unknown --set ${set}`);
 const CASES = cases.length ? cases : DEFAULT_CASES;
 base = base.replace(/\/+$/, "");
 
@@ -66,6 +74,27 @@ try {
   for (const vp of SIZES) {
     const page = await browser.newPage({ viewport: vp, deviceScaleFactor: 1 });
     await page.goto(base + "/", { waitUntil: "networkidle" });
+    if (set === "where") {
+      const section = page.locator('section[data-section="where-this-stands"]');
+      const tabs = section.locator('[role="tab"]');
+      const count = await tabs.count();
+      for (let t = 0; t < count; t++) {
+        await tabs.nth(t).click();
+        await page.waitForTimeout(250);
+        // The tab's count sits flush against its label in a span of its own, so read them apart.
+        const { label, k } = await tabs.nth(t).evaluate((b) => ({
+          label: (b.firstChild?.textContent ?? "").trim(),
+          k: (b.querySelector(".k")?.textContent ?? "").trim(),
+        }));
+        const sw = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+        n += 1;
+        const file = `${String(n).padStart(2, "0")}-where-tab${t + 1}-${vp.width}.png`;
+        await section.screenshot({ path: path.join(out, file) });
+        manifest.push({ n, file, url: "/", width: vp.width, what: `Where this stands, tab "${label}" (${k})`, sideways: sw });
+      }
+      await page.close();
+      continue;
+    }
     const span = await page.evaluate(() => {
       const el = document.querySelector('[data-recency-list="cases-rail"]');
       const details = el.querySelector("details");
