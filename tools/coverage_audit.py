@@ -273,20 +273,31 @@ def ack_lapse(row, ack, today) -> str | None:
 def partition_alarm(alarm, acks, today):
     """Split section 1's firing rows three ways. ONLY the first counts.
 
-    Returns (unacknowledged, blocked, lapsed); `blocked` and `lapsed` carry the entry,
-    and `lapsed` carries the reason, because a row that returns to the count has to say
-    why or the register becomes a thing that stops working quietly.
+    Returns (counted, blocked, lapsed). `counted` is every firing row an acknowledgement
+    does not hold: the unacknowledged ones AND the lapsed ones, so a lapsed entry is back
+    in the count and the exit code (Corey's ruling, 2026-12-11). `lapsed` repeats those
+    rows with their entry and the reason, because a row that returns to the count has to
+    say why or the register becomes a thing that stops working quietly. `blocked` carries
+    the entry, and it is the one list out of the count.
+
+    From 2026-10-17 to 2026-11-04 a lapsed row sat in `lapsed` alone, outside the count
+    the comments above and below already said it was in: West Virginia's 72335259 printed
+    "counted again" on 19 scheduled audits that read section 1 at 0 and went green.
     """
     by_id = {a["case_id"]: a for a in acks}
-    unack, blocked, lapsed = [], [], []
+    counted, blocked, lapsed = [], [], []
     for r in alarm:
         ack = by_id.get(str(r["case_id"]))
         if ack is None:
-            unack.append(r)
+            counted.append(r)
             continue
         why = ack_lapse(r, ack, today)
-        (lapsed.append((r, ack, why)) if why else blocked.append((r, ack)))
-    return unack, blocked, lapsed
+        if why:
+            counted.append(r)
+            lapsed.append((r, ack, why))
+        else:
+            blocked.append((r, ack))
+    return counted, blocked, lapsed
 
 
 def dangling_acks(alarm, acks) -> list[dict]:
@@ -537,24 +548,28 @@ def main(argv=None) -> int:
         silence = collect_silence_hours(newest, datetime.now(timezone.utc))
         dead = lane_dead(silence)
         acks = load_acks()
-        unack, blocked, lapsed = partition_alarm(alarm, acks, date.today())
+        counted, blocked, lapsed = partition_alarm(alarm, acks, date.today())
         dangling = dangling_acks(alarm, acks)
 
         print(f"coverage_audit: {len(rows)} cases, {len(seeded)} seed keys "
               f"(union of config seed_cases + the tracker artifact)\n")
 
-        print(f"  [1] RECONCILIATION ALARM -- unseeded and unlinked: {len(unack)}  (expect 0)")
+        print(f"  [1] RECONCILIATION ALARM -- unseeded and unlinked: {len(counted)}  (expect 0)")
         print(f"      {len(unseeded)} row(s) match no seed; the alarm is the subset of those")
         print("      with superseded_by IS NULL, i.e. polled by nothing and linked to nothing.")
         if acks:
-            # The count above is the UNACKNOWLEDGED subset, and saying so here is not
-            # decoration: a reader who sees 0 must be able to tell "nothing is wrong"
-            # from "one thing is wrong and a person has ruled it unactionable".
+            # The count above is every row an acknowledgement does not hold, the lapsed
+            # ones included, and saying so here is not decoration: a reader who sees 0
+            # must be able to tell "nothing is wrong" from "one thing is wrong and a
+            # person has ruled it unactionable".
             print(f"      {len(alarm)} row(s) fire; {len(blocked)} acknowledged-blocked and "
                   f"excluded from the count, {len(lapsed)} lapsed and counted.")
             print(f"      Register: {ACKS_PATH}. An acknowledgement, not a suppression --")
             print("      every row below still prints.")
-        for r in unack:
+        relapsed = {str(r["case_id"]) for r, _, _ in lapsed}
+        for r in counted:
+            if str(r["case_id"]) in relapsed:
+                continue  # counted, and printed under LAPSED with its reason below
             print(f"        FIRES  {r['case_id']:<10} {str(r['docket_number']):<16} "
                   f"{r['court']}  {r['caption'][:40]}")
         for r, a in blocked:
@@ -678,10 +693,10 @@ def main(argv=None) -> int:
             print(f"  [9] RECHECK FLAGS -- CANNOT RUN: {type(exc).__name__}: "
                   f"{' '.join(str(exc).split())[:300]}")
 
-        # `unack`, not `alarm`: an acknowledged-blocked row is out of the exit
-        # code and out of nothing else. A LAPSED entry is back in `unack` by way
+        # `counted`, not `alarm`: an acknowledged-blocked row is out of the exit
+        # code and out of nothing else. A LAPSED entry is back in `counted` by way
         # of partition_alarm, so the expiry and the condition both reach here.
-        return 1 if (unack or drift or unmapped or unbooted or off_vocab or dead) else 0
+        return 1 if (counted or drift or unmapped or unbooted or off_vocab or dead) else 0
     finally:
         conn.close()
 

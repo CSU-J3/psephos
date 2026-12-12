@@ -1,9 +1,10 @@
 """Suite for tools/coverage_audit.py.
 
-Offline and deterministic: temp SQLite DB, no network, never touches Turso. `main()` is
-NOT exercised -- it calls config.load_env()/db.connect(), which route to production
-Turso when the env is set. Tests drive the pure helpers plus a conn-parameterized
-section-2 scan, so the suite can never read the remote.
+Offline and deterministic: temp SQLite DB, no network, never touches Turso. `main()` runs
+only with config.load_env and db.connect replaced (the section 1 and section 8 tests),
+since the real ones route to production Turso when the env is set. The rest drive the
+pure helpers plus a conn-parameterized section-2 scan, so the suite can never read the
+remote.
 
 Two things here are regression pins rather than ordinary coverage, and they are the
 reason this file exists:
@@ -76,8 +77,8 @@ def _blocked_row(**over):
 def test_baseline_an_acknowledged_row_leaves_the_count_and_still_prints():
     """THE GREEN BASELINE every mutation below is measured against."""
     alarm = [_blocked_row()]
-    unack, blocked, lapsed = ca.partition_alarm(alarm, [_ack()], TODAY)
-    assert (len(unack), len(blocked), len(lapsed)) == (0, 1, 0)
+    counted, blocked, lapsed = ca.partition_alarm(alarm, [_ack()], TODAY)
+    assert (len(counted), len(blocked), len(lapsed)) == (0, 1, 0)
     # It is out of the COUNT and out of nothing else -- the row is still in hand, with
     # its entry, for section 1 to print. An acknowledgement, not a suppression.
     assert blocked[0][0]["case_id"] == "72335259"
@@ -88,11 +89,13 @@ def test_mutation_one_a_fired_condition_does_not_suppress():
     """The designed happy path: the source terminates, the pair becomes assertable, and
     the alarm must go back to demanding the work."""
     alarm = [_blocked_row(status="terminated")]
-    unack, blocked, lapsed = ca.partition_alarm(alarm, [_ack()], TODAY)
-    assert (len(unack), len(blocked), len(lapsed)) == (0, 0, 1)
+    counted, blocked, lapsed = ca.partition_alarm(alarm, [_ack()], TODAY)
+    assert (len(counted), len(blocked), len(lapsed)) == (1, 0, 1)
     assert "condition fired" in lapsed[0][2]
-    # And a lapsed row reaches the exit code, which is the whole claim.
-    assert ca.partition_alarm(alarm, [_ack()], TODAY)[2]
+    # And a lapsed row is in the count main() prints and exits on, which is the whole
+    # claim (Corey's ruling, 2026-12-11). This line asserted the lapsed list alone
+    # until then, and the count never held the row.
+    assert counted[0] is lapsed[0][0]
 
 
 def test_mutation_two_an_expired_entry_does_not_suppress():
@@ -100,8 +103,8 @@ def test_mutation_two_an_expired_entry_does_not_suppress():
     reason RESURFACES rather than being filed away."""
     alarm = [_blocked_row()]
     expired = _ack(review_by=TODAY - timedelta(days=1))
-    unack, blocked, lapsed = ca.partition_alarm(alarm, [expired], TODAY)
-    assert (len(unack), len(blocked), len(lapsed)) == (0, 0, 1)
+    counted, blocked, lapsed = ca.partition_alarm(alarm, [expired], TODAY)
+    assert (len(counted), len(blocked), len(lapsed)) == (1, 0, 1)
     assert "expired" in lapsed[0][2]
     # The boundary: review_by == today is NOT past due, matching assert-gates' `<`.
     assert ca.partition_alarm(alarm, [_ack(review_by=TODAY)], TODAY)[1]
@@ -119,12 +122,13 @@ def test_mutation_three_a_corroborator_mismatch_does_not_suppress():
     """
     moved = _row("72335259", "2:26-cv-156", "Southern District of West Virginia",
                  status="pending")
-    unack, blocked, lapsed = ca.partition_alarm([moved], [_ack()], TODAY)
-    assert (len(unack), len(blocked), len(lapsed)) == (0, 0, 1)
+    counted, blocked, lapsed = ca.partition_alarm([moved], [_ack()], TODAY)
+    assert (len(counted), len(blocked), len(lapsed)) == (1, 0, 1)
     assert "the row moved" in lapsed[0][2]
     # Court alone is enough; the pair is checked together, like the seed join itself.
     court_moved = _blocked_row()
     court_moved["court"] = "District of West Virginia"
+    assert ca.partition_alarm([court_moved], [_ack()], TODAY)[0]
     assert ca.partition_alarm([court_moved], [_ack()], TODAY)[2]
 
 
@@ -142,8 +146,8 @@ def test_an_unacknowledged_row_is_untouched_by_the_register():
     """The register must not reach rows it does not name -- the failure that would make
     it a blanket silencer rather than a per-row ruling."""
     other = _row("99999999", "1:26-cv-00001", "District of Nowhere", status="pending")
-    unack, blocked, lapsed = ca.partition_alarm([other], [_ack()], TODAY)
-    assert [r["case_id"] for r in unack] == ["99999999"]
+    counted, blocked, lapsed = ca.partition_alarm([other], [_ack()], TODAY)
+    assert [r["case_id"] for r in counted] == ["99999999"]
     assert (blocked, lapsed) == ([], [])
 
 
@@ -691,6 +695,50 @@ def test_section_8_reaches_the_exit_code(tmp_path, monkeypatch, capsys, newest, 
         assert "-" not in out.split("newest collect-run row")[1].split("ago")[0].split(", ")[1]
     elif newest == "skew":
         assert ", 0h00m ago." in out
+
+
+@pytest.mark.parametrize("status, exit_code", [("terminated", 1), ("pending", 0)])
+def test_a_lapsed_acknowledgement_reaches_section_1s_count_and_the_exit_code(
+        tmp_path, monkeypatch, capsys, status, exit_code):
+    """main() offline, every other section empty and silent: West Virginia's row fires,
+    and its acknowledgement unblocks when the source terminates. Terminated, the entry
+    lapses and the audit exits 1 with section 1 at 1 (Corey's ruling, 2026-12-11). Pending,
+    the entry holds, the row prints BLOCKED and the audit exits 0, the control that shows
+    the register still works. config.load_env and db.connect are replaced, so nothing here
+    can reach the remote."""
+    import db as dbmod
+    path = str(tmp_path / "s1.db")
+    dbmod.init_db(path)
+    conn = dbmod.connect(path)
+    conn.execute("INSERT INTO cases (case_id, caption, court, docket_number, status, "
+                 "entries_synced_at) VALUES ('72335259', 'United States v. Warner', "
+                 "'Southern District of West Virginia', '2:26-cv-00156', ?, "
+                 "'2026-10-17T04:41:24+00:00')", (status,))
+    conn.execute("INSERT INTO channel_runs (run_id, channel, class, evidence, written_at) "
+                 "VALUES ('1', 'legislation', 'ok', '8 OK replies', ?)",
+                 (datetime.now(timezone.utc).isoformat(),))
+    conn.commit()
+    conn.close()
+    monkeypatch.setattr(ca.config, "load_env", lambda *a, **k: None)
+    real_connect = dbmod.connect
+    monkeypatch.setattr(ca.db, "connect", lambda *a, **k: real_connect(path))
+    monkeypatch.setattr(ca, "seeded_keys", lambda *a, **k: set())
+    monkeypatch.setattr(ca, "load_tracker_seeds", lambda *a, **k: [])
+    # review_by stays in the future, so the condition alone decides the lapse.
+    monkeypatch.setattr(ca, "load_acks", lambda *a, **k: [
+        _ack(review_by=date.today() + timedelta(days=30))])
+    assert ca.main() == exit_code
+    out = capsys.readouterr().out
+    assert f"[1] RECONCILIATION ALARM -- unseeded and unlinked: {exit_code}  (expect 0)" in out
+    if status == "terminated":
+        assert "0 acknowledged-blocked and excluded from the count, 1 lapsed and counted." in out
+        assert "LAPSED 72335259" in out
+        assert "condition fired -- source_terminated -- counted again" in out
+        # Counted once and printed once: under LAPSED with its reason, never as FIRES too.
+        assert "FIRES  72335259" not in out
+    else:
+        assert "1 acknowledged-blocked and excluded from the count, 0 lapsed and counted." in out
+        assert "BLOCKED 72335259" in out
 
 
 def test_derived_drift_follows_the_entry_not_the_stale_row(tmp_path):
