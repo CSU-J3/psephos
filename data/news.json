@@ -15968,5 +15968,25 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/why-louisiana-voters-are-still-voting-for-congress",
     "title": "Why Louisiana voters are still voting for Congress"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 185167,
+    "kind": "item",
+    "occurred_at": "2026-12-12T16:44:07+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/colom-im-going-to-fight-like-hell-to-end-partisan-gerrymandering-in-mississippi",
+    "title": "Colom: ‘I’m going to fight like hell’ to end partisan gerrymandering in Mississippi"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 185166,
+    "kind": "item",
+    "occurred_at": "2026-12-12T21:53:04+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/the-white-houses-save-america-act-promotion-violated-anti-lobbying-laws",
+    "title": "The White House’s SAVE America Act promotion violated anti-lobbying laws"
   }
 ]
