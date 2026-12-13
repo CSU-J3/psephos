@@ -58,14 +58,16 @@ sys.path so `import config` resolves; `python scripts/...py` would not):
 from __future__ import annotations
 
 import sys
+from collections import Counter
 
 import config
 import db
 
 # (source case_id, source docket, successor case_id, successor docket). Asserted from
 # the handoff-13/14 recon, not derived -- captions differ at each level so no string
-# match links them. Each source row is `terminated`; each successor row is live and
-# carries the docket below.
+# match links them. Each source row is `terminated`; each successor row carried the docket
+# below and was live when its pair applied. An applied pair is a record, and its successor
+# may terminate since (verify()).
 PAIRS = [
     ("71453026", "2:25-cv-01481", "73582123", "26-2684"),   # PA -> 3d Cir.
     ("71453646", "1:25-cv-00371", "73607684", "26-1783"),   # NH -> 1st Cir.
@@ -211,9 +213,16 @@ PAIRS = [
 def _case(conn, case_id):
     """The row as the guards see it. `court` is display-only; verify() ignores it."""
     return conn.execute(
-        "SELECT case_id, status, docket_number, court FROM cases WHERE case_id = ?",
+        "SELECT case_id, status, docket_number, court, superseded_by FROM cases "
+        "WHERE case_id = ?",
         (case_id,),
     ).fetchone()
+
+
+def _applied(src, tgt_id) -> bool:
+    """A pair is APPLIED when its source row already carries superseded_by = its target:
+    --apply wrote it, and it is a record from then on (verify()'s docstring)."""
+    return src is not None and src["superseded_by"] == tgt_id
 
 
 def describe(conn, pairs) -> list[str]:
@@ -232,6 +241,7 @@ def describe(conn, pairs) -> list[str]:
     row linked to itself. Match and display on case_id -- the standing invariant."""
     lines: list[str] = []
     for src_id, src_dock, tgt_id, tgt_dock in pairs:
+        applied = _applied(_case(conn, src_id), tgt_id)
         for role, cid, asserted in (("source", src_id, src_dock), ("target", tgt_id, tgt_dock)):
             row = _case(conn, cid)
             if row is None:
@@ -242,8 +252,12 @@ def describe(conn, pairs) -> list[str]:
             status = (row["status"] or "").lower()
             if role == "source":
                 status_note = "" if status == "terminated" else "!= terminated"
+            elif status != "terminated":
+                status_note = ""
             else:
-                status_note = "" if status != "terminated" else "!= a live docket"
+                # An applied pair's target may terminate (verify()), and the table says so
+                # in place of the refusal mark it carries on an unapplied pair.
+                status_note = "applied" if applied else "!= a live docket"
             lines.append(
                 f"    {role:<6} {cid:<9}  docket {dock:<15} {dock_note:<18}"
                 f"status {row['status'] or '-':<11} {status_note:<17}{row['court'] or '-'}")
@@ -253,20 +267,50 @@ def describe(conn, pairs) -> list[str]:
 
 def verify(conn, pairs) -> list[str]:
     """Guard every pair BEFORE any write, so one bad pair refuses the whole run. Returns
-    the list of failures (empty = all pass): source present and terminated, target
-    present and not terminated, and both dockets matching the asserted numbers."""
-    errs: list[str] = []
+    the list of failures (empty = all pass): source present, terminated and linked to no
+    other row, target present, both dockets matching the asserted numbers, and an
+    unapplied pair's target not terminated.
+
+    An APPLIED pair is a record (Corey's order of 2026-12-11, the pairs' step 2): its
+    source already carries superseded_by = its target, so it is checked on its two
+    dockets and its source's status alone. Its target may terminate since, as a successor
+    does when it is itself superseded. The committed PAIRS refused every run from
+    2026-10-02T05:53Z, when refresh_status read the Georgia refile's target, 72193752,
+    terminated (date_terminated 2026-09-30). Before this rule each circuit target here
+    would have refused the same way, from the first refresh_status read after its appeal
+    ended. The live-target guard stays on every unapplied pair
+    (test_terminated_target_refuses).
+
+    A source named in two pairs refuses. superseded_by holds one successor, so the second
+    pair's --apply would overwrite the first's record. Before this rule the first pair's
+    terminated target was what refused that shape, Georgia's collapse to M.D. Ga. ->
+    11th Cir. among them (test_a_source_in_two_pairs_refuses).
+
+    A source whose superseded_by already names a different target refuses, whatever that
+    target's status (Corey, 2026-12-13). Before this rule such a pair counted as
+    unapplied, so a live target passed and --apply overwrote the record: Georgia's refile
+    tuple edited in place to 75088916 would have done it with no refusal. A correction to
+    a record takes an explicit unlink first, outside this script
+    (test_a_source_pointing_elsewhere_refuses_with_a_live_target)."""
+    errs: list[str] = [
+        f"{sid}: source in {n} pairs, and superseded_by holds one successor"
+        for sid, n in Counter(p[0] for p in pairs).items() if n > 1
+    ]
     for src_id, src_dock, tgt_id, tgt_dock in pairs:
         src, tgt = _case(conn, src_id), _case(conn, tgt_id)
         if src is None:
             errs.append(f"{src_id}: source row missing")
             continue
+        if src["superseded_by"] is not None and src["superseded_by"] != tgt_id:
+            errs.append(f"{src_id}: source superseded_by {src['superseded_by']!r}, expected "
+                        f"NULL or {tgt_id!r}; a correction to a record takes an explicit "
+                        "unlink first, outside this script")
         if tgt is None:
             errs.append(f"{tgt_id}: target row missing")
             continue
         if (src["status"] or "").lower() != "terminated":
             errs.append(f"{src_id}: source status {src['status']!r}, expected 'terminated'")
-        if (tgt["status"] or "").lower() == "terminated":
+        if not _applied(src, tgt_id) and (tgt["status"] or "").lower() == "terminated":
             errs.append(f"{tgt_id}: target status is 'terminated', expected a live docket")
         if src["docket_number"] != src_dock:
             errs.append(f"{src_id}: source docket {src['docket_number']!r} != expected {src_dock!r}")
@@ -309,8 +353,9 @@ def main(argv=None) -> int:
     try:
         print(f"  {len(PAIRS)} pair(s). Every value below is READ from `cases`; `!=` marks a")
         print("  field disagreeing with the assertion in PAIRS, which is what verify() refuses")
-        print("  on. Each pair prints source (must be terminated) then target (must be live);")
-        print("  `court` appears in no tuple, so reading it here is the proof of a real read.\n")
+        print("  on. Each pair prints source (must be terminated) then target (must be live,")
+        print("  or `applied` on a pair --apply already wrote); `court` appears in no tuple, so")
+        print("  reading it here is the proof of a real read.\n")
         for line in describe(conn, PAIRS):
             print(line)
         errs, linked = run(conn, PAIRS, apply)
