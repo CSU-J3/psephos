@@ -207,6 +207,17 @@ PAIRS = [
     #   Entry 2026-06-29 on 71499795: `USCA Case Number 26-5243 for 113 Notice of
     #   Appeal to DC Circuit Court`. Unlike CT/NY there was no tracker-lag argument
     #   to make -- UW carries neither row -- so this was seeded on the entry alone.
+
+    # Georgia's second hop, the first chain in PAIRS: 72193752 is the target of the
+    # venue-refile tuple above and the source here. This hop is an appeal, N.D. Ga. ->
+    # 11th Cir. Never collapse it to M.D. Ga. -> 11th Cir., the error step 4 names.
+    # A1 both ways: forward, 72193752's ECF 151, 2026-11-03, `USCA Acknowledgment of
+    # 149 Notice of Appeal ... Case Number 26-14057-JJ`, read off CourtListener (entry
+    # 484881655, created there 2026-11-09, after fdde7e0 un-seeded the row, so it is
+    # absent from case_entries); reverse, 75088916's originating-court record:
+    # docket_number 1:26-cv-00485, appeal_from gand, NOA 2026-10-30. Circuit map: N.D.
+    # Ga. -> 11th. Applied 2026-12-13 on Corey's order of 2026-12-11, the pairs' step 3.
+    ("72193752", "1:26-cv-00485", "75088916", "26-14057"),  # GA N.D. Ga. -> 11th Cir.
 ]
 
 
