@@ -197,6 +197,61 @@ def test_the_tally_counts_every_recorded_verdict():
     assert rf.tally(gates) == collections.Counter(operative=1, noise=2, missed=1)
 
 
+# --- count-once (Corey, 2026-12-11, in the tally 2026-12-12) -------------------------------
+
+def test_a_same_day_mandate_counts_once_with_its_judgment():
+    """94258's clerk's judgment and 94259's mandate issued forthwith, Dec 9: the mandate
+    takes the judgment's verdict and the pair counts once. A later-day mandate (93684 on
+    the TRO appeals, Oct 30) is no pair and keeps its own count."""
+    gates = [{"record_read": [
+        {"verdicts": {94258: "operative", 94259: "operative", 94090: "duplicate"},
+         "counts_once": {94259: 94258}},
+        {"verdicts": {93545: "noise", 93546: "noise", 93684: "noise"},
+         "counts_once": {93546: 93545}}]}]
+    c = rf.tally(gates)
+    assert (c["operative"], c["noise"], c["duplicate"], c[rf.COUNTED_ONCE]) == (1, 2, 1, 2)
+    line = rf.report_lines([], c)[1]
+    assert "verdicts so far: 4 (1 operative, 2 noise, 0 missed, 1 duplicate, 0 unread)" in line
+    assert "2 same-day mandate(s) counted once" in line and "3 distinct, 2 of them noise" in line
+    assert "30+ distinct verdicts" in line
+
+
+@pytest.mark.parametrize("pairs, needle", [
+    ({101: 100}, "pairs noise with operative"),
+    ({101: 999}, "names an id with no verdict"),
+    ({101: 101}, "two different entry ids"),
+    ({101: 102, 102: 100}, "chains through 102"),
+    ([101, 100], "must map a mandate's entry id"),
+    ({101: [102]}, "two different entry ids"),     # assert-gates.mjs refuses the same
+    ({101: 102.0}, "two different entry ids"),
+])
+def test_a_malformed_pair_is_named(pairs, needle):
+    gates = copy.deepcopy(rf.load_gates())
+    g = next(g for g in gates if g.get("record_instruments"))
+    g["record_read"][0]["verdicts"] = {100: "operative", 101: "noise", 102: "noise"}
+    g["record_read"][0]["counts_once"] = pairs
+    problems = rf.reading_problems(gates)
+    assert any(needle in p for p in problems), problems
+    with pytest.raises(ValueError):
+        rf.compute(None, gates)
+
+
+def test_a_pair_key_with_no_value_is_absent():
+    """`counts_once:` left empty after a pair is deleted reads as no pairs, here and in
+    assert-gates.mjs alike."""
+    gates = copy.deepcopy(rf.load_gates())
+    g = next(g for g in gates if g.get("record_instruments"))
+    g["record_read"][0]["counts_once"] = None
+    assert rf.reading_problems(gates) == []
+
+
+def test_a_moved_reading_keeps_its_pairs():
+    result = _result([12])
+    result[0]["verdicts"] = {7: "operative", 8: "operative"}
+    result[0]["counts_once"] = {8: 7}
+    assert "    counts_once:\n      8: 7" in rf.fragment(result)
+
+
 # --- the report and the comment -----------------------------------------------------------
 
 def _result(flagged_ids, kind="flag"):

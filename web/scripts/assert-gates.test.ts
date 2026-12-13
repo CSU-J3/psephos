@@ -244,6 +244,17 @@ describe("the ruled verdict classes", () => {
   });
 });
 
+describe("a reading's counts_once with no value is absent", () => {
+  it("passes, as Python reads it", () => {
+    const { code, out } = run({
+      gates: (g) => {
+        (gate(g, "eo-14399-s2-3-stayed").record_read as Array<Record<string, unknown>>)[1].counts_once = null;
+      },
+    });
+    expect(code, out).toBe(0);
+  });
+});
+
 describe("a no-claim-order reason may carry its flags' verdicts", () => {
   const withVerdicts = (v: Record<string, unknown>) => (s: Seed[]) => {
     s.push(newSeed({ gate_coverage: { unlisted: "no-claim-order", read_through: "2026-09-29",
@@ -289,6 +300,40 @@ describe("a malformed reason or reading is a malformed register: exit 3", () => 
         (gate(g, "eo-14399-s2-3-stayed").record_read as Array<Record<string, unknown>>)[0].through_entry_id = "92338";
       } },
       /`through_entry_id` must be a non-negative integer/],
+    // COUNT-ONCE (2026-12-12). The real 73141063 reading pairs 94259 with 94258, both
+    // operative; each plant breaks one rule of the pair.
+    ["a same-day mandate whose verdict differs from its judgment's",
+      { gates: (g) => {
+        ((gate(g, "eo-14399-s2-3-stayed").record_read as Array<Record<string, unknown>>)[1]
+          .verdicts as Record<string, string>)[94259] = "noise";
+      } },
+      /counts_once 94259: 94258 pairs noise with operative/],
+    ["a pair naming an id with no verdict on the reading",
+      { gates: (g) => {
+        (gate(g, "eo-14399-s2-3-stayed").record_read as Array<Record<string, unknown>>)[1].counts_once = { 94259: 1 };
+      } },
+      /counts_once 94259: 1 names an id with no verdict/],
+    ["a pair that chains through a folded mandate",
+      { gates: (g) => {
+        (gate(g, "eo-14399-s2-3-stayed").record_read as Array<Record<string, unknown>>)[1].counts_once =
+          { 94259: 94258, 94258: 94259 };
+      } },
+      /counts_once 94259: 94258 chains through 94258/],
+    ["a pair of one id with itself",
+      { gates: (g) => {
+        (gate(g, "eo-14399-s2-3-stayed").record_read as Array<Record<string, unknown>>)[1].counts_once = { 94259: 94259 };
+      } },
+      /counts_once 94259: 94259 \(two different entry ids\)/],
+    ["a judgment id given as a list",
+      { gates: (g) => {
+        (gate(g, "eo-14399-s2-3-stayed").record_read as Array<Record<string, unknown>>)[1].counts_once = { 94259: [94258] };
+      } },
+      /counts_once 94259: 94258 \(two different entry ids\)/],
+    ["a judgment id given as a float",
+      { gates: (g) => {
+        (gate(g, "eo-14399-s2-3-stayed").record_read as Array<Record<string, unknown>>)[1].counts_once = { 94259: 94258.5 };
+      } },
+      /counts_once 94259: 94258.5 \(two different entry ids\)/],
   ];
   it.each(cases)("%s", (_, mutate, pattern) => {
     const { code, out } = run(mutate);

@@ -40,6 +40,9 @@
 #     through_entry_at: 2026-09-23   # its latest filing date then, a human cross-check
 #     verdicts: {}               # entry id -> operative | noise | missed |
 #                                # duplicate | unread (the classes ruled 2026-09-29)
+#     counts_once: {}            # optional: a same-day mandate's id -> its judgment's.
+#                                # The mandate takes the judgment's verdict and the
+#                                # tally counts the pair once (Corey, 2026-12-11/12).
 #
 # An order-like entry above the watermark is a RECHECK FLAG (tools/recheck_flags.py):
 # coverage_audit section 9 reports it daily and audit.yml comments it on a standing
@@ -460,19 +463,21 @@
       through_entry_at: 2026-12-10
       verdicts:
         93545: noise
-        93546: noise  # same-day mandate, counts once with 93545 (Corey, 2026-12-12)
+        93546: noise
         93551: duplicate
         93552: duplicate
         93682: duplicate
         93683: duplicate
         93684: noise
         94130: duplicate
+      counts_once:
+        93546: 93545    # Oct 15, the USCA judgment's mandate (ECF 311 beside ECF 310)
     - docket: "74701505"
       read_on: 2026-12-11
       through_entry_id: 94035
       through_entry_at: 2026-11-23
       verdicts:
-        93553: noise  # same-day mandate, counts once with 93554 (Corey, 2026-12-12)
+        93553: noise
         93554: noise
         93672: duplicate
         93673: duplicate
@@ -482,6 +487,8 @@
         93794: duplicate
         94031: noise
         94034: duplicate
+      counts_once:
+        93553: 93554    # Oct 15, the USCA judgment's mandate (ECF 176 beside ECF 175)
   renders_as: "A D. Mass. preliminary injunction of Sep 4 enjoined the mandatory provisions of the Postal Service's ballot-mail rule for elections through Nov 3, 2026; the First Circuit denied stays of it on Sep 10, and the Supreme Court denied one on Sep 14"
 
 # THE STAY OF THE INJUNCTION AGAINST SECTIONS 2 AND 3, split from the entry above on
@@ -548,7 +555,9 @@
         94111: duplicate
         94112: duplicate
         94258: operative
-        94259: noise  # same-day mandate, counts once with 94258 (Corey, 2026-12-12)
+        94259: operative
+      counts_once:
+        94259: 94258    # Dec 9, 26-1779's mandate issued forthwith (ECF 215 beside ECF 214)
   renders_as: "A D. Mass. injunction against sections 2 and 3 of EO 14399 themselves, for the plaintiff States in federal elections through Nov 3, 2026, has been stayed by the Supreme Court since Aug 24, pending appeal"
 
 # READ 2026-09-29 IN THE COURTS' OWN WORDS, AND REWRITTEN TO NAME THE SECTIONS EACH

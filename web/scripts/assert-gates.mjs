@@ -66,7 +66,8 @@
  * `record_read`, one item per listed docket and no other, each with `docket`, `read_on`,
  * `through_entry_id` (MAX(case_entries.id) held at the reading), `through_entry_at` and
  * `verdicts` (entry id -> operative | noise | missed | duplicate | unread, the classes
- * ruled 2026-09-29). The loader refuses any other shape
+ * ruled 2026-09-29), and may carry `counts_once` (a same-day mandate's entry id -> its
+ * judgment's, both with one verdict; 2026-12-12). The loader refuses any other shape
  * (exit 3). tools/recheck_flags.py reads the watermark; nothing here compares it with
  * the record, since data/cases.json carries no entry ids.
  *
@@ -175,7 +176,7 @@ const COVERAGE_RECORD_KEYS = ["case_id", "entry_at", "quote"];
 /** Keys a reason kind MAY carry beside its required ones: a no-claim-order docket's verdicts
  *  on its recheck flags, since it has no reading to carry them (2026-09-29). */
 const COVERAGE_OPTIONAL = { "no-claim-order": ["verdicts"] };
-const READING_KEYS = ["docket", "read_on", "through_entry_id", "through_entry_at", "verdicts"];
+const READING_KEYS = ["docket", "read_on", "through_entry_id", "through_entry_at", "verdicts", "counts_once"];
 const VERDICTS = new Set(["operative", "noise", "missed", "duplicate", "unread"]);
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -296,6 +297,34 @@ function loadGates() {
             for (const [k, val] of Object.entries(v))
               if (!/^\d+$/.test(k) || !VERDICTS.has(val))
                 problems.push(`${rat}: verdict ${k}: ${JSON.stringify(val)} (operative | noise | missed | duplicate | unread)`);
+          // COUNT-ONCE (Corey, 2026-12-11): a same-day mandate -> its judgment, both with
+          // the same verdict on this reading, never chained. tools/recheck_flags.py tallies
+          // the pair once and refuses the same shapes.
+          // A key with no value is absent, as `verdicts` is and as Python reads it.
+          const co = r.counts_once;
+          if (co != null) {
+            if (typeof co !== "object" || Array.isArray(co))
+              problems.push(`${rat}: \`counts_once\` must map a mandate's entry id to its judgment's`);
+            else {
+              const given = v && typeof v === "object" && !Array.isArray(v) ? v : {};
+              for (const [k, jRaw] of Object.entries(co)) {
+                // An id is a non-negative integer or a string of digits, read before any
+                // coercion: String([94258]) and a YAML 94258.0 would pass a test on the
+                // coerced text, and Python refuses both.
+                const isId = (typeof jRaw === "number" && Number.isInteger(jRaw) && jRaw >= 0) ||
+                  (typeof jRaw === "string" && /^\d+$/.test(jRaw));
+                const j = String(jRaw);
+                if (!/^\d+$/.test(k) || !isId || k === j)
+                  problems.push(`${rat}: counts_once ${k}: ${j} (two different entry ids)`);
+                else if (!(k in given) || !(j in given))
+                  problems.push(`${rat}: counts_once ${k}: ${j} names an id with no verdict on this reading`);
+                else if (given[k] !== given[j])
+                  problems.push(`${rat}: counts_once ${k}: ${j} pairs ${given[k]} with ${given[j]} (a mandate takes its judgment's verdict)`);
+                else if (j in co)
+                  problems.push(`${rat}: counts_once ${k}: ${j} chains through ${j}, itself folded`);
+              }
+            }
+          }
         }
         for (const d of listed)
           if ((seenDockets.get(d) ?? 0) !== 1)
