@@ -22,12 +22,14 @@ from __future__ import annotations
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 from bs4 import BeautifulSoup
 
 import common
 import config
+import run_signals
 
 ARTIFACT_PATH = "data/doj_cases.json"
 USER_AGENT = "psephos/0.1 (+https://github.com/CSU-J3/psephos)"
@@ -132,6 +134,13 @@ COURT_IDS.update(COURT_ALIASES)
 
 REQUIRED_COLUMNS = ("State", "Current Federal Court", "Current Case Number")
 ROW_COUNT_MIN, ROW_COUNT_MAX = 25, 40   # ~32 physical rows (31 jurisdictions, GA doubled)
+
+# A page that parses to no suit table is fetched once more, this long after the first
+# (Corey, 2026-12-11). Seven misses from 11-28 to 12-12 each raised 0.57 to 0.83s after
+# legislation's last line, against 1.38 to 2.30s to "wrote 32 cases" on runs that read the
+# page: a fast success-status reply without the table, and a later run cleared each one.
+FETCH_ATTEMPTS = 2
+RETRY_DELAY_S = 60.0
 
 
 def _clean(text: str | None) -> str:
@@ -247,10 +256,70 @@ def tracker_url(sources: dict | None = None) -> str:
     raise RuntimeError("UW SDRI tracker url not found in litigation.seed_trackers")
 
 
+def describe_response(resp, attempt: int) -> str:
+    """One line naming what a fetch met: its HTTP status, byte count, content type and
+    <title>. No log before this named the reply behind a miss. The content type and title
+    are the server's text, so each goes through run_signals.quote: every URL's query
+    dropped, every credential in the env replaced, every control and format character
+    escaped, truncated. A newline in either prints as `\\n` on this one line, so no line
+    of the server's can start with `::`, which the runner reads as a workflow command
+    (Corey, 2026-12-13)."""
+    secrets = run_signals.env_secrets()
+    soup = BeautifulSoup(resp.text, "html.parser")
+    title = soup.title.get_text(" ", strip=True) if soup.title else ""
+    ctype = resp.headers.get("content-type") or ""
+    return (f"tracker_uw: attempt {attempt} of {FETCH_ATTEMPTS} met HTTP {resp.status_code}, "
+            f"{len(resp.content)} bytes, content-type "
+            f"{run_signals.quote(ctype, secrets) if ctype else '(none)'}, title "
+            f"{run_signals.quote(title, secrets) if title else '(none)'}")
+
+
+def fetch_rows(url: str, get=None, sleep=None, delay: float = RETRY_DELAY_S) -> list[dict]:
+    """Fetch the tracker page and parse it. A parse that raises (the suit table missing, or
+    its columns) prints what the fetch met, its own message scrubbed beside it, and fetches
+    once more after `delay` seconds; the second miss prints its own line and raises as
+    before, so the collectors step and the Verdict still name `suit table not found`. An
+    error status on the first fetch raises from `get` before any parse and is not fetched
+    again: common._get has already retried the retryable ones.
+
+    A second fetch that raises (an error status, or common._get's retries spent) raises one
+    scrubbed line naming the first miss and the second fetch's error, chained to it. The
+    Verdict names a failed part by its log's last line, and an HttpError's message ends in
+    the reply's body, newlines included: without this a miss and then a 403 page would
+    name the page's last line, `</html>`, where it used to name the miss (the review of
+    this unit, 2026-12-13). `get` and `sleep` are the tests' seams."""
+    get = get or common.http_get_response
+    sleep = sleep or time.sleep
+    secrets = run_signals.env_secrets()
+    miss = None
+    for attempt in range(1, FETCH_ATTEMPTS + 1):
+        try:
+            resp = get(url, headers={"User-Agent": USER_AGENT})
+        except Exception as exc:
+            if miss is None:
+                raise
+            first = (str(exc).splitlines() or [""])[0]
+            raise RuntimeError(
+                f"{run_signals.scrub(str(miss), secrets, escape=True)}; attempt {attempt} "
+                f"of {FETCH_ATTEMPTS} raised {type(exc).__name__}: "
+                f"{run_signals.scrub(first, secrets, escape=True)}") from exc
+        try:
+            return parse_table(resp.text)
+        except RuntimeError as exc:
+            last = attempt == FETCH_ATTEMPTS
+            print(f"{describe_response(resp, attempt)}; "
+                  f"{run_signals.scrub(str(exc), secrets, escape=True)}"
+                  + ("" if last else f"; fetching again in {delay:g}s"), file=sys.stderr)
+            if last:
+                raise
+            miss = exc
+            sleep(delay)
+    raise AssertionError("unreachable: the last attempt returns or raises")
+
+
 def main() -> int:
     config.load_env()
-    html = common.http_get_text(tracker_url(), headers={"User-Agent": USER_AGENT})
-    rows = parse_table(html)
+    rows = fetch_rows(tracker_url())
     write_artifact(rows)
     mapped = sum(1 for r in rows if r["court_id"])
     print(f"wrote {len(rows)} cases to {ARTIFACT_PATH} ({mapped} resolvable, "

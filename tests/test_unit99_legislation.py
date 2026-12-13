@@ -304,8 +304,9 @@ def test_unrecognised_403_body_is_quoted_with_the_key_redacted(harness, capsys):
 
 @pytest.mark.parametrize("status, body, evidence", [
     (401, "Unauthorized", 'HTTP 401 "Unauthorized"'),
+    # quote() escapes the newlines and collapses the spaces (Corey, 2026-12-13).
     (403, "<html>\n  <body>403   Forbidden</body>\n</html>",
-     'HTTP 403 "<html> <body>403 Forbidden</body> </html>"'),
+     'HTTP 403 "<html>\\n <body>403 Forbidden</body>\\n</html>"'),
     # A key-shaped code this file does not know is quoted, never trusted as a key code.
     (403, _api_error("API_KEY_SOMETHING_NEW", "new"),
      "HTTP 403 \"{'error': {'code': 'API_KEY_SOMETHING_NEW', 'message': 'new'}}\""),

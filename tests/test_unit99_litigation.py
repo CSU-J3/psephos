@@ -528,11 +528,12 @@ def test_authtally_ignores_every_failure_that_is_not_a_401_or_403():
 
 def test_authtally_verdict_scrubs_collapses_and_truncates_the_body():
     """The quoted body passes run_signals.scrub: the token replaced wherever it
-    occurs, whitespace collapsed, and the evidence held to EVIDENCE_MAX."""
+    occurs, its newlines escaped and its spaces collapsed (quote's escape, Corey,
+    2026-12-13), and the evidence held to EVIDENCE_MAX."""
     t = lit.AuthTally()
     t.failed(_http(401, f"token {TOKEN}\n\n  was   {TOKEN} " + "x" * 1000))
     v = t.verdict((TOKEN,))
     assert TOKEN not in v
-    assert v.startswith('HTTP 401 "token [redacted] was [redacted] xxx')
+    assert v.startswith('HTTP 401 "token [redacted]\\n\\n was [redacted] xxx')
     inner = v[len("HTTP 401 \""):-1]
     assert len(inner) == run_signals.EVIDENCE_MAX and inner.endswith("...")

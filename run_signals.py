@@ -45,6 +45,7 @@ from __future__ import annotations
 import os
 import re
 import sys
+import unicodedata
 
 import common
 import config
@@ -114,15 +115,32 @@ def secret(name: str) -> str:
         return ""
 
 
-def scrub(text: str, secrets=()) -> str:
+def escape_controls(text: str) -> str:
+    """Every control character (Unicode Cc: the C0 set, DEL and the C1 set, newline and
+    carriage return among them) and every format character (Cf: the bidi overrides and the
+    zero-width marks) as its Python escape: `\\n`, `\\x1b`, `\\u202e`. A server's text
+    reaches a log line through `quote`. ESC and BEL restyle the Actions log viewer or set a
+    local terminal's title, and U+202E reverses the rest of the line (the review of
+    tracker_uw's log line, 2026-12-13). Each one prints as its escape, so the line still
+    shows what the server sent (Corey, 2026-12-13)."""
+    return "".join(ch.encode("unicode_escape").decode("ascii")
+                   if unicodedata.category(ch) in ("Cc", "Cf") else ch for ch in text)
+
+
+def scrub(text: str, secrets=(), escape: bool = False) -> str:
     """Evidence fit to print: every URL's query string dropped, every non-empty secret
-    value replaced, whitespace collapsed, truncated -- in that order. Queries first,
+    value replaced, with `escape` every control and format character escaped
+    (`escape_controls`), whitespace collapsed, truncated -- in that order. Queries first,
     because a redacted URL is no longer a URL: replacing the Turso URL first left its
-    `?authToken=` behind for the query rule to miss (the ruling-2a test found it).
-    Truncation last, so it can leave no key's prefix behind. Replacement, not a check: a
-    Python str.replace puts no value on any command line, which is the secret-audit rule's
-    reason for doing it in-process."""
+    `?authToken=` behind for the query rule to miss (the ruling-2a test found it). The
+    escape after the replacement, so it splits no value before the value is found, and
+    before the collapse, which turns a newline into a space. Truncation last, so it can
+    leave no key's prefix behind. Replacement, not a check: a Python str.replace puts no
+    value on any command line, which is the secret-audit rule's reason for doing it
+    in-process."""
     out = _replace_all(strip_queries(str(text or "")), secrets)
+    if escape:
+        out = escape_controls(out)
     out = re.sub(r"\s+", " ", out).strip()
     if len(out) > EVIDENCE_MAX:
         out = out[: EVIDENCE_MAX - 3] + "..."
@@ -130,8 +148,10 @@ def scrub(text: str, secrets=()) -> str:
 
 
 def quote(text: str, secrets=()) -> str:
-    """A response body or alert, scrubbed and in double quotes."""
-    return '"' + scrub(text, secrets).replace('"', "'") + '"'
+    """A response body or alert, scrubbed with every control and format character escaped,
+    and in double quotes. A newline in a page title prints as `\\n` on the one line
+    (Corey, 2026-12-13)."""
+    return '"' + scrub(text, secrets, escape=True).replace('"', "'") + '"'
 
 
 class RunSignals:

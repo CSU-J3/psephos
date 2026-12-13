@@ -248,10 +248,23 @@ def http_get_text(
     server omits a charset, requests defaults text/* to ISO-8859-1 and mangles
     UTF-8; fall back to the sniffed encoding so scraped text stays clean.
     """
+    return http_get_response(url, params, headers, timeout, throttle).text
+
+
+def http_get_response(
+    url: str,
+    params: dict | None = None,
+    headers: dict | None = None,
+    timeout: int = DEFAULT_TIMEOUT,
+    throttle: float = 0.0,
+) -> requests.Response:
+    """`http_get_text`'s request, returning the Response with its encoding set, so a
+    caller can name what it met (status, size, content type) beside the text it parsed.
+    collectors/tracker_uw.py does, on a page without its table (Corey, 2026-12-11)."""
     resp = _get(url, params, headers, timeout, throttle)
     if "charset" not in resp.headers.get("content-type", "").lower():
         resp.encoding = resp.apparent_encoding
-    return resp.text
+    return resp
 
 
 def _retry_after(resp: requests.Response, attempt: int) -> float:

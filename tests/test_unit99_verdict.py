@@ -189,6 +189,21 @@ def test_quote_scrubs_and_wraps_in_double_quotes():
     assert rs.quote(f'say "no" to {KEY}', (KEY,)) == "\"say 'no' to [redacted]\""
 
 
+def test_quote_escapes_every_control_and_format_character():
+    """Corey, 2026-12-13: a server's text reaches the log through quote, so a newline,
+    carriage return, tab, ESC, BEL, NUL, C1 character or bidi override prints as its
+    escape. The secret is still replaced, and only the plain space collapses."""
+    import unicodedata
+    raw = f"a\nb\r\nc\td\x1b[31me\x07f\x85g\u202eh  {KEY}\x00"
+    out = rs.quote(raw, (KEY,))
+    assert out == '"a\\nb\\r\\nc\\td\\x1b[31me\\x07f\\x85g\\u202eh [redacted]\\x00"'
+    assert not any(unicodedata.category(ch) in ("Cc", "Cf") for ch in out)
+
+
+def test_scrub_leaves_its_whitespace_collapse_alone_without_escape():
+    assert rs.scrub("a\nb\x1b", ()) == "a b\x1b"
+
+
 def test_run_id_is_githubs_or_local(monkeypatch):
     monkeypatch.setenv("GITHUB_RUN_ID", "4242")
     assert rs.run_id() == "4242"
