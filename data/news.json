@@ -15988,5 +15988,25 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/the-white-houses-save-america-act-promotion-violated-anti-lobbying-laws",
     "title": "The White House’s SAVE America Act promotion violated anti-lobbying laws"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 186085,
+    "kind": "item",
+    "occurred_at": "2026-12-13T19:08:48+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/louisiana-loses-black-u-s-house-rep-in-congressional-runoff-thanks-to-republican-gerrymandering",
+    "title": "Louisiana loses Black U.S. House rep in congressional runoff thanks to Republican gerrymandering"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 186084,
+    "kind": "item",
+    "occurred_at": "2026-12-13T20:55:49+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/utahs-republican-election-chief-blasts-trumps-attempts-to-interfere-in-midterm-elections",
+    "title": "Utah’s Republican election chief blasts Trump’s attempts to interfere in midterm elections"
   }
 ]
