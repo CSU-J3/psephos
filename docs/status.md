@@ -8,7 +8,7 @@ Last updated: 2026-12-13 (UTC).
 
 ## Owed right now
 
-### The session-open reds of 2026-12-10: Georgia's suit READ on its Eleventh Circuit appeal and §1's one row NAMED 2026-12-11; a lapsed acknowledgement §1 never counts FOUND and RULED counted the same day, its fix SHIPPED 2026-12-12; the D0 READ and RULED 2026-12-11, its gate changes LANDED 2026-12-12 on the frames' pass, and legislation's fetch-first SHIPPED 2026-12-11 and PROVEN 2026-12-12; a same-day mandate's verdict and the tally's count-once LANDED 2026-12-12; an S. 1383 write read OWED; the verify() rule for an applied pair SHIPPED and the Georgia tuple APPLIED 2026-12-13
+### The session-open reds of 2026-12-10: Georgia's suit READ on its Eleventh Circuit appeal and §1's one row NAMED 2026-12-11; a lapsed acknowledgement §1 never counts FOUND and RULED counted the same day, its fix SHIPPED 2026-12-12; the D0 READ and RULED 2026-12-11, its gate changes LANDED 2026-12-12 on the frames' pass, and legislation's fetch-first SHIPPED 2026-12-11 and PROVEN 2026-12-12; a same-day mandate's verdict and the tally's count-once LANDED 2026-12-12; an S. 1383 write read OWED and READ 2026-12-13; the verify() rule for an applied pair SHIPPED and the Georgia tuple APPLIED 2026-12-13
 
 The lanes read at the 2026-12-10 session open found dom-checks red every day since 10-16 (eight gates past their recheck dates), audit red every day since 11-05, and eight collect reds from 11-17 to 12-06. The audit red is read here, and the D0 at the foot of this entry takes the rest.
 
@@ -93,7 +93,20 @@ Legislation's proof was READ 2026-12-12 off the five scheduled runs since b9c1c9
 | 48987971127 | 12-12 00:17Z | 636778d | 12-12 14:52:32Z | 8 of 8 | 3.74s, s1383-119 amendments | 68.62s, s1383-119 | clean |
 | 49031775973 | 12-12 06:17Z | c11c65d | 12-12 22:01:19Z | 8 of 8 | 3.53s, s1383-119 amendments | 59.11s, s1383-119 | red, `tracker_uw` |
 
-S. 1383's write stayed open 67.64s, 68.62s and 59.11s on three of the five proof runs and 1.70s on another (12.65s on 48957819327, the 12-11 18:17Z slot), which isn't the short transaction the 12-11 ruling asked for. Nothing failed (Corey, 2026-12-12). A read-only read is OWED: the statements and rows per S. 1383 write, whether unchanged rows are rewritten, and what separates the 1.70s run (48938465358, the 12-11 12:17Z slot) from the others. It goes in while the audit of §1 at 1 is awaited.
+S. 1383's write stayed open 67.64s, 68.62s and 59.11s on three of the five proof runs and 1.70s on another (12.65s on 48957819327, the 12-11 18:17Z slot), which isn't the short transaction the 12-11 ruling asked for. Nothing failed (Corey, 2026-12-12). A read-only read was OWED: the statements and rows per S. 1383 write, whether unchanged rows are rewritten, and what separates the 1.70s run (48938465358, the 12-11 12:17Z slot) from the others. It goes in while the audit of §1 at 1 is awaited. READ 2026-12-13, below.
+
+The S. 1383 write was READ 2026-12-13 at 20:55Z, read-only. Congress.gov's record was fetched once (5 requests), `write_bill` was replayed twice against a temp SQLite DB, and Turso was read for the watched bills' rows and its host's region label alone. A steady-state write is 438 statements in one transaction, each its own round trip to Turso: the `bills` upsert, 45 action inserts and 392 relation inserts (386 amendments, 6 related bills). One row changes. The upsert rewrites S. 1383's `bills` row every run, `updated_at` included, and the 437 `INSERT OR IGNORE`s write nothing. What separates the 1.70s run is its runner's region. Turso's host is in aws-us-west-2, and across the eight runs since b9c1c90 every bill's write moves with the runner's distance from it, s128-119's from 0.05s to 1.43s.
+
+| Run | Runner region | S. 1383 write open | Per statement |
+|---|---|---:|---:|
+| 48938465358 | us-west-2 | 1.70s | 3.9 ms |
+| 49082173454 | us-west-2 | 1.80s | 4.1 ms |
+| 48957819327 | westus2 | 12.65s | 28.9 ms |
+| 49066408444 | westus2 | 13.22s | 30.2 ms |
+| 49115910705 | westcentralus | 40.47s | 92.4 ms |
+| 49031775973 | us-east-1 | 59.11s | 135.0 ms |
+| 48897050031 | eastus | 67.64s | 154.4 ms |
+| 48987971127 | eastus2 | 68.62s | 156.7 ms |
 
 Legislation's per-bill commits are RATIFIED as the design (Corey, 2026-12-13), since one bill's failure can't cost the other seven. The 12-11 ruling's "one short transaction" reads as one per bill, and the S. 1383 finding stands against that.
 
