@@ -16008,5 +16008,15 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/utahs-republican-election-chief-blasts-trumps-attempts-to-interfere-in-midterm-elections",
     "title": "Utah’s Republican election chief blasts Trump’s attempts to interfere in midterm elections"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 186771,
+    "kind": "item",
+    "occurred_at": "2026-12-14T11:00:00+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/national/2026/12/14/alaska-noncitizen-voters-trump-justice-department-voter-rolls",
+    "title": "Alaska pulls out of voter roll deal with Trump administration. Will other states follow suit?"
   }
 ]
