@@ -7,7 +7,7 @@ legislation reached no bill on six straight runs: of 48 bill failures, 35 were T
 transaction held open across a Congress.gov wait ("stream not found", or "interactive
 transaction was rolled back because the stream was idle for too long"), and 13 were Congress.gov
 itself ("GET failed after 4 attempts"), which this does not touch. The first tests drive the
-real collect_bill with the HTTP layer and the two write helpers recorded, and pin the order:
+real collect_bill with the HTTP layer and its write batch recorded, and pin the order:
 every read, then every write, and no write at all for a bill whose reads fail. The last drives
 the real main() over eight bills against a local SQLite file, as tests/test_unit99_legislation
 does, and pins the rest of the unit (Corey, 2026-12-11): one bill's failed GET leaves the other
@@ -72,12 +72,11 @@ class _Recorder:
                     "pagination": {"count": 1}}
         raise AssertionError(f"unexpected URL {url}")
 
-    def upsert(self, conn, table, row, pk):
-        self.events.append(("write", table))
-
-    def insert_ignore(self, conn, table, row):
-        self.events.append(("write", table))
-        return True
+    def batch(self, conn, statements):
+        """db.batch: each statement's table, in the batch's order, and one row each."""
+        for sql, _ in statements:
+            self.events.append(("write", sql.split(" INTO ", 1)[1].split()[0]))
+        return [1] * len(statements)
 
 
 @pytest.fixture
@@ -85,8 +84,7 @@ def recorder(monkeypatch):
     def make(fail_on=None):
         r = _Recorder(fail_on)
         monkeypatch.setattr(common, "http_get", r.http_get)
-        monkeypatch.setattr(db, "upsert", r.upsert)
-        monkeypatch.setattr(db, "insert_ignore", r.insert_ignore)
+        monkeypatch.setattr(db, "batch", r.batch)
         return r
     return make
 

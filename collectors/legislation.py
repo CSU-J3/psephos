@@ -160,17 +160,23 @@ def fetch_bill(base: str, key: str, throttle: float, entry: dict) -> dict:
 
 def collect_bill(conn, base: str, key: str, throttle: float, entry: dict,
                  gsource: str, ginfo: str, vehicle_ids: set[str], watch_ids: set[str]) -> dict:
-    """Collect one watchlist bill: every read first (fetch_bill), then every write, which the
-    caller commits at once. Returns a per-bill counts summary."""
+    """Collect one watchlist bill: every read first (fetch_bill), then every write as one
+    batch. Returns a per-bill counts summary."""
     fetched = fetch_bill(base, key, throttle, entry)
     return write_bill(conn, entry, fetched, gsource, ginfo, vehicle_ids, watch_ids)
 
 
 def write_bill(conn, entry: dict, fetched: dict, gsource: str, ginfo: str,
                vehicle_ids: set[str], watch_ids: set[str]) -> dict:
-    """Write one bill's fetched record: no network call from here to the caller's commit.
-    The transaction opens at the first statement below; `timing` carries that moment, the
-    moment the last read returned, and the reads, for the caller's timing lines."""
+    """Write one bill's fetched record as ONE batch (Corey, 2026-12-13): every statement
+    built first, then sent to Turso in one pipeline request, one round trip, that commits
+    whole or not at all (db.batch). S. 1383's write is 438 statements, and one round trip
+    each made it 1.70s from a us-west-2 runner and 68.62s from eastus2 (run 48987971127).
+    A batch cannot branch between statements, so each action's items row is inserted on the
+    condition that its bill_actions row just was (`after_change`), as the `if` did before.
+    Every statement is an upsert or an INSERT OR IGNORE, so the batch's one retry on a
+    transport error is safe. `timing` carries the moment the write opened, the moment the
+    last read returned, and the reads, for the caller's timing lines."""
     timing = {"reads": fetched.get("reads", []), "last_read_at": fetched.get("last_read_at"),
               "write_opened_at": time.time()}
     bill_id = entry["bill_id"]
@@ -186,7 +192,7 @@ def write_bill(conn, entry: dict, fetched: dict, gsource: str, ginfo: str,
     cosponsors = detail.get("cosponsors") or {}
     web_url = bill_web_url(congress, bill_type, number)
 
-    db.upsert(conn, "bills", {
+    statements = [db.upsert_sql("bills", {
         "bill_id": bill_id,
         "congress": congress,
         "bill_type": bill_type,
@@ -202,10 +208,8 @@ def write_bill(conn, entry: dict, fetched: dict, gsource: str, ginfo: str,
         "watch_reason": entry.get("watch_reason"),
         "cosponsor_count": cosponsors.get("count"),
         "updated_at": common.now_iso(),
-    }, pk="bill_id")
-
-    counts = {"bill_id": bill_id, "new_actions": 0, "new_relations": 0, "new_items": 0,
-              "timing": timing}
+    }, pk="bill_id")]
+    kinds = ["bill"]
 
     # Actions -> bill_actions + an items row per newly seen action.
     for action in fetched["actions"]:
@@ -213,16 +217,16 @@ def write_bill(conn, entry: dict, fetched: dict, gsource: str, ginfo: str,
         action_text = action.get("text")
         if not action_text:
             continue
-        added = db.insert_ignore(conn, "bill_actions", {
+        statements.append(db.insert_ignore_sql("bill_actions", {
             "bill_id": bill_id,
             "action_at": action_at,
             "action_text": action_text,
             "action_code": action.get("actionCode"),
-        })
-        if not added:
-            continue
-        counts["new_actions"] += 1
-        item_added = db.insert_ignore(conn, "items", {
+        }))
+        kinds.append("action")
+        # Inserted only when the bill_actions row above was new: an items row per newly
+        # seen action, as before.
+        statements.append(db.insert_ignore_sql("items", {
             "channel": CHANNEL,
             "source_id": SOURCE_ID,
             "source_url": web_url,
@@ -237,33 +241,38 @@ def write_bill(conn, entry: dict, fetched: dict, gsource: str, ginfo: str,
             "case_id": None,
             "content_hash": common.content_hash(bill_id, action_at, action_text),
             "raw_json": json.dumps(action, separators=(",", ":")),
-        })
-        if item_added:
-            counts["new_items"] += 1
+        }, after_change=True))
+        kinds.append("item")
 
     # Amendments to this bill -> bill_relations (relation_type 'amendment').
     for amd in fetched["amendments"]:
         rid = related_id(amd.get("congress", congress), amd.get("type"), amd.get("number"))
-        if db.insert_ignore(conn, "bill_relations", {
+        statements.append(db.insert_ignore_sql("bill_relations", {
             "bill_id": bill_id,
             "related_bill_id": rid,
             "relation_type": "amendment",
-        }):
-            counts["new_relations"] += 1
+        }))
+        kinds.append("relation")
 
     # Related bills -> bill_relations (vehicle / identical / companion / ...).
     for rel in fetched["related"]:
         rid = related_id(rel.get("congress"), rel.get("type"), rel.get("number"))
         details = rel.get("relationshipDetails") or [{}]
         rel_text = details[0].get("type") if details else None
-        if db.insert_ignore(conn, "bill_relations", {
+        statements.append(db.insert_ignore_sql("bill_relations", {
             "bill_id": bill_id,
             "related_bill_id": rid,
             "relation_type": map_relation(rel_text, rid, is_vehicle, vehicle_ids, watch_ids),
-        }):
-            counts["new_relations"] += 1
+        }))
+        kinds.append("relation")
 
-    return counts
+    changed = db.batch(conn, statements)
+
+    def added(kind: str) -> int:
+        return sum(1 for k, n in zip(kinds, changed) if k == kind and n > 0)
+
+    return {"bill_id": bill_id, "new_actions": added("action"),
+            "new_relations": added("relation"), "new_items": added("item"), "timing": timing}
 
 
 # api.data.gov's key codes (its developer manual, *General Web Service Error Codes*, read

@@ -14,8 +14,10 @@ The libSQL client returns plain tuples and ignores `row_factory`, so the remote
 backend is wrapped (_Conn/_Cur/_Row) to preserve sqlite3.Row semantics -- name
 access (`row["col"]`), positional/iteration access by value, direct cursor
 iteration -- and the `cur.lastrowid` / `cur.rowcount` contract the collectors and
-export rely on. The wrapper is the ONLY remote-specific code; collectors, export,
-and tests are unchanged. See requirements.txt for why the libsql version is
+export rely on. The wrapper is the ONLY remote-specific code on the connection path;
+collectors, export, and tests are unchanged. The other is `batch` (2026-12-13), which
+posts a list of statements to Turso's pipeline endpoint as one request and runs them
+in order on a local connection. See requirements.txt for why the libsql version is
 pinned exactly.
 """
 
@@ -29,8 +31,10 @@ import time
 from pathlib import Path
 
 import libsql
+import requests
 
 import config
+import scrub
 
 DB_PATH = "data/psephos.db"
 SCHEMA_PATH = "schema.sql"
@@ -221,8 +225,13 @@ class _Cur:
 
 
 class _Conn:
-    def __init__(self, raw, reopen=None, fk_enforced=True):
+    def __init__(self, raw, reopen=None, fk_enforced=True, url=None, token=None):
         self._raw = raw
+        # The database URL and token `batch` posts its pipeline with; None on a connection
+        # a test wraps directly, which takes the sequential path.
+        self.url = url
+        self._token = token
+        self._http = None
         # False ONLY on a connection whose server refused `PRAGMA foreign_keys = ON`
         # because the token is read-only. Reads are unaffected; the write helpers
         # refuse on it. Defaults True so every existing construction site keeps the
@@ -503,7 +512,8 @@ def connect(path: str | None = None):
         # url and token and therefore reaches the same permission, so a connection
         # cannot change its fk_enforced under itself mid-run.
         raw, fk_enforced = _open_retrying()
-        return _Conn(raw, reopen=lambda: _open_retrying()[0], fk_enforced=fk_enforced)
+        return _Conn(raw, reopen=lambda: _open_retrying()[0], fk_enforced=fk_enforced,
+                     url=url, token=token)
     conn = sqlite3.connect(path if path is not None else DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
@@ -613,9 +623,8 @@ def _require_writable(conn, what: str) -> None:
     )
 
 
-def upsert(conn, table: str, row: dict, pk: str) -> None:
-    """INSERT, or UPDATE the non-pk columns on conflict with the primary key."""
-    _require_writable(conn, f"upsert into {table}")
+def upsert_sql(table: str, row: dict, pk: str) -> tuple[str, list]:
+    """`upsert`'s statement and its parameters, for `batch`."""
     cols = list(row)
     placeholders = ", ".join("?" for _ in cols)
     updates = ", ".join(f"{c} = excluded.{c}" for c in cols if c != pk)
@@ -623,7 +632,13 @@ def upsert(conn, table: str, row: dict, pk: str) -> None:
         f"INSERT INTO {table} ({', '.join(cols)}) VALUES ({placeholders}) "
         f"ON CONFLICT({pk}) DO UPDATE SET {updates}"
     )
-    conn.execute(sql, [row[c] for c in cols])
+    return sql, [row[c] for c in cols]
+
+
+def upsert(conn, table: str, row: dict, pk: str) -> None:
+    """INSERT, or UPDATE the non-pk columns on conflict with the primary key."""
+    _require_writable(conn, f"upsert into {table}")
+    conn.execute(*upsert_sql(table, row, pk))
 
 
 def increment(conn, table: str, pk: str, key, counters: dict, row: dict) -> None:
@@ -648,6 +663,19 @@ def increment(conn, table: str, pk: str, key, counters: dict, row: dict) -> None
     conn.execute(sql, [key, *counters.values(), *row.values()])
 
 
+def insert_ignore_sql(table: str, row: dict, after_change: bool = False) -> tuple[str, list]:
+    """`insert_ignore`'s statement and its parameters, for `batch`. With `after_change` the
+    row goes in only when the statement before it on the connection changed a row (SQLite's
+    `changes()`): inside a batch, which cannot branch between round trips, this stands in
+    for `if insert_ignore(...)` on the statement before."""
+    cols = list(row)
+    placeholders = ", ".join("?" for _ in cols)
+    head = f"INSERT OR IGNORE INTO {table} ({', '.join(cols)}) "
+    tail = (f"SELECT {placeholders} WHERE changes() > 0" if after_change
+            else f"VALUES ({placeholders})")
+    return head + tail, [row[c] for c in cols]
+
+
 def insert_ignore(conn, table: str, row: dict) -> bool:
     """INSERT OR IGNORE; return True if a new row was added.
 
@@ -655,11 +683,208 @@ def insert_ignore(conn, table: str, row: dict) -> bool:
     bill_actions, bill_relations, and items stay idempotent across runs.
     """
     _require_writable(conn, f"insert into {table}")
-    cols = list(row)
-    placeholders = ", ".join("?" for _ in cols)
-    sql = f"INSERT OR IGNORE INTO {table} ({', '.join(cols)}) VALUES ({placeholders})"
-    cur = conn.execute(sql, [row[c] for c in cols])
+    cur = conn.execute(*insert_ignore_sql(table, row))
     return cur.rowcount > 0
+
+
+# --- a batch: many statements, one round trip (Corey, 2026-12-13) -------------
+# libsql sends each statement as its own Hrana request to the database's /v2/pipeline
+# endpoint, so a write's length is its statement count times the runner's round trip to
+# Turso (aws-us-west-2). S. 1383's write is 438 statements: 1.70s from a us-west-2 runner
+# and 68.62s from eastus2 (run 48987971127), as docs/status.md reads them. `batch` posts a
+# list of statements as ONE pipeline request on a fresh stream: PRAGMA foreign_keys, BEGIN,
+# each statement on the condition that the step before it succeeded, COMMIT on the same
+# condition, and a ROLLBACK that runs when the COMMIT did not. The batch commits whole or
+# not at all, and the stream closes with the request.
+#
+# A transport error (a dropped connection, a timeout, a 502, 503 or 504 from Turso's edge)
+# retries the whole batch once, on a fresh HTTP connection, and says so on stderr. Nothing
+# in a failed batch has committed when its reply says so; a dropped reply can also follow a
+# COMMIT the server ran, and the retry is safe there too, because every statement a caller
+# batches must be idempotent (an upsert, an INSERT OR IGNORE): it writes the same values
+# again, each INSERT OR IGNORE counting zero and each upsert its row. A statement the server
+# refuses is not retried; the error names it.
+#
+# No requests or urllib3 exception leaves this code, as a message or on an exception chain:
+# urllib3 names the host in every connect failure and timeout (`HTTPSConnectionPool(host=...)`),
+# and Actions masks the secret `libsql://host`, never the bare host. Each is scrubbed where it
+# is caught and raised again `from None` (the review of this unit, 2026-12-13, found the
+# chain printing the host eight times when the retry and recover's reopen both failed).
+
+PIPELINE_TIMEOUT_S = 120.0
+_PIPELINE_TRANSPORT_STATUS = (502, 503, 504)
+_PIPELINE_TRANSPORT_ERRORS = (requests.ConnectionError, requests.Timeout,
+                              requests.exceptions.ChunkedEncodingError)
+
+
+class BatchError(RuntimeError):
+    """A batch the server refused or did not commit. Nothing in it was written."""
+
+
+class _PipelineTransport(Exception):
+    """A pipeline request that met a transport failure: the one class `batch` retries."""
+
+
+def _pipeline_url(url: str) -> str:
+    """The database's Hrana pipeline endpoint: libsql://host, wss://host and https://host
+    all answer HTTP at https://host/v2/pipeline."""
+    host = url.split("://", 1)[-1].split("?", 1)[0].split("#", 1)[0].rstrip("/")
+    return f"https://{host}/v2/pipeline"
+
+
+def _hrana_value(v) -> dict:
+    """One statement parameter as a Hrana value. Every type a caller passes is named here,
+    and any other raises rather than reaching the server as text."""
+    if v is None:
+        return {"type": "null"}
+    if isinstance(v, bool):
+        return {"type": "integer", "value": str(int(v))}
+    if isinstance(v, int):
+        return {"type": "integer", "value": str(v)}
+    if isinstance(v, float):
+        return {"type": "float", "value": v}
+    if isinstance(v, str):
+        return {"type": "text", "value": v}
+    raise TypeError(f"batch: no Hrana value for a {type(v).__name__} parameter")
+
+
+def pipeline_body(statements) -> dict:
+    """The one pipeline request a batch sends: the steps, then the stream's close."""
+    steps = [{"stmt": {"sql": "PRAGMA foreign_keys = ON"}},
+             {"stmt": {"sql": "BEGIN"}, "condition": {"type": "ok", "step": 0}}]
+    for sql, params in statements:
+        steps.append({"stmt": {"sql": sql, "args": [_hrana_value(p) for p in params]},
+                      "condition": {"type": "ok", "step": len(steps) - 1}})
+    commit = len(steps)
+    steps.append({"stmt": {"sql": "COMMIT"}, "condition": {"type": "ok", "step": commit - 1}})
+    steps.append({"stmt": {"sql": "ROLLBACK"},
+                  "condition": {"type": "not", "cond": {"type": "ok", "step": commit}}})
+    return {"requests": [{"type": "batch", "batch": {"steps": steps}}, {"type": "close"}]}
+
+
+def _statement_name(sql: str) -> str:
+    """A statement's verb and table, for an error line: `INSERT OR IGNORE INTO items`."""
+    words = sql.split()
+    if "INTO" in words:
+        return " ".join(words[: words.index("INTO") + 2])
+    return " ".join(words[:2])
+
+
+def batch_counts(reply: dict, statements) -> list[int]:
+    """The rows each statement changed, from the pipeline's reply. Raises BatchError when
+    the batch did not commit, naming the first step the server refused."""
+    results = reply.get("results") or []
+    first = results[0] if results else {}
+    if first.get("type") != "ok":
+        err = first.get("error") or {}
+        raise BatchError(f"batch: the pipeline refused the batch: {err.get('message')} "
+                         f"(code {err.get('code')})")
+    result = first["response"]["result"]
+    step_results, step_errors = result["step_results"], result["step_errors"]
+    n = len(statements)
+    commit = n + 2
+    for i, err in enumerate(step_errors[:commit + 1]):
+        if not err:
+            continue
+        if i == 0:
+            what = "PRAGMA foreign_keys = ON"
+        elif i == 1:
+            what = "BEGIN"
+        elif i == commit:
+            what = "COMMIT"
+        else:
+            what = f"statement {i - 1} of {n} ({_statement_name(statements[i - 2][0])})"
+        raise BatchError(f"batch: {what} failed, nothing written: {err.get('message')} "
+                         f"(code {err.get('code')})")
+    if step_results[commit] is None:
+        raise BatchError("batch: the COMMIT did not run and no step names an error")
+    return [int(r["affected_row_count"]) for r in step_results[2:commit]]
+
+
+def _scrubbed(exc: BaseException) -> str:
+    """An exception's type and text with every credential and the Turso host replaced."""
+    return scrub.scrub_body(f"{type(exc).__name__}: {exc}")
+
+
+def _post_pipeline(conn, body: dict) -> dict:
+    """One POST of the pipeline on the connection's HTTP session."""
+    if conn._http is None:
+        conn._http = requests.Session()
+    try:
+        resp = conn._http.post(_pipeline_url(conn.url), json=body, timeout=PIPELINE_TIMEOUT_S,
+                               headers={"Authorization": f"Bearer {conn._token}"})
+    except _PIPELINE_TRANSPORT_ERRORS as exc:
+        raise _PipelineTransport(_scrubbed(exc)) from None
+    except requests.RequestException as exc:
+        raise BatchError(f"batch: the pipeline request failed: {_scrubbed(exc)}") from None
+    if resp.status_code in _PIPELINE_TRANSPORT_STATUS:
+        raise _PipelineTransport(f"HTTP {resp.status_code}")
+    if resp.status_code != 200:
+        # Scrubbed whole, then cut: a cut first can leave a host's prefix the replace misses.
+        raise BatchError(f"batch: the pipeline answered HTTP {resp.status_code}: "
+                         f"{scrub.scrub_body(resp.text)[:300]}")
+    try:
+        return resp.json()
+    except ValueError:
+        raise BatchError("batch: the pipeline's HTTP 200 reply is not JSON") from None
+
+
+def _batch_remote(conn, statements) -> list[int]:
+    body = pipeline_body(statements)
+    try:
+        return batch_counts(_post_pipeline(conn, body), statements)
+    except _PipelineTransport as exc:
+        first = str(exc)
+    # The retry runs outside the except, so nothing raised from here on, a cancellation in
+    # the sleep included, carries the first failure on its chain.
+    print(f"db: a batch of {len(statements)} statements hit a transport error ({first}); "
+          "retrying it once on a fresh connection", file=sys.stderr)
+    _close_quietly(conn._http)
+    conn._http = None
+    time.sleep(_CONNECT_BACKOFF[0])
+    try:
+        reply = _post_pipeline(conn, body)
+    except _PipelineTransport as again:
+        raise BatchError(f"batch: the retry hit a transport error too: {again}") from None
+    return batch_counts(reply, statements)
+
+
+def _batch_local(conn, statements) -> list[int]:
+    """The same batch on a connection with no pipeline (local SQLite, a test's wrapped
+    connection): each statement in order, then one commit; any failure rolls all of it
+    back and raises."""
+    counts = []
+    try:
+        for sql, params in statements:
+            counts.append(conn.execute(sql, params).rowcount)
+        conn.commit()
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            recover(conn)
+        raise
+    return counts
+
+
+def batch(conn, statements) -> list[int]:
+    """Run `statements`, a list of (sql, params), as one transaction, and return the rows
+    each changed. On Turso it is one pipeline request, one round trip; elsewhere it runs
+    them in order and commits. Every statement must be idempotent: a transport error retries
+    the whole batch once (see above)."""
+    _require_writable(conn, "batch")
+    pending = conn._pending if isinstance(conn, _Conn) else getattr(conn, "in_transaction", False)
+    if pending:
+        # On Turso the batch is its own stream: a write left open on this connection holds
+        # the lock the batch's first write would wait on. Locally its commit would take
+        # those statements with it. Either way the caller commits first.
+        raise BatchError("batch: the connection holds uncommitted statements; commit them "
+                         "before a batch, which runs as its own transaction")
+    statements = list(statements)
+    url = getattr(conn, "url", None)
+    if url and url.lower().startswith(REMOTE_URL_SCHEMES):
+        return _batch_remote(conn, statements)
+    return _batch_local(conn, statements)
 
 
 if __name__ == "__main__":
