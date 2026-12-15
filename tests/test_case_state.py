@@ -15,6 +15,7 @@ Run:  pytest tests/test_case_state.py
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import sys
 import tempfile
@@ -188,8 +189,19 @@ def test_config_seed_keys_come_from_sources_yaml_not_a_literal():
 def test_load_artifact_keys_the_real_file_the_way_the_collector_does():
     """(docket_number, court) against the shipped artifact. Exact by construction --
     upsert_case writes `court` straight off the seed -- and this is the same join key
-    tools/coverage_audit uses, so a drift in one shows up in the other."""
+    tools/coverage_audit uses, so a drift in one shows up in the other.
+
+    The artifact is a live file the tracker rewrites, so this asserts the keying's shape
+    and pins no row (CLAUDE.md, the live-file invariant). It pinned two Georgia rows until
+    2026-12-15, and fdde7e0's swap of N.D. Ga. 1:26-cv-00485 for its Eleventh Circuit
+    appeal (2026-11-04) failed every ci run after it."""
+    with open(backfill.TRACKER_ARTIFACT, encoding="utf-8") as f:
+        rows = json.load(f)
     artifact = backfill.load_artifact()
-    assert ("5:25-cv-00548", "Middle District of Georgia") in artifact
-    assert artifact[("5:25-cv-00548", "Middle District of Georgia")]["state"] == "Georgia (1)"
-    assert ("1:26-cv-00485", "Northern District of Georgia") in artifact
+    assert isinstance(rows, list) and rows
+    for key, row in artifact.items():
+        assert key == (row.get("docket_number"), row.get("court"))
+    # Every row keyed, and no two rows on one key: a collision drops a row from the dict.
+    assert len(artifact) == len(rows)
+    for row in rows:
+        assert artifact[(row.get("docket_number"), row.get("court"))] == row
