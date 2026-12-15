@@ -175,13 +175,13 @@ BASE_ENTRY = """- case_id: "72335259"
 """
 
 
-def test_the_live_register_loads_and_carries_the_one_entry():
-    acks = ca.load_acks()
-    assert [a["case_id"] for a in acks] == ["72335259"]
-    a = acks[0]
-    assert a["unblocked_when"] == "source_terminated"
-    assert a["successor"] == "74793201"
-    assert isinstance(a["review_by"], date)
+def test_the_live_register_exists_and_loads():
+    """The live register's shape, never its rows: the file is there, and load_acks reads
+    it, which validates every entry. load_acks returns [] for a missing file, so the
+    existence check is the half that catches a deleted register. What it holds is a
+    ruling's to change, and no test pins it (Corey, 2026-12-15)."""
+    assert os.path.isfile(ca.ACKS_PATH)
+    assert isinstance(ca.load_acks(), list)
 
 
 def test_an_unrecognised_unblocked_when_is_refused_not_treated_as_never_firing(tmp_path):

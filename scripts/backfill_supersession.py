@@ -218,6 +218,18 @@ PAIRS = [
     # docket_number 1:26-cv-00485, appeal_from gand, NOA 2026-10-30. Circuit map: N.D.
     # Ga. -> 11th. Applied 2026-12-13 on Corey's order of 2026-12-11, the pairs' step 3.
     ("72193752", "1:26-cv-00485", "75088916", "26-14057"),  # GA N.D. Ga. -> 11th Cir.
+
+    # West Virginia, the pair docs/audit-acks.yaml held blocked from 2026-09-18 while
+    # CourtListener reported the source pending. 72335259 read terminated at its status
+    # check of 2026-10-17T04:41:24Z: date_terminated 2026-09-28, ECF 64 granting DOJ's
+    # own motion for entry of judgment, after ECF 56 (7/13) granted the motions to
+    # dismiss under Rule 12(b)(6). A1 both ways, both in case_entries: forward,
+    # 72335259's ECF 63 (entry 90139, 2026-09-15), `NOTICE OF APPELLATE CASE OPENING BY
+    # 4CCA re: 61 Notice of Appeal to the 4CCA in 4CCA Case No. 26-2262`; reverse,
+    # 74793201's first entry (90206, the same day), `Case docketed. Originating case
+    # number: 2:26-cv-00156.` Circuit map: S.D. W. Va. -> 4th. Applied 2026-12-15 on
+    # Corey's order of 2026-12-11, the pairs' step 5, with its acknowledgement deleted.
+    ("72335259", "2:26-cv-00156", "74793201", "26-2262"),   # WV -> 4th Cir.
 ]
 
 
