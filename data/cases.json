@@ -1232,10 +1232,40 @@
         "grade": "A1",
         "id": 159830,
         "kind": "item",
-        "occurred_at": "2026-11-13T00:00:00",
+        "occurred_at": "2026-11-05T00:00:00",
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/71452580/136/united-states-v-shirley-weber/",
-        "title": "United States of America v. Weber, et al. (C.D. Cal.): Order"
+        "title": "United States of America v. Weber, et al. (C.D. Cal.): NOTICE OF MOTION AND MOTION for Limited Judicial Review filed by proposed intervenor Sean Patrick Patterson. (rolm) (Entered: 11/13/2026)"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 187482,
+        "kind": "item",
+        "occurred_at": "2026-11-05T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/71452580/135/united-states-v-shirley-weber/",
+        "title": "United States of America v. Weber, et al. (C.D. Cal.): NOTICE OF MOTION AND MOTION to Intervene filed by proposed intervenor Sean Patrick Patterson. (rolm) (Entered: 11/13/2026)"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 187484,
+        "kind": "item",
+        "occurred_at": "2026-11-05T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/71452580/137/united-states-v-shirley-weber/",
+        "title": "United States of America v. Weber, et al. (C.D. Cal.): PROOF OF SERVICE filed by proposed intervenor Sean Patrick Patterson, re NOTICE OF MOTION AND MOTION to Intervene 135, NOTICE OF MOTION AND MOTION for Order 136 served on 11/4/26. "
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 187485,
+        "kind": "item",
+        "occurred_at": "2026-11-13T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/71452580/138/united-states-v-shirley-weber/",
+        "title": "United States of America v. Weber, et al. (C.D. Cal.): NOTICE TO FILER OF DEFICIENCIES in Electronic Filed Document RE: NOTICE OF MOTION AND MOTION for Order 136, NOTICE OF MOTION AND MOTION to Intervene 135 . The following error(s) wa"
       }
     ]
   },

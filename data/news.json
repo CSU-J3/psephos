@@ -16078,5 +16078,35 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/trump-administration-illegally-removed-multilingual-voter-resources-new-lawsuit-charges",
     "title": "Trump administration illegally removed multilingual voter resources, new lawsuit charges"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 187712,
+    "kind": "item",
+    "occurred_at": "2026-12-15T18:13:49+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/after-stunning-senate-upset-mississippi-gop-learns-all-the-wrong-lessons",
+    "title": "After stunning Senate upset, Mississippi GOP learns all the wrong lessons"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 187711,
+    "kind": "item",
+    "occurred_at": "2026-12-15T18:31:45+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/trump-bid-to-use-fema-funds-to-dictate-state-election-rules-is-permanently-blocked",
+    "title": "Trump bid to use FEMA funds to dictate state election rules is permanently blocked"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 187710,
+    "kind": "item",
+    "occurred_at": "2026-12-15T19:00:00+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/texas/2026/12/15/taceo-election-officials-legislative-priorities-online-voter-registration-team",
+    "title": "Texas election officials want lawmakers to fix the state’s voter registration problems"
   }
 ]
