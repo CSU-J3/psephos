@@ -14,11 +14,15 @@ Run:  pytest tests/test_case_state.py
 """
 from __future__ import annotations
 
+import ast
 import importlib.util
 import json
 import os
+import re
 import sys
 import tempfile
+
+import yaml
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
@@ -176,14 +180,49 @@ def test_refuses_to_overwrite_a_disagreeing_stored_value():
     conn.close()
 
 
-def test_config_seed_keys_come_from_sources_yaml_not_a_literal():
-    """The guard's allow-list is rebuilt from config, so a third config seed is absorbed
-    without editing the script while a genuine orphan still refuses. Reads the real
-    file -- no network, and it is the same call litigation.main() makes."""
-    keys = backfill.config_seed_keys()
-    assert ("1:26-cv-01352", "D.D.C.") in keys      # Common Cause v. DOJ
-    assert ("1:25-cv-03501", "D.D.C.") in keys      # LWV v. DHS
-    assert all(isinstance(k, tuple) and len(k) == 2 for k in keys)
+def test_config_seed_keys_come_from_sources_yaml_not_a_literal(monkeypatch, tmp_path):
+    """The guard's allow-list is rebuilt from config, so a config seed added or retired
+    is absorbed without editing the script while a genuine orphan still refuses.
+
+    Three checks, none naming a seed (CLAUDE.md, the live-file invariant): it pinned two
+    permanent seeds until 2026-12-15, and a permanent seed is still a row a ruling can
+    retire. Against the real config/sources.yaml, read here with yaml and not through
+    config.load_sources, the set is exactly the file's seed_cases keys. Against a fixture
+    this test writes, it is exactly the fixture's keys, and empty when the fixture holds
+    none, so no key in it comes from anywhere else. And the script's code holds no
+    docket-number literal, so main() cannot add one beside it."""
+    with open(backfill.config.SOURCES_PATH, encoding="utf-8") as f:
+        seeds = yaml.safe_load(f)["litigation"].get("seed_cases") or []
+    assert backfill.config_seed_keys() == {
+        (s.get("docket_number"), s.get("court")) for s in seeds}
+
+    real_load = backfill.config.load_sources
+    fixture = tmp_path / "sources.yaml"
+    monkeypatch.setattr(backfill.config, "load_sources",
+                        lambda path=None: real_load(str(fixture)))
+    fixture.write_text(
+        "litigation:\n"
+        "  seed_cases:\n"
+        "    - {docket_number: '9:99-cv-00001', court: District of Nowhere}\n"
+        "    - {docket_number: '99-9999', court: Fourteenth Circuit}\n",
+        encoding="utf-8")
+    assert backfill.config_seed_keys() == {
+        ("9:99-cv-00001", "District of Nowhere"), ("99-9999", "Fourteenth Circuit")}
+    fixture.write_text("litigation:\n  seed_cases: []\n", encoding="utf-8")
+    assert backfill.config_seed_keys() == set()
+
+    with open(_spec.origin, encoding="utf-8") as f:
+        tree = ast.parse(f.read())
+    docstrings = {
+        id(n.body[0].value) for n in ast.walk(tree)
+        if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef))
+        and n.body and isinstance(n.body[0], ast.Expr)
+        and isinstance(n.body[0].value, ast.Constant)}
+    docket = re.compile(r"\d+:\d{2}-[a-z]{2,4}-\d+|\b\d{2}-\d{3,5}\b")
+    assert not [
+        n.value for n in ast.walk(tree)
+        if isinstance(n, ast.Constant) and isinstance(n.value, str)
+        and id(n) not in docstrings and docket.search(n.value)]
 
 
 def test_load_artifact_keys_the_real_file_the_way_the_collector_does():
