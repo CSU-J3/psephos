@@ -16018,5 +16018,65 @@
     "source_id": "votebeat",
     "source_url": "https://www.votebeat.org/national/2026/12/14/alaska-noncitizen-voters-trump-justice-department-voter-rolls",
     "title": "Alaska pulls out of voter roll deal with Trump administration. Will other states follow suit?"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 187013,
+    "kind": "item",
+    "occurred_at": "2026-12-14T18:03:32+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/zero-percent-failure-how-trumps-mail-voting-rule-could-have-caused-widespread-ballot-rejections",
+    "title": "‘Zero-percent failure’: How Trump’s mail voting rule could have caused widespread ballot rejections"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 187012,
+    "kind": "item",
+    "occurred_at": "2026-12-14T18:48:09+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/trump-admin-plan-to-leave-noncitizens-off-census-draws-naacp-lawsuit",
+    "title": "NAACP sues for Trump admin’s plans to leave noncitizens off census"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 187011,
+    "kind": "item",
+    "occurred_at": "2026-12-14T19:23:13+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/georgia-dem-who-flipped-state-house-district-wants-gop-opponent-to-prove-illegal-ballot-claims",
+    "title": "Georgia Dem who flipped state House district wants GOP opponent to prove illegal ballot claims"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 187010,
+    "kind": "item",
+    "occurred_at": "2026-12-14T21:13:43+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/tens-of-thousands-of-unverified-users-could-get-access-to-trumps-proposed-mail-ballot-portal-inspector-general-finds",
+    "title": "‘Tens of thousands’ of unverified users could get access to Trump’s proposed mail ballot portal, inspector general finds"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 187009,
+    "kind": "item",
+    "occurred_at": "2026-12-14T21:34:54+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/judge-throws-out-trump-dojs-latest-attempt-to-prosecute-james-comey",
+    "title": "Judge throws out Trump DOJ’s latest attempt to prosecute James Comey"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 187008,
+    "kind": "item",
+    "occurred_at": "2026-12-14T22:44:14+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/trump-administration-illegally-removed-multilingual-voter-resources-new-lawsuit-charges",
+    "title": "Trump administration illegally removed multilingual voter resources, new lawsuit charges"
   }
 ]
