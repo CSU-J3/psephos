@@ -369,6 +369,32 @@ litigation:
         72110170, terminated). Noticed 2026-07-23, docketed 2026-07-28. Seeded here
         2026-08-14 because the UW tracker still lists the district docket; remove when
         it rewrites the Connecticut row.
+    # Washington, seeded 2026-12-15 on its own measured lag (the D0 of 2026-12-11,
+    # docs/reads/2026-12-11-d0-session-open-reds.json). DOJ noticed the appeal 2026-10-30
+    # and the Ninth Circuit opened 26-7368 on 11-04. The tracker's fdde7e0 of 11-04 moved
+    # Georgia (2) to its Eleventh Circuit docket five days after that suit's own 10-30
+    # notice, and in the same commit rewrote Washington's notes to cite the appeal while
+    # keeping 3:25-cv-06078. On 2026-12-15 the row still names the district docket, 41
+    # days after the appeal opened. A1 both ways: forward, 71982380's `NOTICE OF APPEAL
+    # (26-7368) to Ninth Circuit re 97 Judgment` (10-30, numbered 11-04) and `TIME
+    # SCHEDULE ORDER /USCA CASE NUMBER 26-7368` (11-04); reverse, 75070730's Dkt 1, `CASE
+    # OPENED. A copy of your notice of appeal / petition filed in 3:25-cv-06078-KKE has
+    # been received` (11-04). Circuit map: W.D. Wash. -> 9th. CourtListener listed one
+    # ca9 docket under 26-7368 on 2026-12-11, so the exact-match resolve binds without a
+    # case_id pin. Its pair, ("71982380", "3:25-cv-06078", "75070730", "26-7368"), waits
+    # for the bind, and it is not gate-listed.
+    - caption: United States of America v. Hobbs, et al.
+      docket_number: 26-7368
+      court: Ninth Circuit          # UW's spelling, verbatim -- see the join-key note above
+      court_id: ca9
+      category: voter-data
+      state: Washington
+      notes: >-
+        Ninth Circuit appeal of the W.D. Wash. dismissal in 3:25-cv-06078 (case_id
+        71982380, terminated 2026-09-22). Noticed 2026-10-30, opened 2026-11-04, stayed
+        2026-12-10 pending United States v. Oregon (26-1231) and United States v. Weber
+        (26-1232). Seeded here 2026-12-15 because the UW tracker still lists the district
+        docket; remove when it rewrites the Washington row.
 
     # --- district ORIGINALS behind circuit rows we hold (the FIRST role) ------
     # THE OPPOSITE DIRECTION FROM THE TWO ABOVE, and the difference decides whether
