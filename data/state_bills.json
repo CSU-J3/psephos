@@ -12524,8 +12524,8 @@
   {
     "bill_number": "SB82",
     "is_vehicle": false,
-    "last_action": "Referred to committee: General Government",
-    "last_action_at": "2025-02-12T00:00:00",
+    "last_action": "Reported: General Government",
+    "last_action_at": "2026-12-15T00:00:00",
     "session": "136th General Assembly",
     "state": "OH",
     "state_bill_id": "1956529",
@@ -12550,6 +12550,16 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/OH/bill/SB82/2025",
         "title": "OH SB82: Referred to committee: General Government"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 188914,
+        "kind": "item",
+        "occurred_at": "2026-12-15T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/OH/bill/SB82/2025",
+        "title": "OH SB82: Reported: General Government"
       }
     ],
     "title": "Specify election official status for public records law purposes",

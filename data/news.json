@@ -16148,5 +16148,35 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/voting-rights-advocates-fire-back-at-trump-dojs-bid-to-weaken-constitutional-right-to-vote",
     "title": "Voting rights advocates fire back at Trump DOJ’s bid to weaken constitutional right to vote"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 188897,
+    "kind": "item",
+    "occurred_at": "2026-12-16T15:23:13+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/michigan/2026/12/16/antrim-county-clerk-victoria-bishop-recall-signatures-submitted",
+    "title": "Thousands sign petitions to recall Antrim County Clerk Victoria Bishop"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 188898,
+    "kind": "item",
+    "occurred_at": "2026-12-16T15:28:46+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/supreme-court-throws-out-rulings-against-alabama-gop-gerrymander",
+    "title": "Supreme Court greenlights Alabama GOP gerrymander in blow to Black voting power"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 188899,
+    "kind": "item",
+    "occurred_at": "2026-12-16T16:30:43+00:00",
+    "source_id": "bolts",
+    "source_url": "https://boltsmag.org/blue-wave-state-governments-your-questions-answered",
+    "title": "How Will the Blue Wave Change State Governments? Your Questions Answered."
   }
 ]
