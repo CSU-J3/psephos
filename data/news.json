@@ -16108,5 +16108,45 @@
     "source_id": "votebeat",
     "source_url": "https://www.votebeat.org/texas/2026/12/15/taceo-election-officials-legislative-priorities-online-voter-registration-team",
     "title": "Texas election officials want lawmakers to fix the state’s voter registration problems"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 187954,
+    "kind": "item",
+    "occurred_at": "2026-12-15T21:37:28+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/federal-voting-agency-removed-all-non-english-voting-forms-on-orders-from-trump-doj",
+    "title": "Federal voting agency removed all non-English voting forms on orders from Trump DOJ"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 187953,
+    "kind": "item",
+    "occurred_at": "2026-12-15T22:13:44+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/exclusive-trumps-tariff-changes-delayed-overseas-ballots-disenfranchised-voters",
+    "title": "Exclusive: Trump’s tariff changes delayed overseas ballots, disenfranchised voters"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 187952,
+    "kind": "item",
+    "occurred_at": "2026-12-15T22:49:42+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/trumps-influence-hampered-efforts-by-key-election-agency-to-fix-voting-issues-members-say",
+    "title": "Trump’s influence hampered efforts by key election agency to fix voting issues, members say"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 187951,
+    "kind": "item",
+    "occurred_at": "2026-12-15T23:52:21+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/voting-rights-advocates-fire-back-at-trump-dojs-bid-to-weaken-constitutional-right-to-vote",
+    "title": "Voting rights advocates fire back at Trump DOJ’s bid to weaken constitutional right to vote"
   }
 ]

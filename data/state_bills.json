@@ -47772,5 +47772,87 @@
     ],
     "title": "Relating to the registration of voters at a polling place and related procedures.",
     "url": "https://legiscan.com/TX/bill/HB1448/2027"
+  },
+  {
+    "bill_number": "HB1480",
+    "is_vehicle": false,
+    "last_action": "Filed",
+    "last_action_at": "2026-12-14T00:00:00",
+    "session": "90th Legislature Regular Session",
+    "state": "TX",
+    "state_bill_id": "2168469",
+    "status": "1",
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 187962,
+        "kind": "item",
+        "occurred_at": "2026-12-14T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/TX/bill/HB1480/2027",
+        "title": "TX HB1480: Filed"
+      }
+    ],
+    "title": "Relating to amendments to a nonprofit corporation's certificate of formation or bylaws that alter member voting rights.",
+    "url": "https://legiscan.com/TX/bill/HB1480/2027"
+  },
+  {
+    "bill_number": "SB1263",
+    "is_vehicle": false,
+    "last_action": "Referred To Committee On Elections And Ethics",
+    "last_action_at": "2026-12-15T00:00:00",
+    "session": "103rd Legislature",
+    "state": "MI",
+    "state_bill_id": "2168633",
+    "status": "1",
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 187964,
+        "kind": "item",
+        "occurred_at": "2026-12-15T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB1263/2025",
+        "title": "MI SB1263: Introduced By Senator Jonathan Lindsey"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 187965,
+        "kind": "item",
+        "occurred_at": "2026-12-15T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB1263/2025",
+        "title": "MI SB1263: Referred To Committee On Elections And Ethics"
+      }
+    ],
+    "title": "Elections: voting equipment; standards for electronic voting systems; modify, and modify maintenance of electronic voting system source codes.",
+    "url": "https://legiscan.com/MI/bill/SB1263/2025"
+  },
+  {
+    "bill_number": "HB1501",
+    "is_vehicle": false,
+    "last_action": "Filed",
+    "last_action_at": "2026-12-15T00:00:00",
+    "session": "90th Legislature Regular Session",
+    "state": "TX",
+    "state_bill_id": "2168809",
+    "status": "1",
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 187963,
+        "kind": "item",
+        "occurred_at": "2026-12-15T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/TX/bill/HB1501/2027",
+        "title": "TX HB1501: Filed"
+      }
+    ],
+    "title": "Relating to the implementation of straight-party voting.",
+    "url": "https://legiscan.com/TX/bill/HB1501/2027"
   }
 ]

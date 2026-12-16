@@ -11124,7 +11124,7 @@
     "source_url": "https://www.courtlistener.com/docket/72023578/united-states-v-nago/",
     "state": "Hawaii",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:38.073836+00:00",
+    "status_checked_at": "2026-12-16T02:30:03.173308+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -19585,7 +19585,7 @@
     "source_url": "https://www.courtlistener.com/docket/72356732/united-states-of-america-v-weber-et-al/",
     "state": "California",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:41.736535+00:00",
+    "status_checked_at": "2026-12-16T02:30:06.973828+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -19785,7 +19785,7 @@
     "source_url": "https://www.courtlistener.com/docket/72356772/united-states-of-america-v-state-of-oregon-et-al/",
     "state": "Oregon",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:45.356424+00:00",
+    "status_checked_at": "2026-12-16T02:30:11.010507+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -19965,7 +19965,7 @@
     "source_url": "https://www.courtlistener.com/docket/73126970/united-states-v-mcgrane/",
     "state": "Idaho",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:49.022073+00:00",
+    "status_checked_at": "2026-12-16T02:30:14.788511+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -20134,7 +20134,7 @@
     "source_url": "https://www.courtlistener.com/docket/73131864/dscc-v-trump/",
     "state": null,
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:01.733157+00:00",
+    "status_checked_at": "2026-12-16T02:29:25.745664+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -21363,7 +21363,7 @@
     "source_url": "https://www.courtlistener.com/docket/73133197/league-of-women-voters-of-massachusetts-v-trump/",
     "state": null,
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:32:42.767563+00:00",
+    "status_checked_at": "2026-12-16T02:29:07.145018+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -23304,7 +23304,7 @@
     "source_url": "https://www.courtlistener.com/docket/73134260/league-of-united-latin-american-citizens-v-executive-office-of-the/",
     "state": null,
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:12.626277+00:00",
+    "status_checked_at": "2026-12-16T02:29:36.976897+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -23517,7 +23517,7 @@
     "date_terminated": "2026-07-07T00:00:00",
     "defendant": "Trump",
     "docket_number": "1:26-cv-11581",
-    "entry_count": 228,
+    "entry_count": 229,
     "entry_moves": [
       {
         "entries": [
@@ -23538,7 +23538,7 @@
       }
     ],
     "filed_at": "2026-04-03T00:00:00",
-    "latest_entry_at": "2026-12-09T00:00:00",
+    "latest_entry_at": "2026-12-15T00:00:00",
     "plaintiff": "State of California",
     "source_url": "https://www.courtlistener.com/docket/73141063/state-of-california-v-trump/",
     "state": null,
@@ -24515,6 +24515,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73141063/215/state-of-california-v-trump/",
         "title": "State of California v. Trump: MANDATE of USCA as to 201 Notice of Appeal, filed by State of Oklahoma, State of Indiana, State of Kansas, State of South Dakota, State of South Carolina, State of Montana, State o"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 187728,
+        "kind": "item",
+        "occurred_at": "2026-12-15T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73141063/216/state-of-california-v-trump/",
+        "title": "State of California v. Trump: USCA Judgment as to [192] Notice of Appeal, filed by Derek T Kan, Amber McReynolds, Frank Bisignano, United States Postal Service, Doug Tolino, Donald J Trump, Markwayne Mullin, Un"
       }
     ]
   },
@@ -24544,7 +24554,7 @@
     "source_url": "https://www.courtlistener.com/docket/73143746/national-association-for-the-advancement-of-colored-people-v-donald-j/",
     "state": null,
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:32:58.110244+00:00",
+    "status_checked_at": "2026-12-16T02:29:22.024542+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -25190,7 +25200,7 @@
     "source_url": "https://www.courtlistener.com/docket/73443024/united-states-of-america-v-fontes/",
     "state": "Arizona",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:52.660768+00:00",
+    "status_checked_at": "2026-12-16T02:30:18.481764+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -25279,7 +25289,7 @@
     "source_url": "https://www.courtlistener.com/docket/73453198/united-states-v-wisconsin-elections-commission/",
     "state": "Wisconsin",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:56.305483+00:00",
+    "status_checked_at": "2026-12-16T02:30:22.279994+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -25464,7 +25474,7 @@
     "source_url": "https://www.courtlistener.com/docket/73470017/united-states-v-amore/",
     "state": "Rhode Island",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:59.995809+00:00",
+    "status_checked_at": "2026-12-16T02:30:25.986251+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -25809,7 +25819,7 @@
     "source_url": "https://www.courtlistener.com/docket/73479340/united-states-v-galvin/",
     "state": "Massachusetts",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:34:03.722342+00:00",
+    "status_checked_at": "2026-12-16T02:30:29.696451+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -26180,7 +26190,7 @@
     "source_url": "https://www.courtlistener.com/docket/73488435/united-states-v-bellows/",
     "state": "Maine",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:34:07.363505+00:00",
+    "status_checked_at": "2026-12-16T02:30:33.707421+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -26576,7 +26586,7 @@
     "source_url": "https://www.courtlistener.com/docket/73544809/league-of-women-voters-v-dhs/",
     "state": null,
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:34:33.059505+00:00",
+    "status_checked_at": "2026-12-16T02:30:59.822399+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -26756,17 +26766,17 @@
     "case_id": "73568304",
     "category": "executive-order",
     "court": "First Circuit",
-    "date_terminated": null,
+    "date_terminated": "2026-12-15T00:00:00",
     "defendant": "Trump",
     "docket_number": "26-1774",
-    "entry_count": 66,
+    "entry_count": 67,
     "filed_at": "2026-07-02T00:00:00",
-    "latest_entry_at": "2026-11-20T00:00:00",
+    "latest_entry_at": "2026-12-15T00:00:00",
     "plaintiff": "State of California",
     "source_url": "https://www.courtlistener.com/docket/73568304/state-of-california-v-trump/",
     "state": null,
-    "status": "pending",
-    "status_checked_at": "2026-12-15T01:32:53.709069+00:00",
+    "status": "terminated",
+    "status_checked_at": "2026-12-16T02:29:18.312257+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -26988,6 +26998,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73568304/00108540948/state-of-california-v-trump/",
         "title": "State of California v. Trump (1st Cir.): MOTION to dismiss or for summary disposition filed by Appellants Frank J. Bisignano, Todd Blanche, DHS, Derek T. Kan, Amber McReynolds, Markwayne Mullin, SSA, David Steiner, Ronald"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 187734,
+        "kind": "item",
+        "occurred_at": "2026-12-15T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73568304/00108552217/state-of-california-v-trump/",
+        "title": "State of California v. Trump (1st Cir.): JUDGMENT entered by Gustavo A. Gelpí, Jr., Appellate Judge; Julie Rikelman, Appellate Judge and Joshua D. Dunlap, Appellate Judge. 26-1774 Remanded [26-1774] (GB) [Entered: 12/15/2"
       }
     ]
   },
@@ -27042,7 +27062,7 @@
     "source_url": "https://www.courtlistener.com/docket/73582123/united-states-v-secretary-commonwealth-of-pennsylvania/",
     "state": "Pennsylvania",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:34:11.082829+00:00",
+    "status_checked_at": "2026-12-16T02:30:37.380371+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -27263,7 +27283,7 @@
     "source_url": "https://www.courtlistener.com/docket/73607684/united-states-v-scanlan/",
     "state": "New Hampshire",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:34:14.763134+00:00",
+    "status_checked_at": "2026-12-16T02:30:41.139118+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -27612,7 +27632,7 @@
     "source_url": "https://www.courtlistener.com/docket/73608654/united-states-v-jared-demarinis/",
     "state": "Maryland",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:34:18.397878+00:00",
+    "status_checked_at": "2026-12-16T02:30:44.814304+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -27915,7 +27935,7 @@
     "date_terminated": null,
     "defendant": "Michael Adams",
     "docket_number": "26-5657",
-    "entry_count": 23,
+    "entry_count": 33,
     "entry_moves": [
       {
         "entries": [
@@ -27941,7 +27961,7 @@
     "source_url": "https://www.courtlistener.com/docket/73674243/united-states-v-michael-adams/",
     "state": "Kentucky",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:34:22.094996+00:00",
+    "status_checked_at": "2026-12-16T02:30:48.574266+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -28016,7 +28036,7 @@
     "source_url": "https://www.courtlistener.com/docket/73678095/united-states-v-oliver/",
     "state": "New Mexico",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:34:25.744497+00:00",
+    "status_checked_at": "2026-12-16T02:30:52.339090+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -28187,7 +28207,7 @@
     "source_url": "https://www.courtlistener.com/docket/73682036/united-states-of-america-v-board-of-elections-of-the-state-of-new-york/",
     "state": "New York",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:30.801130+00:00",
+    "status_checked_at": "2026-12-16T02:29:55.667506+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -28417,7 +28437,7 @@
     "source_url": "https://www.courtlistener.com/docket/73686333/united-states-of-america-v-thomas/",
     "state": "Connecticut",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:34.423778+00:00",
+    "status_checked_at": "2026-12-16T02:29:59.387200+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -28646,7 +28666,7 @@
     "source_url": "https://www.courtlistener.com/docket/73690636/united-states-v-steven-koski/",
     "state": "Virginia",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:34:29.405035+00:00",
+    "status_checked_at": "2026-12-16T02:30:56.057229+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -28786,7 +28806,7 @@
     "source_url": "https://www.courtlistener.com/docket/74667007/united-states-v-griswold/",
     "state": "Colorado",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:27.144425+00:00",
+    "status_checked_at": "2026-12-16T02:29:51.914703+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -28897,7 +28917,7 @@
     "source_url": "https://www.courtlistener.com/docket/74671260/united-states-v-bernadette-matthews/",
     "state": "Illinois",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:32:39.143682+00:00",
+    "status_checked_at": "2026-12-16T02:29:03.321656+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -28978,7 +28998,7 @@
     "source_url": "https://www.courtlistener.com/docket/74671625/united-states-v-monica-evans/",
     "state": "DC",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:16.266359+00:00",
+    "status_checked_at": "2026-12-16T02:29:40.700667+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -29059,7 +29079,7 @@
     "source_url": "https://www.courtlistener.com/docket/74676722/united-states-v-lieutenant-governor-and-secretary-of-state-of-new/",
     "state": "New Jersey",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:32:35.487262+00:00",
+    "status_checked_at": "2026-12-16T02:28:59.590227+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -29183,7 +29203,7 @@
     "source_url": "https://www.courtlistener.com/docket/74687843/united-states-v-steve-simon/",
     "state": "Minnesota",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:19.910720+00:00",
+    "status_checked_at": "2026-12-16T02:29:44.388438+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -29324,7 +29344,7 @@
     "source_url": "https://www.courtlistener.com/docket/74694778/united-states-of-america-v-aguilar-et-al/",
     "state": "Nevada",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:23.531135+00:00",
+    "status_checked_at": "2026-12-16T02:29:48.166852+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -29423,7 +29443,7 @@
     "source_url": "https://www.courtlistener.com/docket/74701505/state-of-california-v-united-states-postal-service/",
     "state": null,
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:32:46.470413+00:00",
+    "status_checked_at": "2026-12-16T02:29:10.834216+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -30283,7 +30303,7 @@
     "source_url": "https://www.courtlistener.com/docket/74728821/electronic-privacy-information-center-v-us-citizenship-and-immigration/",
     "state": null,
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:09.023213+00:00",
+    "status_checked_at": "2026-12-16T02:29:33.298427+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -30553,7 +30573,7 @@
     "source_url": "https://www.courtlistener.com/docket/74755121/league-of-women-voters-of-massachusetts-v-trump/",
     "state": null,
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:32:50.080307+00:00",
+    "status_checked_at": "2026-12-16T02:29:14.635389+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -30942,7 +30962,7 @@
     "source_url": "https://www.courtlistener.com/docket/74793201/united-states-v-kris-warner/",
     "state": "West Virginia",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:33:05.396567+00:00",
+    "status_checked_at": "2026-12-16T02:29:29.433777+00:00",
     "superseded_by": null,
     "timeline": [
       {
@@ -30988,6 +31008,66 @@
     ]
   },
   {
+    "caption": "United States of America v. Hobbs, et al.",
+    "case_id": "75070730",
+    "category": "voter-data",
+    "court": "Ninth Circuit",
+    "date_terminated": null,
+    "defendant": "Hobbs, et al.",
+    "docket_number": "26-7368",
+    "entry_count": 11,
+    "filed_at": "2026-11-04T00:00:00",
+    "latest_entry_at": "2026-12-10T00:00:00",
+    "plaintiff": "United States of America",
+    "source_url": "https://www.courtlistener.com/docket/75070730/united-states-of-america-v-hobbs-et-al/",
+    "state": "Washington",
+    "status": "pending",
+    "status_checked_at": "2026-12-16T02:23:42.971724+00:00",
+    "superseded_by": null,
+    "timeline": [
+      {
+        "channel": "litigation",
+        "grade": "B2",
+        "id": 187719,
+        "kind": "item",
+        "occurred_at": "2026-11-04T00:00:00",
+        "source_id": "seed-cases",
+        "source_url": "https://www.courtlistener.com/docket/75070730/united-states-of-america-v-hobbs-et-al/",
+        "title": "United States of America v. Hobbs, et al. — voter-data"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 187720,
+        "kind": "item",
+        "occurred_at": "2026-11-04T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/75070730/1/united-states-of-america-v-hobbs-et-al/",
+        "title": "United States of America v. Hobbs, et al.: CASE OPENED. A copy of your notice of appeal / petition filed in 3:25-cv-06078-KKE has been received in the Clerk's office of the United States Court of Appeals for the Ninth Circu"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 187721,
+        "kind": "item",
+        "occurred_at": "2026-11-10T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/75070730/9/united-states-of-america-v-hobbs-et-al/",
+        "title": "United States of America v. Hobbs, et al.: MOTION  to Stay Proceedings in this Court filed by Appellant United States of America. [Entered: 11/10/2026 01:09 PM]"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 187722,
+        "kind": "item",
+        "occurred_at": "2026-12-10T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/75070730/11/united-states-of-america-v-hobbs-et-al/",
+        "title": "United States of America v. Hobbs, et al.: ORDER FILED. The unopposed motion (Docket Entry No. 9) to stay appellate proceedings is granted. The briefing schedule is vacated.\nAppellate proceedings are stayed until resolution"
+      }
+    ]
+  },
+  {
     "caption": "United States v. Secretary of State for the State of Georgia",
     "case_id": "75088916",
     "category": "voter-data",
@@ -30995,14 +31075,14 @@
     "date_terminated": null,
     "defendant": "Secretary of State for the State of Georgia",
     "docket_number": "26-14057",
-    "entry_count": 37,
+    "entry_count": 44,
     "filed_at": "2026-10-30T00:00:00",
-    "latest_entry_at": "2026-12-08T00:00:00",
+    "latest_entry_at": "2026-12-09T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/75088916/united-states-v-secretary-of-state-for-the-state-of-georgia/",
     "state": "Georgia",
     "status": "pending",
-    "status_checked_at": "2026-12-15T01:32:31.855129+00:00",
+    "status_checked_at": "2026-12-16T02:28:55.518421+00:00",
     "superseded_by": null,
     "timeline": [
       {
