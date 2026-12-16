@@ -234,10 +234,14 @@ describe("check 5 fails every planted gap with exit 5", () => {
 
 describe("the ruled verdict classes", () => {
   it("accepts duplicate and unread beside operative, noise and missed", () => {
+    // Planted beside the verdicts already there, on whichever gate carries a reading: a
+    // replaced mapping would drop an order another reading's copy counts once with.
     const { code, out } = run({
       gates: (g) => {
-        (gate(g, "eo-14399-s2-3-stayed").record_read as Array<Record<string, unknown>>)[0].verdicts =
-          { 1: "operative", 2: "noise", 3: "missed", 4: "duplicate", 5: "unread" };
+        const r = (g.find((x) => Array.isArray(x.record_read) && (x.record_read as unknown[]).length)!
+          .record_read as Array<Record<string, unknown>>)[0];
+        r.verdicts = { ...(r.verdicts as Record<string, string> | undefined),
+          1: "operative", 2: "noise", 3: "missed", 4: "duplicate", 5: "unread" };
       },
     });
     expect(code, out).toBe(0);
@@ -337,6 +341,57 @@ describe("a malformed reason or reading is a malformed register: exit 3", () => 
   ];
   it.each(cases)("%s", (_, mutate, pattern) => {
     const { code, out } = run(mutate);
+    expect(code, out).toBe(3);
+    expect(out).toMatch(pattern);
+  });
+});
+
+// COUNT-ONCE WIDENED (Corey, 2026-12-16): a docket's copy of another docket's order counts
+// once with that order, whatever its date, and the order's verdict may sit on another
+// reading of the same gate. The ids are this test's own, planted on whichever real gate
+// lists two dockets, so no row of the register is assumed.
+type Reading = Record<string, unknown>;
+const twoDocketGate = (g: Gate[]) => {
+  const found = g.find((x) => Array.isArray(x.record_instruments) &&
+    (x.record_instruments as unknown[]).length >= 2 && Array.isArray(x.record_read));
+  if (!found) throw new Error("no gate lists two dockets");
+  return found.record_read as Reading[];
+};
+const plant = (order: Reading, copy: Reading) => (g: Gate[]) => {
+  const rr = twoDocketGate(g);
+  delete rr[0].counts_once;
+  delete rr[1].counts_once;
+  Object.assign(rr[0], order);
+  Object.assign(rr[1], copy);
+};
+
+describe("a docket's copy of another docket's order counts once with it", () => {
+  it("passes with the order's verdict on the other reading", () => {
+    const { code, out } = run({ gates: plant(
+      { verdicts: { 900800: "operative" } },
+      { verdicts: { 900801: "operative" }, counts_once: { 900801: 900800 } }) });
+    expect(code, out).toBe(0);
+  });
+  const cases: Array<[string, Reading, Reading, RegExp]> = [
+    ["a copy whose verdict differs from its order's",
+      { verdicts: { 900800: "operative" } },
+      { verdicts: { 900801: "noise" }, counts_once: { 900801: 900800 } },
+      /counts_once 900801: 900800 pairs noise with operative/],
+    ["an order with no verdict on any of the gate's readings",
+      { verdicts: { 900800: "operative" } },
+      { verdicts: { 900801: "operative" }, counts_once: { 900801: 900799 } },
+      /counts_once 900801: 900799 names an id with no verdict on this gate's readings/],
+    ["a copy with no verdict on its own reading",
+      { verdicts: { 900800: "operative", 900801: "operative" } },
+      { verdicts: {}, counts_once: { 900801: 900800 } },
+      /counts_once 900801: 900800 names an id with no verdict on this reading/],
+    ["a copy whose order is folded on the other reading",
+      { verdicts: { 900800: "operative", 900803: "operative" }, counts_once: { 900800: 900803 } },
+      { verdicts: { 900801: "operative" }, counts_once: { 900801: 900800 } },
+      /counts_once 900801: 900800 chains through 900800/],
+  ];
+  it.each(cases)("refuses %s, exit 3", (_, order, copy, pattern) => {
+    const { code, out } = run({ gates: plant(order, copy) });
     expect(code, out).toBe(3);
     expect(out).toMatch(pattern);
   });

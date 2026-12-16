@@ -212,7 +212,7 @@ def test_a_same_day_mandate_counts_once_with_its_judgment():
     assert (c["operative"], c["noise"], c["duplicate"], c[rf.COUNTED_ONCE]) == (1, 2, 1, 2)
     line = rf.report_lines([], c)[1]
     assert "verdicts so far: 4 (1 operative, 2 noise, 0 missed, 1 duplicate, 0 unread)" in line
-    assert "2 same-day mandate(s) counted once" in line and "3 distinct, 2 of them noise" in line
+    assert "2 same-day mandate(s) or copies counted once" in line and "3 distinct, 2 of them noise" in line
     assert "30+ distinct verdicts" in line
 
 
@@ -221,7 +221,7 @@ def test_a_same_day_mandate_counts_once_with_its_judgment():
     ({101: 999}, "names an id with no verdict"),
     ({101: 101}, "two different entry ids"),
     ({101: 102, 102: 100}, "chains through 102"),
-    ([101, 100], "must map a mandate's entry id"),
+    ([101, 100], "must map a folded entry's id"),
     ({101: [102]}, "two different entry ids"),     # assert-gates.mjs refuses the same
     ({101: 102.0}, "two different entry ids"),
 ])
@@ -234,6 +234,52 @@ def test_a_malformed_pair_is_named(pairs, needle):
     assert any(needle in p for p in problems), problems
     with pytest.raises(ValueError):
         rf.compute(None, gates)
+
+
+def _two_docket_gate(order_verdicts, copy_verdicts, copy_pairs, order_pairs=None):
+    """A gate this test writes: two listed dockets, the order on the first, its copy on the
+    second (count-once widened, Corey, 2026-12-16)."""
+    def reading(docket, verdicts, pairs):
+        r = {"docket": docket, "read_on": "2026-12-16", "through_entry_id": 900,
+             "through_entry_at": "2026-12-15", "verdicts": verdicts}
+        if pairs is not None:
+            r["counts_once"] = pairs
+        return r
+    return [{"id": "g", "kind": "authored", "status": "active", "record_instruments": [1, 2],
+             "record_read": [reading("1", order_verdicts, order_pairs),
+                             reading("2", copy_verdicts, copy_pairs)]}]
+
+
+def test_a_dockets_copy_counts_once_with_the_order_on_another_docket():
+    """26-1774's judgment of Dec 15 is held on its own docket and again on the D. Mass.
+    docket: the copy takes the order's verdict from the other reading and counts once."""
+    gates = _two_docket_gate({800: "operative"}, {801: "operative", 802: "noise"}, {801: 800})
+    assert rf.reading_problems(gates) == []
+    c = rf.tally(gates)
+    assert (c["operative"], c["noise"], c[rf.COUNTED_ONCE]) == (1, 1, 1)
+
+
+@pytest.mark.parametrize("order_v, copy_v, copy_pairs, order_pairs, needle", [
+    ({800: "operative"}, {801: "noise"}, {801: 800}, None, "pairs noise with operative"),
+    ({800: "operative"}, {801: "operative"}, {801: 799}, None,
+     "names an id with no verdict on this gate's readings"),
+    ({800: "operative", 801: "operative"}, {}, {801: 800}, None,
+     "names an id with no verdict on this reading"),
+    ({800: "operative", 803: "operative"}, {801: "operative"}, {801: 800}, {800: 803},
+     "chains through 800"),
+])
+def test_a_cross_docket_pair_keeps_every_check(order_v, copy_v, copy_pairs, order_pairs, needle):
+    problems = rf.reading_problems(_two_docket_gate(order_v, copy_v, copy_pairs, order_pairs))
+    assert any(needle in p for p in problems), problems
+
+
+def test_an_order_on_another_gate_is_no_pair():
+    """The lookup widens to the copy's own gate and no further."""
+    gates = (_two_docket_gate({800: "operative"}, {}, None)
+             + [{**_two_docket_gate({}, {801: "operative"}, {801: 800})[0], "id": "h"}])
+    problems = rf.reading_problems(gates)
+    assert any("h: record_read[1]: counts_once 801: 800 names an id with no verdict on this "
+               "gate's readings" in p for p in problems), problems
 
 
 def test_a_pair_key_with_no_value_is_absent():

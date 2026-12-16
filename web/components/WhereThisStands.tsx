@@ -218,8 +218,9 @@ export function WhereThisStands({ docketRows, bills, stateBills, collectedAt }: 
                   <span className="rk">recheck by Jan 15, 2027</span>
                 </span>
                 <span>
-                  <Grade grade="A1" dense /> the §§2-3 injunction per Supreme Court docket 26A124{" "}
-                  <span className="rk">recheck by Dec 28</span>
+                  <Grade grade="A1" dense /> the §§2-3 injunction per Supreme Court docket 26A124
+                  and First Circuit docket <span className="whitespace-nowrap">26-1774</span>{" "}
+                  <span className="rk">recheck by Feb 8, 2027</span>
                 </span>
               </>
             }
@@ -247,7 +248,7 @@ export function WhereThisStands({ docketRows, bills, stateBills, collectedAt }: 
               </li>
               <li>
                 <span data-gate="eo-14399-s2-3-stayed">
-                  {"A D. Mass. injunction against sections 2 and 3 of EO 14399 themselves, for the plaintiff States in federal elections through Nov 3, 2026, has been stayed by the Supreme Court since Aug 24, pending appeal"}
+                  {"A D. Mass. injunction against sections 2 and 3 of EO 14399 themselves, for the plaintiff States in federal elections through Nov 3, 2026, was stayed by the Supreme Court on Aug 24 pending appeal. On Dec 15 the First Circuit granted the federal government's motion and remanded with instructions to vacate that ruling, its declaration that the two sections are void included, and dismiss the suit; its mandate has not issued"}
                 </span>
                 .
               </li>

@@ -77,12 +77,15 @@ most a third of flags false, the period running to at least 2026-11-12 and 30 ve
 Duplicates leave its denominator (Corey, 2026-12-11), so the 30 are distinct verdicts.
 Until then this is a report line (coverage_audit section 9) and a standing-issue comment.
 
-COUNT-ONCE (Corey, 2026-12-11, ruled into the tally 2026-12-12). A mandate takes its
-judgment's verdict, and a mandate entered the same day as its judgment counts once with
-it. A reading names each such pair in `counts_once`, mandate id -> judgment id, both
-carrying the same verdict on that reading; the tally counts the judgment and skips the
-mandate. A later-day mandate is no pair: it is what puts the judgment into effect below,
-and it keeps a verdict of its own.
+COUNT-ONCE (Corey, 2026-12-11, ruled into the tally 2026-12-12; widened 2026-12-16). Two
+kinds of entry take an order's verdict and count once with it: a mandate entered the same
+day as its judgment, and a docket's copy of another docket's order, whatever its date (the
+First Circuit's judgment of 2026-12-15 in 26-1774, docketed the same day on the D. Mass.
+docket as "USCA Judgment"). A reading names each such pair in `counts_once`, the folded
+entry's id -> the order's id. The folded entry carries its verdict on that reading, and the
+order carries the same verdict on that reading or on another reading of the same gate; the
+tally counts the order and skips the folded entry. A later-day mandate is no pair: it is
+what puts the judgment into effect below, and it keeps a verdict of its own.
 """
 from __future__ import annotations
 
@@ -289,6 +292,15 @@ def reading_problems(gates: list[dict]) -> list[str]:
             out.append(f"{g.get('id')}: record_read must be a list")
             continue
         seen = collections.Counter()
+        # A copy's order may sit on another reading of this gate (count-once, 2026-12-16):
+        # every verdict the gate's readings give, and every id they fold.
+        gate_verdicts, gate_folded = {}, set()
+        for r in rr:
+            if isinstance(r, dict):
+                if isinstance(r.get("verdicts"), dict):
+                    gate_verdicts.update({str(k): val for k, val in r["verdicts"].items()})
+                if isinstance(r.get("counts_once"), dict):
+                    gate_folded |= {str(k) for k in r["counts_once"]}
         for i, r in enumerate(rr):
             at = f"{g.get('id')}: record_read[{i}]"
             if not isinstance(r, dict):
@@ -316,33 +328,43 @@ def reading_problems(gates: list[dict]) -> list[str]:
                     if not re.fullmatch(r"\d+", str(k)) or val not in VERDICTS:
                         out.append(f"{at}: verdict {k}: {val!r} (entry ids map to "
                                    f"{' | '.join(VERDICTS)})")
-                out += counts_once_problems(at, v, r.get("counts_once"))
+                out += counts_once_problems(at, v, r.get("counts_once"),
+                                            gate_verdicts, gate_folded)
         for d in listed:
             if seen[d] != 1:
                 out.append(f"{g.get('id')}: listed docket {d} has {seen[d]} readings (expect 1)")
     return out
 
 
-def counts_once_problems(at: str, verdicts: dict, pairs) -> list[str]:
-    """What is wrong with a reading's `counts_once`: each mandate id maps to its judgment's
-    id, both carry a verdict on this reading and the same one, and no judgment is itself a
-    mandate folded into another, so a pair never chains."""
+def counts_once_problems(at: str, verdicts: dict, pairs, gate_verdicts: dict | None = None,
+                         gate_folded: set | None = None) -> list[str]:
+    """What is wrong with a reading's `counts_once`: each folded entry's id maps to its
+    order's id; the folded entry carries a verdict on this reading, and the order the same
+    verdict on this reading or on another of the gate's (`gate_verdicts`, every verdict the
+    gate's readings give); and no order is itself folded into another, on any of the gate's
+    readings (`gate_folded`), so a pair never chains. With no gate given, the reading
+    stands alone."""
     if pairs is None:
         return []
     if not isinstance(pairs, dict):
-        return [f"{at}: counts_once must map a mandate's entry id to its judgment's"]
+        return [f"{at}: counts_once must map a folded entry's id to its order's"]
     given = {str(k): val for k, val in verdicts.items()}
+    anywhere = {**{str(k): val for k, val in (gate_verdicts or {}).items()}, **given}
+    folded = {str(x) for x in pairs} | {str(x) for x in (gate_folded or set())}
     out = []
     for k, j in pairs.items():
         k, j = str(k), str(j)
         if not (re.fullmatch(r"\d+", k) and re.fullmatch(r"\d+", j)) or k == j:
             out.append(f"{at}: counts_once {k}: {j} (two different entry ids)")
-        elif k not in given or j not in given:
+        elif k not in given:
             out.append(f"{at}: counts_once {k}: {j} names an id with no verdict on this reading")
-        elif given[k] != given[j]:
-            out.append(f"{at}: counts_once {k}: {j} pairs {given[k]} with {given[j]} "
-                       f"(a mandate takes its judgment's verdict)")
-        elif j in {str(x) for x in pairs}:
+        elif j not in anywhere:
+            out.append(f"{at}: counts_once {k}: {j} names an id with no verdict on this gate's "
+                       f"readings")
+        elif given[k] != anywhere[j]:
+            out.append(f"{at}: counts_once {k}: {j} pairs {given[k]} with {anywhere[j]} "
+                       f"(a folded entry takes its order's verdict)")
+        elif j in folded:
             out.append(f"{at}: counts_once {k}: {j} chains through {j}, itself folded")
     return out
 
@@ -387,8 +409,9 @@ def load_seeds(path: Path | None = None) -> list[dict]:
 
 def tally(gates: list[dict], seeds: list[dict] | None = None) -> collections.Counter:
     """The measurement so far: verdicts recorded on every reading of every gate, and on
-    every no-claim-order reason, a same-day mandate counted once with its judgment. The
-    folded mandates are counted apart, under COUNTED_ONCE, which is no verdict class."""
+    every no-claim-order reason, a same-day mandate or another docket's copy counted once
+    with its order. The folded entries are counted apart, under COUNTED_ONCE, which is no
+    verdict class."""
     c = collections.Counter()
     for g in gates:
         for r in (g.get("record_read") or []) if isinstance(g, dict) else []:
@@ -464,7 +487,7 @@ def report_lines(result: list[dict], counts: collections.Counter) -> list[str]:
     lines.append(f"      verdicts so far: {got} ({counts['operative']} operative, "
                  f"{counts['noise']} noise, {counts['missed']} missed, {counts['duplicate']} "
                  f"duplicate, {counts['unread']} unread), {counts[COUNTED_ONCE]} same-day "
-                 f"mandate(s) counted once with their judgments; {distinct} distinct, "
+                 f"mandate(s) or copies counted once with their orders; {distinct} distinct, "
                  f"{counts['noise']} of them noise. The ruled bar, not yet in force: 0 "
                  f"missed and at most 1/3 noise, over {VERDICTS_NEEDED}+ distinct verdicts "
                  f"and through {PERIOD_END}.")

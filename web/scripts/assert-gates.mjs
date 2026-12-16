@@ -67,7 +67,9 @@
  * `through_entry_id` (MAX(case_entries.id) held at the reading), `through_entry_at` and
  * `verdicts` (entry id -> operative | noise | missed | duplicate | unread, the classes
  * ruled 2026-09-29), and may carry `counts_once` (a same-day mandate's entry id -> its
- * judgment's, both with one verdict; 2026-12-12). The loader refuses any other shape
+ * judgment's, both with one verdict, 2026-12-12; or a docket's copy of another docket's
+ * order -> that order, whatever its date, whose verdict may sit on another reading of
+ * the same gate, 2026-12-16). The loader refuses any other shape
  * (exit 3). tools/recheck_flags.py reads the watermark; nothing here compares it with
  * the record, since data/cases.json carries no entry ids.
  *
@@ -274,6 +276,18 @@ function loadGates() {
         problems.push(`${at}: \`record_read\` must be a list`);
       } else {
         const seenDockets = new Map();
+        // A copy's order may sit on another reading of this gate (count-once, 2026-12-16):
+        // every verdict the gate's readings give, and every id they fold.
+        const gateVerdicts = {};
+        const gateFolded = new Set();
+        for (const r of rr) {
+          if (!r || typeof r !== "object" || Array.isArray(r)) continue;
+          const rv = r.verdicts;
+          if (rv && typeof rv === "object" && !Array.isArray(rv)) Object.assign(gateVerdicts, rv);
+          const rco = r.counts_once;
+          if (rco && typeof rco === "object" && !Array.isArray(rco))
+            for (const k of Object.keys(rco)) gateFolded.add(k);
+        }
         for (const [j, r] of rr.entries()) {
           const rat = `${at}: record_read[${j}]`;
           if (!r || typeof r !== "object" || Array.isArray(r)) {
@@ -297,16 +311,20 @@ function loadGates() {
             for (const [k, val] of Object.entries(v))
               if (!/^\d+$/.test(k) || !VERDICTS.has(val))
                 problems.push(`${rat}: verdict ${k}: ${JSON.stringify(val)} (operative | noise | missed | duplicate | unread)`);
-          // COUNT-ONCE (Corey, 2026-12-11): a same-day mandate -> its judgment, both with
-          // the same verdict on this reading, never chained. tools/recheck_flags.py tallies
-          // the pair once and refuses the same shapes.
+          // COUNT-ONCE (Corey, 2026-12-11; widened 2026-12-16): a same-day mandate -> its
+          // judgment, or a docket's copy of another docket's order -> that order, whatever
+          // its date. The folded entry carries its verdict on this reading, the order the
+          // same verdict on this reading or another of the gate's, and no order is itself
+          // folded on any of them. tools/recheck_flags.py tallies the pair once and refuses
+          // the same shapes.
           // A key with no value is absent, as `verdicts` is and as Python reads it.
           const co = r.counts_once;
           if (co != null) {
             if (typeof co !== "object" || Array.isArray(co))
-              problems.push(`${rat}: \`counts_once\` must map a mandate's entry id to its judgment's`);
+              problems.push(`${rat}: \`counts_once\` must map a folded entry's id to its order's`);
             else {
               const given = v && typeof v === "object" && !Array.isArray(v) ? v : {};
+              const anywhere = { ...gateVerdicts, ...given };
               for (const [k, jRaw] of Object.entries(co)) {
                 // An id is a non-negative integer or a string of digits, read before any
                 // coercion: String([94258]) and a YAML 94258.0 would pass a test on the
@@ -316,11 +334,13 @@ function loadGates() {
                 const j = String(jRaw);
                 if (!/^\d+$/.test(k) || !isId || k === j)
                   problems.push(`${rat}: counts_once ${k}: ${j} (two different entry ids)`);
-                else if (!(k in given) || !(j in given))
+                else if (!(k in given))
                   problems.push(`${rat}: counts_once ${k}: ${j} names an id with no verdict on this reading`);
-                else if (given[k] !== given[j])
-                  problems.push(`${rat}: counts_once ${k}: ${j} pairs ${given[k]} with ${given[j]} (a mandate takes its judgment's verdict)`);
-                else if (j in co)
+                else if (!(j in anywhere))
+                  problems.push(`${rat}: counts_once ${k}: ${j} names an id with no verdict on this gate's readings`);
+                else if (given[k] !== anywhere[j])
+                  problems.push(`${rat}: counts_once ${k}: ${j} pairs ${given[k]} with ${anywhere[j]} (a folded entry takes its order's verdict)`);
+                else if (j in co || gateFolded.has(j))
                   problems.push(`${rat}: counts_once ${k}: ${j} chains through ${j}, itself folded`);
               }
             }

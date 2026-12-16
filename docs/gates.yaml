@@ -40,9 +40,14 @@
 #     through_entry_at: 2026-09-23   # its latest filing date then, a human cross-check
 #     verdicts: {}               # entry id -> operative | noise | missed |
 #                                # duplicate | unread (the classes ruled 2026-09-29)
-#     counts_once: {}            # optional: a same-day mandate's id -> its judgment's.
-#                                # The mandate takes the judgment's verdict and the
-#                                # tally counts the pair once (Corey, 2026-12-11/12).
+#     counts_once: {}            # optional: a folded entry's id -> its order's: a
+#                                # same-day mandate -> its judgment (Corey,
+#                                # 2026-12-11/12), or a docket's copy of another
+#                                # docket's order -> that order, whatever its date
+#                                # (Corey, 2026-12-16), whose verdict may sit on
+#                                # another reading of the same gate. The folded entry
+#                                # takes the order's verdict and the tally counts the
+#                                # pair once.
 #
 # An order-like entry above the watermark is a RECHECK FLAG (tools/recheck_flags.py):
 # coverage_audit section 9 reports it daily and audit.yml comments it on a standing
@@ -521,6 +526,27 @@
 # ruling 3 of the same day. A vacatur ends the injunction at the mandate, and the First
 # Circuit has issued its mandate forthwith in this case before (Dec 9).
 #
+# READ AGAIN 2026-12-16 ON THE FIRST CIRCUIT'S JUDGMENT (Corey's rulings, 2026-12-16). Two
+# flags, one judgment:
+#   - Dec 15: in 26-1774 the panel (Gelpí, Rikelman, Dunlap) GRANTED the federal appellants'
+#     "Motion to Vacate and Remand with Instructions to Dismiss" and REMANDED "with
+#     instructions to vacate the ruling under appeal and dismiss the suit" (JUDGMENT, entry
+#     108552217, row 94299, read off RECAP 2026-12-16). It records the plaintiff States
+#     assenting to dismissal and taking no position on vacatur. The ruling under appeal is
+#     ECF 191 (NOTICE OF APPEAL 192, row 91969), the Jun 25 order that "ORDERED and
+#     DECLARED that Sections 2 and 3 of the EO are legally void" and then ENJOINED their
+#     implementation (row 91968). The sentence names that order in the court's scope, its
+#     declaration included (Corey, 2026-12-16, on the frames), and the source chip names
+#     26-1774 beside 26A124, since the second sentence comes from it.
+#   - Dec 15: the D. Mass. docket holds the same judgment as "USCA Judgment as to [192]
+#     Notice of Appeal" (row 94298). Ruling 1: 94299 is operative, and 94298 takes its
+#     verdict and counts once with it, a docket's copy of another docket's order, whatever
+#     its date.
+#   - No mandate has issued on either docket, and 26A124's stay still holds the injunction.
+# THE RECHECK, 2027-02-08 (ruling 3): the mandate is due about 2027-02-05, by FRAP 40's 45
+# days for rehearing with the United States a party and 41(b)'s 7 after them. The court can
+# shorten that, and the flags on both dockets watch for it.
+#
 # THE 11-24 RE-HOLD. 78 rows arrived on 73141063 in one pass at 2026-11-24T17:40:46Z (ids
 # 94036-94113, entries Apr 3 to Jun 18), second rows of entries already held; four of this
 # recheck's six flags are among them (a finding in docs/status.md, with a D0 owed).
@@ -529,26 +555,27 @@
 # 1:26-cv-11581 (73141063), the held dockets among those its falsified_by names, due by
 # the day after the second walking run.
 - id: eo-14399-s2-3-stayed
-  claim: "the D. Mass. injunction against implementing sections 2 and 3 of EO 14399 (1:26-cv-11581, final judgment of Jul 7; for the plaintiff States, for federal elections through Nov 3, 2026) has been stayed by the Supreme Court since Aug 24, pending the First Circuit appeal and any certiorari petition"
+  claim: "the D. Mass. injunction against implementing sections 2 and 3 of EO 14399 (1:26-cv-11581, final judgment of Jul 7; for the plaintiff States, for federal elections through Nov 3, 2026) was stayed by the Supreme Court on Aug 24, pending the First Circuit appeal and any certiorari petition; on Dec 15 the First Circuit granted the federal appellants' motion in 26-1774 and remanded with instructions to vacate the ruling under appeal (ECF 191 of Jun 25, which declared sections 2 and 3 legally void and enjoined their implementation) and dismiss the suit, and its mandate has not issued"
   kind: authored
   grade: {source: A, info: 1}
-  source: "Supreme Court of the United States, order of Aug 24, 2026 granting the application for stay, Trump v. California, No. 26A124, https://www.supremecourt.gov/opinions/25pdf/26a124_hgci.pdf"
+  source: "Supreme Court of the United States, order of Aug 24, 2026 granting the application for stay, Trump v. California, No. 26A124, https://www.supremecourt.gov/opinions/25pdf/26a124_hgci.pdf; United States Court of Appeals for the First Circuit, judgment of Dec 15, 2026 in No. 26-1774 (entry 108552217) granting the federal appellants' motion to vacate and remand with instructions to dismiss, the ruling under appeal being D. Mass. 1:26-cv-11581 ECF 191 (Jun 25, 2026) per its notice of appeal, ECF 192"
   asserted_on: 2026-08-24
-  recheck_after: 2026-12-28
-  falsified_by: "a Supreme Court order vacating or modifying the stay, or its end on its own terms: the First Circuit's disposition of No. 26-1774 (consolidated with 26-1779) and then a denial of certiorari, no timely petition, or the Court's judgment sent down; or an order vacating or modifying the Jul 7 injunction itself, by the D. Mass. court (1:26-cv-11581) or by a First Circuit mandate; the likeliest is the First Circuit's ruling on the federal appellants' Nov 20 Munsingwear motion in 26-1774 (26-1779 was dismissed Dec 9). The instruments are Supreme Court docket 26A124 and First Circuit docket 26-1774, read directly, a search of the Court's docket for the captions Trump v. California and California v. Trump, since a certiorari petition takes a new number, and the D. Mass. docket secondary"
+  recheck_after: 2027-02-08
+  falsified_by: "a Supreme Court order vacating or modifying the stay, or its end on its own terms: the First Circuit's disposition of No. 26-1774 (consolidated with 26-1779) and then a denial of certiorari, no timely petition, or the Court's judgment sent down; or an order vacating or modifying the Jul 7 injunction itself, by the D. Mass. court (1:26-cv-11581) or by a First Circuit mandate; the First Circuit granted the federal appellants' Nov 20 Munsingwear motion in 26-1774 on Dec 15 (26-1779 was dismissed Dec 9), so the likeliest is now its mandate and the D. Mass. vacatur it directs. The instruments are Supreme Court docket 26A124 and First Circuit docket 26-1774, read directly, a search of the Court's docket for the captions Trump v. California and California v. Trump, since a certiorari petition takes a new number, and the D. Mass. docket secondary"
   status: active
   record_instruments: [73568304, 73141063]
   record_instruments_due: 2026-09-28
   record_read:
     - docket: "73568304"
-      read_on: 2026-12-11
-      through_entry_id: 94173
-      through_entry_at: 2026-11-20
-      verdicts: {}
+      read_on: 2026-12-16
+      through_entry_id: 94299
+      through_entry_at: 2026-12-15
+      verdicts:
+        94299: operative
     - docket: "73141063"
-      read_on: 2026-12-11
-      through_entry_id: 94259
-      through_entry_at: 2026-12-09
+      read_on: 2026-12-16
+      through_entry_id: 94298
+      through_entry_at: 2026-12-15
       verdicts:
         94090: duplicate
         94097: duplicate
@@ -556,9 +583,11 @@
         94112: duplicate
         94258: operative
         94259: operative
+        94298: operative
       counts_once:
         94259: 94258    # Dec 9, 26-1779's mandate issued forthwith (ECF 215 beside ECF 214)
-  renders_as: "A D. Mass. injunction against sections 2 and 3 of EO 14399 themselves, for the plaintiff States in federal elections through Nov 3, 2026, has been stayed by the Supreme Court since Aug 24, pending appeal"
+        94298: 94299    # Dec 15, 26-1774's judgment as docketed here (row 94299 on 73568304)
+  renders_as: "A D. Mass. injunction against sections 2 and 3 of EO 14399 themselves, for the plaintiff States in federal elections through Nov 3, 2026, was stayed by the Supreme Court on Aug 24 pending appeal. On Dec 15 the First Circuit granted the federal government's motion and remanded with instructions to vacate that ruling, its declaration that the two sections are void included, and dismiss the suit; its mandate has not issued"
 
 # READ 2026-09-29 IN THE COURTS' OWN WORDS, AND REWRITTEN TO NAME THE SECTIONS EACH
 # ENJOINS (Corey's ruling of the same day: no interim wording). Until then this entry was
