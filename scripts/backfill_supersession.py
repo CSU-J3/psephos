@@ -230,6 +230,21 @@ PAIRS = [
     # number: 2:26-cv-00156.` Circuit map: S.D. W. Va. -> 4th. Applied 2026-12-15 on
     # Corey's order of 2026-12-11, the pairs' step 5, with its acknowledgement deleted.
     ("72335259", "2:26-cv-00156", "74793201", "26-2262"),   # WV -> 4th Cir.
+
+    # Washington, the district row the tracker still names: its successor is a config
+    # seed (2026-12-15, config/sources.yaml, beside Connecticut's), bound by collect
+    # 49699782119 on 2026-12-16. 71982380 read terminated at its status check of
+    # 2026-09-23T04:54:31Z: date_terminated 2026-09-22, the ECF 97 judgment after ECF 96
+    # dismissed for failure to state a claim. A1 both ways, all in case_entries: forward,
+    # 71982380's entry 93738 (2026-10-30), `NOTICE OF APPEAL (26-7368) to Ninth Circuit
+    # re 97 Judgment`, and 93739 (11-04), `TIME SCHEDULE ORDER /USCA CASE NUMBER 26-7368
+    # as to 98 Notice of Appeal`; reverse, 75070730's first entry (94287, 11-04), `CASE
+    # OPENED. A copy of your notice of appeal / petition filed in 3:25-cv-06078-KKE has
+    # been received`. Circuit map: W.D. Wash. -> 9th. It runs the usual direction, district
+    # held and circuit acquired, unlike the three Ninth Circuit pairs above. Applied
+    # 2026-12-16 on Corey's order of 2026-12-15, after the bind. The tracker still lists
+    # 71982380, so it stays polled while superseded, as Georgia's M.D. Ga. row did.
+    ("71982380", "3:25-cv-06078", "75070730", "26-7368"),   # WA -> 9th Cir.
 ]
 
 
