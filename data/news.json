@@ -16178,5 +16178,95 @@
     "source_id": "bolts",
     "source_url": "https://boltsmag.org/blue-wave-state-governments-your-questions-answered",
     "title": "How Will the Blue Wave Change State Governments? Your Questions Answered."
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 189152,
+    "kind": "item",
+    "occurred_at": "2026-12-16T17:29:49+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/texas-election-officials-ask-state-lawmakers-to-pass-long-thwarted-online-voter-registration",
+    "title": "Texas election officials ask state lawmakers to pass long-thwarted online voter registration"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 189151,
+    "kind": "item",
+    "occurred_at": "2026-12-16T18:05:21+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/minnesota-faces-all-trump-panel-as-it-fights-off-dojs-demand-for-unredacted-voter-data",
+    "title": "Minnesota faces all-Trump panel as it fights off DOJ’s demand for unredacted voter data"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 189150,
+    "kind": "item",
+    "occurred_at": "2026-12-16T18:07:37+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/judge-asks-minnesota-if-it-is-acting-like-a-jim-crow-state-by-witholding-voter-records",
+    "title": "Judge asks Minnesota if it is acting like a Jim Crow state by witholding voter records"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 189149,
+    "kind": "item",
+    "occurred_at": "2026-12-16T18:35:45+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/she-helped-design-the-gops-anti-voting-agenda-now-shes-set-to-be-floridas-elections-chief",
+    "title": "She helped design the GOP’s anti-voting agenda. Now, she’s set to be Florida’s elections chief"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 189148,
+    "kind": "item",
+    "occurred_at": "2026-12-16T19:40:19+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/alaska-closes-gop-led-criminal-probe-into-peltola-campaign-with-no-charges",
+    "title": "Alaska closes GOP-led criminal probe into Peltola campaign with no charges"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 189147,
+    "kind": "item",
+    "occurred_at": "2026-12-16T19:44:19+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/how-dems-can-start-reforming-elections-even-with-trump-in-the-white-house",
+    "title": "How Democrats can start reforming elections — even with Trump in the White House"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 189146,
+    "kind": "item",
+    "occurred_at": "2026-12-16T20:00:49+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/after-supreme-court-order-gop-is-likely-to-gerrymander-alabama-again",
+    "title": "After Supreme Court order, GOP is likely to gerrymander Alabama again"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 189145,
+    "kind": "item",
+    "occurred_at": "2026-12-16T20:32:15+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/sen-padilla-plans-to-defend-americans-fundamental-right-to-vote-as-committee-chair",
+    "title": "Sen. Padilla plans to ‘defend Americans’ fundamental right to vote’ as committee chair"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 189144,
+    "kind": "item",
+    "occurred_at": "2026-12-16T20:55:41+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/where-trumps-crusade-for-voter-data-stands-and-why-the-fight-is-far-from-over",
+    "title": "Where Trump’s crusade for voter data stands — and why the fight is far from over"
   }
 ]
