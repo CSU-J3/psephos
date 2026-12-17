@@ -10,8 +10,8 @@ named in `cl_entries.twin_rule`, and reversible (scripts/link_entry_twins.py).
 
 THE RULE IS THE D0'S STRICT-B, ported from dup_d0/work2_ab/ident.py and kept to it so the
 256 same-run pairs Corey ruled on are the pairs it makes. On one docket and one day:
-  * short -> long: a text of 60 characters or fewer (recheck_flags.is_short) and a longer
-    one, both order-headed or both not (recheck_flags.HEAD), every content word of the short
+  * short -> long: a text of 60 characters or fewer (is_short below) and a longer
+    one, both order-headed or both not (HEAD below), every content word of the short
     present in the long on a 5-letter stem -- or, with no content words, the head alone
     ('type_only');
   * long twins: two longer texts equal, or one a prefix of the other (40+ characters),
@@ -29,13 +29,16 @@ say) is taken for a long form, and the rule pairs two RECAP descriptions while t
 text, the long form such a short one belongs to, goes unpaired. The blind batch of 2026-10-03
 held five such pairs among its 276, and all five failed the readers: 2 not linked, 3 split
 (docs/findings/r1-blind-batch-2026-10-03.md). In each, the rule's own tests had already turned
-the docket text away. In three (D.N.H.) it opens "ENDORSED ORDER", which recheck_flags.HEAD
-does not take for an order head. In two it paraphrases the motion, so words of the short form
+the docket text away. In three (D.N.H.) it opens "ENDORSED ORDER", which HEAD below does
+not take for an order head. In two it paraphrases the motion, so words of the short form
 are missing from it.
 
-It reads recheck_flags' pinned helpers rather than copying them: the flag test is frozen
-until the measurement period ends (2026-11-12), and one definition is what keeps this rule
-and the D0's figures the same rule.
+It carries the recheck flags' V4 helpers, copied verbatim from tools/recheck_flags.py as
+b3f667b held them when point 5 widened that test (2026-12-16): `_LEAD`, `norm`, `HEAD`,
+`SHORT`, `is_short` and `_STOP`. The 256 ruled pairs and the blind batch of 2026-10-03 were
+read under them, so they are this rule's own, and they change only with it. Until that day
+the rule read them from recheck_flags, frozen for the measurement period, and one
+definition kept this rule and the D0's figures the same rule.
 """
 
 from __future__ import annotations
@@ -45,27 +48,61 @@ import collections
 import re
 from datetime import datetime
 
-import tools.recheck_flags as rf
-
 RULE = "same-run strict-B v1"
+
+# V4's helpers, verbatim from tools/recheck_flags.py at b3f667b (see the docstring).
+_LEAD = re.compile(
+    r"^\s*(?:\[\d+\]\s*)+"                       # 10th Cir: "[11318591] "
+    r"|^\s*ECF FILER:\s*"                         # 3d Cir
+    r"|^\s*\*{3}DOCUMENT LOCKED\*{3}\s*"          # 8th Cir
+    r"|^\s*(?:Magistrate\s+)?Judge\s+[^:]{2,60}:\s*",  # D. Mass.: "Judge X: "
+    re.I,
+)
+HEAD = re.compile(
+    r"""^(?:
+        (?:(?:minute|electronic|text(?:[-\s]only)?|oral|paperless|scheduling|briefing|
+             court|clerk'?s?|motion|so|final|amended|usca|
+             memorandum(?:\s*(?:and|&))?|per\s+curiam)\s+)?
+        (?:orders?|ordered|opinion|judgment|mandate)\b
+      | notice\s+of\s+(?:interlocutory\s+|cross[-\s]?)?appeal\b
+      | per\s+curiam\b
+    )""",
+    re.I | re.X,
+)
+SHORT = 60  # a description this short is a PACER short form, e.g. "Order filed"
+_STOP = {"order", "on", "for", "to", "and", "the", "of", "filed", "court", "a", "an"}
+
+
+def norm(desc: str | None) -> str:
+    d = (desc or "").strip()
+    prev = None
+    while prev != d:
+        prev = d
+        d = _LEAD.sub("", d, count=1).strip()
+    return d
+
+
+def is_short(desc: str | None) -> bool:
+    return len(norm(desc)) <= SHORT
+
 
 _STAMP_ANY = re.compile(r"[\(\[]\s*Entered:\s*[^\)\]]*[\)\]]", re.I)
 _CLERK = re.compile(r"\*{3}\s*filed in error\s*\*{3}|this entry has been removed from the docket\.?|"
                     r"\[?-*\[?edited[^\]]*\]|modified on [0-9/]+[^)]*|clerk'?s note:[^.]*\.", re.I)
-_STOP2 = set(rf._STOP) | {"motion", "util", "set", "reset", "deadlines", "deadline", "and",
+_STOP2 = set(_STOP) | {"motion", "util", "set", "reset", "deadlines", "deadline", "and",
                           "not", "with", "entry"}
 RUN_GAP_SECONDS = 1800   # items more than 30 minutes apart belong to different runs
 
 
 def ntext(s: str | None) -> str:
-    s = rf.norm(s)
+    s = norm(s)
     s = _STAMP_ANY.sub(" ", s)
     s = _CLERK.sub(" ", s)
     return " ".join(re.sub(r"[^a-z0-9]+", " ", s.lower()).split())
 
 
 def ordhead(s: str | None) -> bool:
-    return bool(rf.HEAD.match(rf.norm(s).lstrip(".~- ").strip()))
+    return bool(HEAD.match(norm(s).lstrip(".~- ").strip()))
 
 
 def _words(s: str | None) -> list[str]:
@@ -80,8 +117,8 @@ def edges_for_day(rows: list[dict]) -> list[tuple[int, int, str]]:
     """Every strict-B edge among one docket-day's texts, before the tokenless and
     uniqueness filters. rows: dicts with id and description. (short id, long id, kind)."""
     out = []
-    shorts = [r for r in rows if rf.is_short(r["description"])]
-    longs = [r for r in rows if not rf.is_short(r["description"])]
+    shorts = [r for r in rows if is_short(r["description"])]
+    longs = [r for r in rows if not is_short(r["description"])]
     for s in shorts:
         w = _words(s["description"])
         for lg in longs:

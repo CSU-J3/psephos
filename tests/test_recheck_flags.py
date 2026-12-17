@@ -1,11 +1,13 @@
 """The recheck flags (Corey's ruling (3), 2026-09-29): the order-like test, the id
 watermark, the measurement, and the standing-issue comment worded as a flag.
 
-THE TEST IS PINNED TO ITS MEASUREMENT. The D0 labelled every row of its window
-(2026-09-15..09-28, 251 held entries, public docket text) and measured its proposed test,
-V4, at 15 flags, 8 true, 7 false, 0 missed, against the naive test's 51 flags and 1 miss.
-tools/recheck_flags.py ports V4 verbatim; the fixture is that window, so a change to the
-patterns that moves those numbers fails here and has to be argued as a re-measurement.
+THE TEST IS PINNED TO ITS MEASUREMENTS. The D0 of 2026-09-29 labelled every row of its
+window (2026-09-15..09-28, 251 held entries, public docket text) and measured its proposed
+test, V4, at 15 flags, 8 true, 7 false, 0 missed, against the naive test's 51 flags and 1
+miss. Point 5 widened the test (Corey, 2026-12-16), and the window re-measures it at 17
+flags, 8 true, 9 false, 0 missed; tests/test_recheck_flags_widened.py pins it to the D0 of
+2026-12-16. A change to the patterns that moves those numbers fails here and has to be
+argued as a re-measurement.
 
 Pure: no database, no network. Run: pytest tests/test_recheck_flags.py
 """
@@ -36,14 +38,18 @@ def _by_docket(rows):
 
 # --- the test, against its measurement ---------------------------------------------------
 
-def test_v4_reproduces_the_d0_measurement_on_its_window():
+def test_the_widened_test_re_measures_the_d0_window():
+    """V4 flagged 15 here, 8 true and 7 false. The widened test adds the Sixth Circuit's
+    abeyance order (PROTECT gained "abeyance") and its short form, which reads through it;
+    neither bears on a claim, so both are false, and nothing is missed."""
     by = _by_docket(ROWS)
     flagged = {r["id"] for r in ROWS if rf.classify(r, by[str(r["case_id"])])}
     assert len(ROWS) == 251
-    assert len(flagged) == 15
+    assert len(flagged) == 17
     assert len(flagged & OPERATIVE) == 8          # every operative entry in the window
-    assert len(flagged - OPERATIVE) == 7
+    assert len(flagged - OPERATIVE) == 9
     assert not OPERATIVE - flagged                  # 0 missed
+    assert {90952, 90567} <= flagged - OPERATIVE
 
 
 def test_the_naive_count_is_the_d0s_baseline():

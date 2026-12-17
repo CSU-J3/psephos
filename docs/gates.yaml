@@ -574,7 +574,7 @@
         94299: operative
     - docket: "73141063"
       read_on: 2026-12-16
-      through_entry_id: 94298
+      through_entry_id: 94317
       through_entry_at: 2026-12-15
       verdicts:
         94090: duplicate
@@ -584,6 +584,7 @@
         94258: operative
         94259: operative
         94298: operative
+        94317: duplicate    # 94298's entry again (ECF 216, CourtListener 489223582), "REMANDED" added
       counts_once:
         94259: 94258    # Dec 9, 26-1779's mandate issued forthwith (ECF 215 beside ECF 214)
         94298: 94299    # Dec 15, 26-1774's judgment as docketed here (row 94299 on 73568304)

@@ -20,7 +20,8 @@ Sections 2 and 3 are REPORTS and are expected to be non-empty -- 6 and 1 as of
 2026-09-07. Do not read a non-zero count there as a failure. Section 9 is a REPORT too,
 by ruling (Corey, 2026-09-29): recheck flags, order-like entries on a gate-listed docket
 above its last reading (tools/recheck_flags.py), with the naive count beside them. It
-stays out of the exit code until its measurement clears the ruled bar; audit.yml
+stays out of the exit code until its measurement clears the ruled bar, the widened test's
+period from 2026-12-17 since point 5 closed V4's (2026-12-17); audit.yml
 delivers its flags as comments on a standing issue that never turns a run red.
 
 (Section 4 was added 2026-08-14 and the exit code widened with it. It used to read
@@ -686,8 +687,10 @@ def main(argv=None) -> int:
         try:
             gates = recheck_flags.load_gates()
             seeds = recheck_flags.load_seeds()
-            for line in recheck_flags.report_lines(recheck_flags.compute(conn, gates, seeds),
-                                                   recheck_flags.tally(gates, seeds)):
+            result = recheck_flags.compute(conn, gates, seeds)
+            current, closed = recheck_flags.periods(gates, seeds)
+            digest = recheck_flags.closed_digest(gates, seeds)
+            for line in recheck_flags.report_lines(result, current, closed, digest):
                 print(line)
         except Exception as exc:  # noqa: BLE001 -- reported, never raised
             print(f"  [9] RECHECK FLAGS -- CANNOT RUN: {type(exc).__name__}: "
