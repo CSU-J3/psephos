@@ -16328,5 +16328,35 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/sen-padilla-to-push-for-mid-decade-gerrymander-ban-as-incoming-senate-rules-chair",
     "title": "Sen. Padilla to push for mid-decade gerrymander ban as incoming Senate Rules chair"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 190370,
+    "kind": "item",
+    "occurred_at": "2026-12-17T18:54:15+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/call-mar-a-lago-conspiracy-theorists-still-think-trump-can-overturn-the-midterms",
+    "title": "Call Mar-a-Lago: Conspiracy theorists still think Trump can overturn the midterms"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 190369,
+    "kind": "item",
+    "occurred_at": "2026-12-17T20:13:47+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/even-after-findings-of-intentional-racial-discrimination-the-supreme-court-wouldnt-stop-alabamas-gerrymander",
+    "title": "Even after findings of intentional racial discrimination, the Supreme Court wouldn’t stop Alabama’s gerrymander"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 190368,
+    "kind": "item",
+    "occurred_at": "2026-12-17T21:50:06+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/ex-congressman-leading-trump-dojs-2020-election-fraud-investigation-abruptly-resigns",
+    "title": "Ex-congressman leading Trump DOJ’s 2020 election fraud investigation abruptly resigns"
   }
 ]
