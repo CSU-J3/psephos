@@ -16288,5 +16288,25 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/ohio-secretary-of-state-demands-resignation-of-county-election-officials",
     "title": "Ohio secretary of state demands resignation of county election officials after thousands of uncounted ballots flip state race"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 189849,
+    "kind": "item",
+    "occurred_at": "2026-12-17T10:00:00+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/national/2026/12/17/mississippi-election-laws-most-restrictive-lawmakers-push-for-change",
+    "title": "Mississippi makes it hard to vote. Changing that is hard, too."
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 189848,
+    "kind": "item",
+    "occurred_at": "2026-12-17T11:00:01+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/pennsylvania/2026/12/17/voter-fraud-crimes-testing-the-election-system",
+    "title": "Some voters are allegedly committing voter fraud to test the system"
   }
 ]

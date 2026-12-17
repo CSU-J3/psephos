@@ -33494,12 +33494,12 @@
   {
     "bill_number": "SB0691",
     "is_vehicle": false,
-    "last_action": "Referred To Committee On Election Integrity",
-    "last_action_at": "2026-03-18T00:00:00",
+    "last_action": "Ordered Enrolled",
+    "last_action_at": "2026-12-16T00:00:00",
     "session": "103rd Legislature",
     "state": "MI",
     "state_bill_id": "2051152",
-    "status": "2",
+    "status": "3",
     "timeline": [
       {
         "channel": "state",
@@ -33640,6 +33640,186 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
         "title": "MI SB0691: Passed Roll Call # 32 Yeas 15 Nays 18 Excused 4 Not Voting 0"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189874,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Rule Suspended"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189875,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Motion To Discharge Committee Approved"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189876,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Placed On Second Reading"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189877,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Read A Second Time"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189878,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Substitute (h-1) Adopted"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189879,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Placed On Third Reading"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189880,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Placed On Immediate Passage"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189881,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Read A Third Time"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189882,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Passed; Given Immediate Effect Roll Call #406 Yeas 91 Nays 10 Excused 0 Not Voting 9"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189883,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Inserted Full Title"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189884,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Returned To Senate"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189885,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Passed By House With Substitute (h-1)"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189886,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: House Amended Title"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189887,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Rules Suspended For Immediate Consideration"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189888,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: House Substitute (h-1) Concurred In"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189889,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Roll Call: Roll Call # 298 Yeas 29 Nays 5 Excused 3 Not Voting 1"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189890,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Title Amendment Agreed To"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189891,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Ordered Enrolled"
       }
     ],
     "title": "Elections: scheduling; August primary election date; eliminate, move primary election date to May, and add the February regular election date. Amends (See bill).",
@@ -47864,5 +48044,125 @@
     ],
     "title": "Relating to the implementation of straight-party voting.",
     "url": "https://legiscan.com/TX/bill/HB1501/2027"
+  },
+  {
+    "bill_number": "SB1027",
+    "is_vehicle": false,
+    "last_action": "Prefile",
+    "last_action_at": "2026-12-16T00:00:00",
+    "session": "Fifty-eighth Legislature - First Regular Session (2027)",
+    "state": "AZ",
+    "state_bill_id": "2169342",
+    "status": null,
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189856,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/AZ/bill/SB1027/2027",
+        "title": "AZ SB1027: Prefile"
+      }
+    ],
+    "title": "Signature verification standards; early voting",
+    "url": "https://legiscan.com/AZ/bill/SB1027/2027"
+  },
+  {
+    "bill_number": "SB1054",
+    "is_vehicle": false,
+    "last_action": "Prefile",
+    "last_action_at": "2026-12-16T00:00:00",
+    "session": "Fifty-eighth Legislature - First Regular Session (2027)",
+    "state": "AZ",
+    "state_bill_id": "2169458",
+    "status": null,
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189857,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/AZ/bill/SB1054/2027",
+        "title": "AZ SB1054: Prefile"
+      }
+    ],
+    "title": "Voter registration rolls; internet access",
+    "url": "https://legiscan.com/AZ/bill/SB1054/2027"
+  },
+  {
+    "bill_number": "SB1055",
+    "is_vehicle": false,
+    "last_action": "Prefile",
+    "last_action_at": "2026-12-16T00:00:00",
+    "session": "Fifty-eighth Legislature - First Regular Session (2027)",
+    "state": "AZ",
+    "state_bill_id": "2169467",
+    "status": null,
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189858,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/AZ/bill/SB1055/2027",
+        "title": "AZ SB1055: Prefile"
+      }
+    ],
+    "title": "Voting; equipment; internet; custody; violation",
+    "url": "https://legiscan.com/AZ/bill/SB1055/2027"
+  },
+  {
+    "bill_number": "SB1064",
+    "is_vehicle": false,
+    "last_action": "Prefile",
+    "last_action_at": "2026-12-16T00:00:00",
+    "session": "Fifty-eighth Legislature - First Regular Session (2027)",
+    "state": "AZ",
+    "state_bill_id": "2169504",
+    "status": null,
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189859,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/AZ/bill/SB1064/2027",
+        "title": "AZ SB1064: Prefile"
+      }
+    ],
+    "title": "Voter registration; temporary absence",
+    "url": "https://legiscan.com/AZ/bill/SB1064/2027"
+  },
+  {
+    "bill_number": "SB1066",
+    "is_vehicle": false,
+    "last_action": "Prefile",
+    "last_action_at": "2026-12-16T00:00:00",
+    "session": "Fifty-eighth Legislature - First Regular Session (2027)",
+    "state": "AZ",
+    "state_bill_id": "2169553",
+    "status": null,
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 189860,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/AZ/bill/SB1066/2027",
+        "title": "AZ SB1066: Prefile"
+      }
+    ],
+    "title": "Early voting; address; driver licenses",
+    "url": "https://legiscan.com/AZ/bill/SB1066/2027"
   }
 ]

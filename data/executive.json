@@ -1478,5 +1478,25 @@
     "source_id": "federal-register",
     "source_url": "https://www.federalregister.gov/documents/2026/12/14/2026-25329/termination-of-the-designation-of-lebanon-for-temporary-protected-status",
     "title": "Termination of the Designation of Lebanon for Temporary Protected Status"
+  },
+  {
+    "channel": "executive",
+    "grade": "A1",
+    "id": 189666,
+    "kind": "item",
+    "occurred_at": "2026-12-17T00:00:00",
+    "source_id": "federal-register",
+    "source_url": "https://www.federalregister.gov/documents/2026/12/17/2026-25663/united-states-et-al-v-cal-maine-foods-inc-et-al-response-of-the-united-states-to-public-comments-on",
+    "title": "United States et al v. Cal-Maine Foods, Inc. et al.; Response of the United States to Public Comments on the Proposed Final Judgments"
+  },
+  {
+    "channel": "executive",
+    "grade": "A1",
+    "id": 189778,
+    "kind": "item",
+    "occurred_at": "2026-12-17T00:00:00",
+    "source_id": "federal-register",
+    "source_url": "https://www.federalregister.gov/documents/2026/12/17/2026-25758/termination-of-the-designation-of-sudan-for-temporary-protected-status",
+    "title": "Termination of the Designation of Sudan for Temporary Protected Status"
   }
 ]
