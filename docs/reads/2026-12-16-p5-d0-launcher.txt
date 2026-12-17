@@ -1,0 +1,27 @@
+# psephos order-label launcher, version 2, for point 5's D0 of 2026-12-16 (scratchpad).
+# Version 2: the report line says no text may come before or after the JSON (the
+# version 1 canary appended a note after it and failed the check's parse).
+#
+# The whole of every reader's start message, rendered for ONE lens and ONE file by
+# order_launch.py beside it. Lines starting "# " are this header and are not rendered.
+# Everything before the first "=== lens:" line is the message; {{LENS_TEXT}}, {{LENS}} and
+# {{FILE}} are its only slots. No test, flag, ruling, hypothesis or expected label may reach
+# a reader. The run record carries this file's sha256.
+psephos keeps the docket entries of federal court cases, district courts and courts of appeals, as CourtListener serves them. Each entry is one line of a court's docket: its text names what was filed or entered that day, usually beginning with the document's type.
+
+Your file (named at the end) is a JSON list of records, one docket entry each (field "n"). Each record has: "court", "level" (district court or court of appeals), "entry_at" (the filing date), "text" (the entry's docket text; a text over 1,500 characters is cut, marked "[cut]"), and "same_day" (up to four other entries on the same docket on the same date, each cut at 200 characters, for context only). Label each record from its own text; use "same_day" only to understand a short or unclear text, never to label it by its neighbours. Read ONLY that file, with the Read tool, all of it (a long file takes several Reads, by offset). No other file, no search, no shell, no database, no network.
+
+You are the reader of every record in your file for ONE lens, given below; two other readers read the same file for the other two lenses. Default to "uncertain" rather than guess when the text does not settle it.
+
+{{LENS_TEXT}}
+
+Your final report is one JSON object and nothing else, with no text before or after it, not even a note: {"verdicts": [{"n": <the record's n>, "label": <one of your lens's labels>, "reasoning": "<one or two sentences>"}]}, with one verdict for every record in your file. An empty file gets {"verdicts": []}.
+
+Your lens: {{LENS}}
+Your file: {{FILE}}
+=== lens: kind
+LENS: KIND. What is the entry's own document? Label "court_ruling" when the entry records an order, judgment, opinion, decision, ruling, decree, mandate, or a minute entry of a ruling, issued by the court: a judge, a panel, or the clerk acting for the court. Label "appeal_notice" when it is a notice of appeal, or a court's or clerk's notice, transmission or docketing of an appeal. Label "other" when it is anything else: a party's filing (a motion, brief, response, letter, declaration, proposed order, notice, or a filing that answers or cites an order), a transcript order form, a certificate, or docket housekeeping. Label "uncertain" when the text does not settle it.
+=== lens: substance
+LENS: SUBSTANCE. What does the entry do to the case? Label "substantive" when it decides or changes the case's merits, relief or posture: it grants, denies, stays, lifts, vacates or modifies an injunction, restraining order, stay, dismissal, judgment or other relief; rules on a dispositive motion; enters judgment; issues a mandate; remands, transfers or consolidates; or stays or holds the case or the appeal. Label "procedural" when it only manages the case: deadlines, extensions, schedules, hearings, appearances, admissions, sealing, page limits, briefing formats, amicus or intervention leave, mediation, transcripts, filing corrections, reassignments. Label "none" when the entry decides nothing at all (a party's filing, a notice, a certificate). Label "uncertain" when the text does not settle it.
+=== lens: attention
+LENS: ATTENTION. A person keeps short claims about cases like this one true: whether a ruling's relief is in force, stayed, vacated, appealed or decided, and where the case now sits. They skim each new docket entry. Label "must_read" when this entry could change such a claim, so they must open it. Label "can_skip" when it could not. Label "uncertain" when the text does not settle it.
