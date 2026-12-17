@@ -27019,7 +27019,7 @@
     "date_terminated": null,
     "defendant": "Secretary Commonwealth of Pennsylvania",
     "docket_number": "26-2684",
-    "entry_count": 89,
+    "entry_count": 95,
     "entry_moves": [
       {
         "entries": [
@@ -27057,7 +27057,7 @@
       }
     ],
     "filed_at": "2026-07-07T00:00:00",
-    "latest_entry_at": "2026-12-11T00:00:00",
+    "latest_entry_at": "2026-12-17T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73582123/united-states-v-secretary-commonwealth-of-pennsylvania/",
     "state": "Pennsylvania",
@@ -27254,6 +27254,26 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73582123/83/united-states-v-secretary-commonwealth-of-pennsylvania/",
         "title": "United States v. Pennsylvania: ECF FILER: ELECTRONIC REPLY BRIEF on behalf of Appellant USA. Certificate of Service dated 12/11/2026 by US mail. [26-2684] (BS)"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 189936,
+        "kind": "item",
+        "occurred_at": "2026-12-17T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73582123/85/united-states-v-secretary-commonwealth-of-pennsylvania/",
+        "title": "United States v. Pennsylvania: HARD COPY RECEIVED from Appellant USA - Reply Brief. Copies: 7. (PAR) [Entered: 12/17/2026 12:31 PM]"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 189937,
+        "kind": "item",
+        "occurred_at": "2026-12-17T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73582123/united-states-v-secretary-commonwealth-of-pennsylvania/",
+        "title": "United States v. Pennsylvania: HARD COPY RECEIVED from Appellant USA - Reply Brief. Copies: 7. (PAR)"
       }
     ]
   },

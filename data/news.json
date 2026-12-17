@@ -16308,5 +16308,25 @@
     "source_id": "votebeat",
     "source_url": "https://www.votebeat.org/pennsylvania/2026/12/17/voter-fraud-crimes-testing-the-election-system",
     "title": "Some voters are allegedly committing voter fraud to test the system"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 190128,
+    "kind": "item",
+    "occurred_at": "2026-12-17T17:16:27+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/trump-doesnt-know-how-veto-overrides-work-the-house-just-showed-him",
+    "title": "Trump doesn’t know how veto overrides work. The House just showed him"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 190127,
+    "kind": "item",
+    "occurred_at": "2026-12-17T17:51:51+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/sen-padilla-to-push-for-mid-decade-gerrymander-ban-as-incoming-senate-rules-chair",
+    "title": "Sen. Padilla to push for mid-decade gerrymander ban as incoming Senate Rules chair"
   }
 ]
