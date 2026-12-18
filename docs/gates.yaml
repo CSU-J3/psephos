@@ -23,7 +23,8 @@
 #   3. every authored entry's `recheck_after` is not in the past
 #   4. every docket an authored entry lists in `record_instruments` is held in
 #      data/cases.json, or is a pinned seed not yet bound while the record's clock
-#      is on or before the entry's `record_instruments_due` (2026-09-28)
+#      is on or before the entry's `record_instruments_due` (2026-09-28 on the
+#      first seeds, 2026-12-19 on 26-5388's)
 #   5. COVERAGE (2026-09-29): every docket of the executive-order class is on some
 #      active or stale authored entry's `record_instruments`, or carries a recorded
 #      reason on its seed in config/sources.yaml (`gate_coverage`) -- consolidated
@@ -221,11 +222,19 @@
 # NOTICE OF APPEAL FROM ECF 193" and that "THE NEXT RECHECK IS NOV 12" describes it as read
 # 2026-09-28.
 #
-# 26-5388 IS NOT HELD. Corey ruled (2026-12-11) that it is seeded as a held, uncounted lead
-# appeal and listed here after point 5's widened order-like test covers D.C. Circuit text
-# (ruling 5 of 2026-10-05 puts that test ahead of any new court's seeding). Until then the
-# D.D.C. docket is the one instrument the flags read, and it is slow on appellate rulings: in
-# 26-5193 it carried the D.C. Circuit's Jul 28 judgment only as the Sep 18 mandate (ECF 198).
+# 26-5388 IS SEEDED AND LISTED (2026-12-17). Corey ruled (2026-12-11) that it is seeded as a
+# held, uncounted lead appeal and listed here once point 5's widened order-like test covers
+# D.C. Circuit text (ruling 5 of 2026-10-05 puts that test ahead of any new court's
+# seeding). Point 5 landed 2026-12-17, and the widened test reads the court's forms on
+# 26-5388's own four entries, read off CourtListener by id that day: the NOTICE OF APPEAL
+# flags, the CLERK'S ORDER setting the initial submissions trims as scheduling, and the
+# docketing line and the attorney-membership letter flag nothing. Nothing on 26-5388 was held
+# at its first reading, so the reading runs through id 0: every order-like row its first
+# collect writes flags, the notice of appeal among them, and takes its verdict at the next
+# reading. Check 4 counts it pending until it binds, and no later than
+# `record_instruments_due`. Before it the D.D.C. docket was the one instrument the flags
+# read, and it is slow on appellate rulings: in 26-5193 it carried the D.C. Circuit's Jul 28
+# judgment only as the Sep 18 mandate (ECF 198).
 #
 # THE 11-13 RE-HOLD. 92 rows arrived on this docket in one pass at 2026-11-13T06:55Z, after
 # RECAP re-served its text with bracketed cross-references ("[29]") and without the
@@ -285,9 +294,10 @@
   source: "United States District Court for the District of Columbia, order of Sep 13, 2026 granting preliminary injunctions, DSCC v. Trump, No. 1:26-cv-01114 (CJN), ECF 193, with League of United Latin American Citizens v. Executive Office of the President, No. 1:26-cv-01132, and NAACP v. Trump, No. 1:26-cv-01151; its memorandum opinion is ECF 192, whose pp. 2-3 carry the rule's issuance at EO 14399's direction"
   asserted_on: 2026-09-13
   recheck_after: 2027-01-05
-  falsified_by: "an order staying, vacating or modifying the Sep 13 injunction (1:26-cv-01114 ECF 193), by the D.D.C. court, the D.C. Circuit or the Supreme Court, or a D.C. Circuit ruling on an appeal from it (the intervenor States' appeal is 26-5388, docketed Nov 18); the instruments are the D.D.C. docket 1:26-cv-01114 and D.C. Circuit docket 26-5388 (CourtListener 75137677), each read directly at every recheck, with 26-5388 going on the flags' list at its seeding"
+  falsified_by: "an order staying, vacating or modifying the Sep 13 injunction (1:26-cv-01114 ECF 193), by the D.D.C. court, the D.C. Circuit or the Supreme Court, or a D.C. Circuit ruling on an appeal from it (the intervenor States' appeal is 26-5388, docketed Nov 18); the instruments are the D.D.C. docket 1:26-cv-01114 and D.C. Circuit docket 26-5388 (CourtListener 75137677), each read directly at every recheck, with 26-5388 on the flags' list since its seeding on 2026-12-17"
   status: active
-  record_instruments: [73131864]
+  record_instruments: [73131864, 75137677]
+  record_instruments_due: 2026-12-19
   record_read:
     - docket: "73131864"
       read_on: 2026-12-11
@@ -301,6 +311,10 @@
         93903: duplicate
         93905: duplicate
         93907: duplicate
+    - docket: "75137677"
+      read_on: 2026-12-17
+      through_entry_id: 0
+      through_entry_at: 2026-11-18
   renders_as: "The Postal Service is preliminarily enjoined from implementing and enforcing the ballot-mail rule it issued on Aug 21 at EO 14399's direction, in full and with no end date, by a D.D.C. order of Sep 13"
 
 # 14 DAYS, NOT THE B2 DEFAULT OF 90, FROM 2026-09-13 TO 09-26, set while 26A305 was

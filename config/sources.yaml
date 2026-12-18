@@ -618,6 +618,25 @@ litigation:
         Asks the court to declare sections 2(a), 3(b), 4(a) and 4(c) of EO 14399 ultra
         vires and void. The D.C. Circuit issued a decision in the case on Jul 28
         (2026 WL 2168617).
+    # Held and not counted (ruling (c)), the intervenor-defendant States' lead appeal from
+    # the Sep 13 injunction: seeded 2026-12-17 on Corey's ruling 1 of 2026-12-11, after
+    # point 5's widened test landed and read the court's forms (docs/status.md, *Point 5*).
+    # The pin was checked against CourtListener's docket record, read by id on 2026-12-17:
+    # 75137677 is "DSCC v. Donald Trump", docket 26-5388, court cadc, filed 2026-11-18,
+    # appealed from 1:26-cv-01114 (Nichols, J.), its notice of appeal dated 2026-11-12. It
+    # held four entries, all Nov 18 (one page): it binds and walks on its first run.
+    - caption: DSCC v. Trump (D.C. Cir.)
+      display_caption: DSCC v. Trump
+      docket_number: 26-5388
+      court: D.C. Circuit
+      court_id: cadc
+      category: executive-order
+      order: EO 14399
+      case_id: "75137677"
+      notes: >-
+        Twelve intervenor-defendant States' appeal from the Sep 13 preliminary injunction
+        in 1:26-cv-01114 (ECF 193) and its memorandum opinion (ECF 192), noticed Nov 12
+        and docketed Nov 18.
     - caption: League of United Latin American Citizens v. Executive Office of the President (2026)
       display_caption: League of United Latin American Citizens v. Executive Office of the President (2026)
       docket_number: 1:26-cv-01132
