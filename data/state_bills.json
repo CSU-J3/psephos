@@ -26222,8 +26222,8 @@
   {
     "bill_number": "HB180",
     "is_vehicle": false,
-    "last_action": "Introduced",
-    "last_action_at": "2026-12-07T00:00:00",
+    "last_action": "Referred to committee: General Government",
+    "last_action_at": "2026-12-16T00:00:00",
     "session": "136th General Assembly",
     "state": "OH",
     "state_bill_id": "2010890",
@@ -26278,6 +26278,16 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/OH/bill/HB180/2025",
         "title": "OH HB180: Introduced"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190899,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/OH/bill/HB180/2025",
+        "title": "OH HB180: Referred to committee: General Government"
       }
     ],
     "title": "Bar adverse employment action against precinct election officials",
@@ -30630,12 +30640,12 @@
   {
     "bill_number": "HB503",
     "is_vehicle": false,
-    "last_action": "Sent To The Governor",
-    "last_action_at": "2026-12-04T00:00:00",
+    "last_action": "Signed By The Governor",
+    "last_action_at": "2026-12-16T00:00:00",
     "session": "136th General Assembly",
     "state": "OH",
     "state_bill_id": "2045954",
-    "status": "3",
+    "status": "4",
     "timeline": [
       {
         "channel": "state",
@@ -30736,6 +30746,16 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/OH/bill/HB503/2025",
         "title": "OH HB503: Sent To The Governor"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190910,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/OH/bill/HB503/2025",
+        "title": "OH HB503: Signed By The Governor"
       }
     ],
     "title": "Regards voter approval of municipal income tax reciprocity credit",
@@ -33370,12 +33390,12 @@
   {
     "bill_number": "SB0693",
     "is_vehicle": false,
-    "last_action": "Referred To Committee On Election Integrity",
-    "last_action_at": "2026-03-18T00:00:00",
+    "last_action": "Ordered Enrolled",
+    "last_action_at": "2026-12-16T00:00:00",
     "session": "103rd Legislature",
     "state": "MI",
     "state_bill_id": "2051132",
-    "status": "2",
+    "status": "3",
     "timeline": [
       {
         "channel": "state",
@@ -33486,6 +33506,116 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
         "title": "MI SB0693: Referred To Committee On Election Integrity"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190860,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
+        "title": "MI SB0693: Rule Suspended"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190861,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
+        "title": "MI SB0693: Motion To Discharge Committee Approved"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190862,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
+        "title": "MI SB0693: Placed On Second Reading"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190863,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
+        "title": "MI SB0693: Read A Second Time"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190864,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
+        "title": "MI SB0693: Placed On Third Reading"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190865,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
+        "title": "MI SB0693: Placed On Immediate Passage"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190866,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
+        "title": "MI SB0693: Read A Third Time"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190867,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
+        "title": "MI SB0693: Passed Roll Call #408 Yeas 91 Nays 10 Excused 0 Not Voting 9"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190868,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
+        "title": "MI SB0693: Returned To Senate"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190869,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
+        "title": "MI SB0693: Passed By House Without Amendment"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190870,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
+        "title": "MI SB0693: Ordered Enrolled"
       }
     ],
     "title": "Elections: scheduling; reference to August primary election in 1851 PA 156; revise to May primary election. Amends sec. 16c of 1851 PA 156 (MCL 46.16c). TIE BAR WITH: SB 0691'25",
@@ -33828,12 +33958,12 @@
   {
     "bill_number": "SB0694",
     "is_vehicle": false,
-    "last_action": "Referred To Committee On Election Integrity",
-    "last_action_at": "2026-03-18T00:00:00",
+    "last_action": "Ordered Enrolled",
+    "last_action_at": "2026-12-16T00:00:00",
     "session": "103rd Legislature",
     "state": "MI",
     "state_bill_id": "2051213",
-    "status": "2",
+    "status": "3",
     "timeline": [
       {
         "channel": "state",
@@ -33944,6 +34074,126 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
         "title": "MI SB0694: Referred To Committee On Election Integrity"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190882,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
+        "title": "MI SB0694: Rule Suspended"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190883,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
+        "title": "MI SB0694: Motion To Discharge Committee Approved"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190884,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
+        "title": "MI SB0694: Placed On Second Reading"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190885,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
+        "title": "MI SB0694: Read A Second Time"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190886,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
+        "title": "MI SB0694: Placed On Third Reading"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190887,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
+        "title": "MI SB0694: Placed On Immediate Passage"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190888,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
+        "title": "MI SB0694: Read A Third Time"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190889,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
+        "title": "MI SB0694: Passed Roll Call #409 Yeas 91 Nays 10 Excused 0 Not Voting 9"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190890,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
+        "title": "MI SB0694: Inserted Full Title"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190891,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
+        "title": "MI SB0694: Returned To Senate"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190892,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
+        "title": "MI SB0694: Full Title Agreed To"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 190893,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
+        "title": "MI SB0694: Ordered Enrolled"
       }
     ],
     "title": "Elections: scheduling; reference to August primary election in the revised judicature act of 1961; revise to May primary election. Amends secs. 550, 550a, 805, 8175 & 8176 of 1961 PA 236 (MCL 600.550 et seq.). TIE BAR WITH: SB 0691'25",

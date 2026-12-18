@@ -16378,5 +16378,15 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/georgia-supreme-court-says-fulton-county-can-reject-conspiracy-theorists-picked-for-election-board",
     "title": "Georgia Supreme Court says Fulton County can reject conspiracy theorists picked for election board"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 190847,
+    "kind": "item",
+    "occurred_at": "2026-12-18T10:00:00+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/arizona/2026/12/18/mark-finchem-efi-elly-eagle-ai-maricopa-county-recorder",
+    "title": "Emails show state Sen. Mark Finchem used official resources to push conservative voter list maintenance tool"
   }
 ]
