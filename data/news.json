@@ -16408,5 +16408,25 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/michigan-lawmakers-voted-to-hold-earlier-primaries-thats-a-win-for-student-voters",
     "title": "Michigan lawmakers voted to hold earlier primaries. That’s a win for student voters"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 191383,
+    "kind": "item",
+    "occurred_at": "2026-12-18T19:27:44+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/arizona-senator-used-position-to-back-use-of-right-wing-voter-purge-tool-records-reveal",
+    "title": "Arizona senator used position to back use of right-wing voter purge tool, records reveal"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 191382,
+    "kind": "item",
+    "occurred_at": "2026-12-18T21:06:20+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/georgia-court-hears-conservative-attempt-to-strip-democrat-of-midterm-win-with-statehouse-control-at-stake",
+    "title": "Georgia court hears conservative attempt to strip Democrat of midterm win with statehouse control at stake"
   }
 ]
