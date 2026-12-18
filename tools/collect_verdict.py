@@ -16,7 +16,8 @@ receipts, and exits 1 -- turning the run red -- when any of these holds (Corey's
     flush;
   * a RECEIPT is stale (R9): the channel has not reached its source for more expected
     slots than its threshold -- legislation `bills.updated_at`, litigation
-    `cases.status_checked_at`, state its latest `ok` row;
+    `cases.status_checked_at` counted from its refresh's due time (2026-12-17), state its
+    latest `ok` row;
   * a planned deferral outlived its channel's rotation (R6);
   * an earlier step of the job failed (R10: every red collect run comments), named, with
     the parts of the collectors step that failed or another step's last line where the
@@ -59,8 +60,27 @@ STATE_SLOT = "17 6 * * *"          # collectors/state.py STATE_SLOT; pinned by a
 #   legislation  scheduled runs; longest healthy gap 3 (08-06/07, the Turso 502), 1
 #                otherwise. "More than 3" stays silent on all of it and fires on the 09-16
 #                Congress.gov outage at its 4th failing run, 19h44m after the first.
-#   litigation   scheduled runs; the receipt moves about daily, longest healthy gap 4
-#                (08-11).
+#   litigation   scheduled runs AFTER THE REFRESH CAME DUE (Corey, 2026-12-17): the
+#                receipt moves on a status refresh, which comes due
+#                `status_refresh_hours` (20) after the last pass, and on a new docket's
+#                first resolve, which `upsert_case` stamps; a run before the refresh came
+#                due is no miss. A docket bound between passes starts a second refresh
+#                cohort, and the receipt, a MAX, then dates from the later one, so a
+#                stall in the earlier one reads up to a refresh period late. The rotation
+#                check (R6) is its backstop until the receipt reads a stamp only the
+#                refresh pass writes (Corey, 2026-12-17, owed). More than 1: red on the
+#                second run after due without it. At even six-hour spacing that is the
+#                run the old count ("more than 4" since the receipt, longest healthy
+#                gap 4 on 08-11) went red on, 30 hours after the pass. It replaced that
+#                count after 2026-12-16, when GitHub fired the 12-15 slots 14 to 22
+#                hours late and caught up, five runs started inside one 20-hour gap and
+#                49904112277 went red with litigation reaching CourtListener on every
+#                one. MEASURED
+#                2026-12-17 over the 494 scheduled runs from 08-13 (the 20h gate,
+#                87be6cd) and data/cases.json's 369 snapshots since 08-10: every run that
+#                started after the refresh came due moved the receipt, so this count read
+#                0 on all 494, where the old one read 4 once in health and 5 once, on
+#                49904112277.
 #   state        DAYS, by the clock, since its one slot a day may never fire and a slot
 #                that never fired leaves no run row to count: every day with a state run
 #                had an OK reply, and the one day without a run (07-08, every run red)
@@ -71,7 +91,7 @@ STATE_SLOT = "17 6 * * *"          # collectors/state.py STATE_SLOT; pinned by a
 # A dispatch is not an expected slot, and neither is an earlier attempt of this run: both
 # leave `runs` rows (the heartbeat writes every run, keyed without the attempt), and
 # counting them turned a healthy litigation day red at two dispatches (review, 2026-09-28).
-RECEIPT_MISSED_MAX = {"legislation": 3, "litigation": 4, "state": 1}
+RECEIPT_MISSED_MAX = {"legislation": 3, "litigation": 1, "state": 1}
 # A state slot counts as missed once this long past 06:17Z has gone by without a receipt:
 # the lane's slot-to-commit lag reached 7h31m on 2026-09-28, and 12h leaves room.
 STATE_SLOT_FAR_EDGE_HOURS = 12
@@ -173,6 +193,20 @@ def missed_slots(conn, receipt: str, started_at: str, slot_filter: str | None,
     return n
 
 
+def litigation_refresh_hours() -> float:
+    """How long after a status refresh the next comes due: config's
+    `status_refresh_hours`, the gate `collectors/litigation.py` passes to
+    `refresh_status`."""
+    return config.load_sources()["litigation"].get("status_refresh_hours", 24)
+
+
+def litigation_receipt_due(receipt: str) -> str:
+    """When the next status refresh came due after the receipt: the first moment a run
+    could have moved it (Corey, 2026-12-17)."""
+    return (datetime.fromisoformat(normalize(receipt))
+            + timedelta(hours=litigation_refresh_hours())).isoformat()
+
+
 def state_slots_due(receipt: datetime, now: datetime) -> list[datetime]:
     """State slots (06:17Z daily) after the receipt whose far edge has passed. By the
     clock, not by run rows: a slot GitHub never fired leaves no row but is still missed."""
@@ -219,11 +253,12 @@ def receipt_findings(conn, started_at: str, slot: str, now: datetime | None = No
                         f"without it"))
     lit = conn.execute("SELECT MAX(status_checked_at) FROM cases").fetchone()[0]
     if lit:
-        n = missed_slots(conn, normalize(lit), started_at, None, slot, this_run)
+        due = litigation_receipt_due(lit)
+        n = missed_slots(conn, due, started_at, None, slot, this_run)
         if n > RECEIPT_MISSED_MAX["litigation"]:
             out.append(("litigation", "receipt stale",
-                        f"cases.status_checked_at last moved {lit}; {n} scheduled runs "
-                        f"since without it"))
+                        f"cases.status_checked_at last moved {lit}; its refresh came due "
+                        f"{due}; {n} scheduled runs since without it"))
     st = conn.execute("SELECT MAX(written_at) FROM channel_runs WHERE channel = 'state' "
                       "AND class = 'ok'").fetchone()[0]
     if st:

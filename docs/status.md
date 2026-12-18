@@ -2,7 +2,7 @@
 
 Living doc. Belongs at `docs/status.md`, **tracked** (`docs/handoffs/` is ignored via `~/.gitignore_global`, so nothing durable goes there). Update it at the end of a session, not the start.
 
-Last updated: 2026-12-17 (UTC).
+Last updated: 2026-12-18 (UTC).
 
 ---
 
@@ -16,6 +16,7 @@ Corey ruled on 2026-12-11 (the open questions, ruling 1) that D.C. Cir. 26-5388 
 - `config/sources.yaml` seeds it after DSCC v. Trump as "DSCC v. Trump (D.C. Cir.)", shown as its suit's "DSCC v. Trump", `category: executive-order`. Its note reads "Twelve intervenor-defendant States' appeal from the Sep 13 preliminary injunction in 1:26-cv-01114 (ECF 193) and its memorandum opinion (ECF 192), noticed Nov 12 and docketed Nov 18", checked against ECF 211 as held (row 93808): "NOTICE OF APPEAL TO DC CIRCUIT COURT as to 192 Memorandum & Opinion, 193 Order on Motion for Preliminary Injunction" by the twelve States, entered Nov 12.
 - `docs/gates.yaml` lists 75137677 on the D.D.C. gate with `record_instruments_due: 2026-12-19`. Its reading, read 2026-12-17, runs through id 0, since nothing on it was held: every order-like row its first collect writes flags, the notice of appeal among them, and takes its verdict at the next reading. The falsifier's clause and the gate's comment say it's listed.
 - `docs/psephos.md` counts the class at ten, seven suits and three lead appeals. It had read eight since 2026-09-28 and missed EPIC v. USCIS, seeded 2026-10-05.
+- The seed LANDED in 9684506, "feat(seeds): seed D.C. Cir. 26-5388 and list it on the D.D.C. gate", pushed alone (4630b54..9684506) at 2026-12-18T00:04:47Z. The re-fetch matched main, `sha_sweep` read 0 orphans before and after, and ci 50188981340 went green at 00:05:58Z on 1,370 pytest and 550 vitest. `ci_local` on the seed's tree alone, the receipt unit set aside, read the same counts and assert-gates 23 PASS.
 
 What follows the push.
 - The first collect binds and walks it, one page. assert-gates check 4 reads it pending until then (1 of 2 held on the gate, due 2026-12-19), and held from the first data commit after.
@@ -23,11 +24,17 @@ What follows the push.
 - The bind stamps the new row's `status_checked_at` (`upsert_case` does on a fresh resolve), which moves litigation's receipt and starts a second refresh clock. Collect 50167702077 (data commit 4630b54, 22:11Z) refreshed all 34 pending rows from 22:05:24Z to 22:07:25Z, read off Turso at 23:57Z. Their next pass comes due at 2026-12-18T18:05Z, so any run that binds it before then binds it between passes, and Corey ruled on 2026-12-17 that the seed goes now. The rotation check (R6) is the backstop until litigation's receipt reads a stamp only the refresh pass writes, owed after the receipt fix (Corey, 2026-12-17, the entry below).
 - The rail gains 26-5388 at the bind. The sentence counting suits reads trial dockets only (`web/lib/stands.ts`), so its figure stays at seven.
 
-### Litigation's receipt: the 12-16 red READ as five bunched runs and its rule RULED 2026-12-17, the build OWED after 26-5388's seed
+### Litigation's receipt: the 12-16 red READ as five bunched runs, its rule RULED and BUILT 2026-12-17 and PUSHED on Corey's word of that day; a refresh-only stamp RULED and OWED
 
 Collect 49904112277, the 12:17Z slot of 2026-12-16, started 21:02:41Z, went red on litigation's receipt: `cases.status_checked_at` last moved 02:30:59Z, five scheduled runs since, against a ceiling of four. Litigation reached CourtListener on every one of them, 49 OK replies each. The receipt moves on a status refresh, which comes due 20 hours after the last pass (`status_refresh_hours: 20`), and on a new docket's first resolve, and no docket bound that day, so the next move was due at 22:30:59Z. GitHub fired the 12-15 slots 14 to 22 hours late and caught up across 12-16, seven runs in 22 hours, and five started inside the gap. Collect 49936829476, started 23:58:58Z, refreshed all 34 pending rows at 2026-12-17T00:06:57Z on 83 OK replies, and it and the two runs after it went green. It's the first litigation receipt red in issue 6's history.
 
 Corey RULED on 2026-12-17 that a run counts as a miss only after `status_checked_at` plus 20 hours, and the lane goes red on the second miss after that. At even six-hour spacing that is where the ceiling of four went red, so the sensitivity holds and bunched runs stop reading as stale. The unit is built after 26-5388's seed, with fixtures for the 12-16 bunching and for two failed refreshes after due. Issue 6 was closed 2026-12-17 at 17:34:32Z with a comment naming the cause and 49936829476's refresh.
+
+The build was BUILT 2026-12-17 and lands on Corey's word of that day in the push that carries this entry, after 26-5388's seed.
+- `tools/collect_verdict.py` counts litigation's missed runs from `litigation_receipt_due`, `status_checked_at` plus config's `status_refresh_hours`, and `RECEIPT_MISSED_MAX` reads 1 for litigation. The evidence line names the due time beside the receipt.
+- It was measured over the 494 scheduled runs from 08-13, when the 20h gate went in (87be6cd), to 12-17, against `data/cases.json`'s 369 snapshots since 08-10. Every run that started after the refresh came due moved the receipt, so the ruled count reads 0 on all 494. The old count read 4 once in health and 5 once, on 49904112277.
+- `tests/test_unit99_verdict.py` pins the threshold at 1, the firing run at even six-hour spacing (the run the old count fired on), the 12-16 bunching green with its five runs, and two failed refreshes after due red. The tests pin the gate at 20 hours and read the live config for its shape only. The dispatch test's dispatches move after the due time, where a dispatch could count.
+- The threshold's comment states its limit. A new docket's first resolve stamps `status_checked_at` too, so a seed bound between refresh passes starts a second refresh cohort. The receipt is a MAX and dates from the later cohort, so a stall in the earlier one reads up to a refresh period late, with the rotation check (R6) behind it until the refresh-only stamp lands. 26-5388's bind is the first such case: its seed went up after the 34 rows' pass of 22:05Z to 22:07Z on 2026-12-17.
 
 Corey RULED on 2026-12-17 that litigation's receipt reads a stamp only the refresh pass writes, so a new docket's first resolve can't split or move it. It's owed after the receipt fix, and the rotation check stays the backstop until it lands.
 

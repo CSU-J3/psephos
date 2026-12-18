@@ -527,7 +527,7 @@ def test_a_failed_earlier_step_is_red_on_its_own(live, job_status):
 
 
 def test_the_receipt_thresholds_are_the_measured_ones():
-    assert cv.RECEIPT_MISSED_MAX == {"legislation": 3, "litigation": 4, "state": 1}
+    assert cv.RECEIPT_MISSED_MAX == {"legislation": 3, "litigation": 1, "state": 1}
     assert cv.STATE_SLOT_FAR_EDGE_HOURS == 12
 
 
@@ -553,28 +553,99 @@ def test_legislation_receipt_fires_at_four_missed_runs_not_three(live, missed, f
     assert got == (expected if fires else [])
 
 
+@pytest.fixture
+def refresh20(monkeypatch):
+    """The refresh gate at 20 hours, config's value since 08-19, pinned here so no test
+    rides on the live file's row (the 2026-12-15 invariant)."""
+    monkeypatch.setattr(cv, "litigation_refresh_hours", lambda: 20)
+
+
+def test_the_refresh_gate_is_read_off_config_and_dates_the_receipt(refresh20):
+    assert cv.litigation_receipt_due("2026-12-16T02:30:59.822399+00:00") == \
+        "2026-12-16T22:30:59.822399+00:00"
+
+
+def test_the_live_refresh_gate_has_its_shape():
+    hours = config.load_sources()["litigation"].get("status_refresh_hours", 24)
+    assert isinstance(hours, (int, float)) and hours > 0
+
+
+def _lit_finding(receipt: str, n: int) -> list:
+    return [("litigation", "receipt stale",
+             f"cases.status_checked_at last moved {receipt}; its refresh came due "
+             f"{cv.litigation_receipt_due(receipt)}; {n} scheduled runs since without it")]
+
+
 @pytest.mark.parametrize("missed, fires", [(4, False), (5, True)])
-def test_litigation_receipt_fires_at_five_missed_runs_not_four(live, missed, fires):
+def test_litigation_receipt_fires_where_the_old_count_did_at_even_spacing(live, refresh20,
+                                                                         missed, fires):
+    """Runs every six hours: the refresh comes due at +20h, the runs at +24h and +30h are
+    the first and second after it, and the second is the run "more than 4" since the
+    receipt went red on (Corey, 2026-12-17: the sensitivity holds)."""
     receipt = datetime(2026, 9, 27, 0, 30, tzinfo=UTC)
     _case(live, "72347022", "terminated", receipt.isoformat())
     started = _missed_runs(live, receipt, missed)
     got = cv.receipt_findings(live, started, "17 0 * * *", NOW)
-    expected = [("litigation", "receipt stale",
-                 f"cases.status_checked_at last moved {receipt.isoformat()}; "
-                 f"{missed} scheduled runs since without it")]
-    assert got == (expected if fires else [])
+    assert got == (_lit_finding(receipt.isoformat(), 2) if fires else [])
 
 
-def test_dispatches_and_this_runs_earlier_attempt_are_not_missed_slots(live):
+# 2026-12-16, as the runs table and Turso held it: the 20h refresh pass at 02:30:59Z, then
+# the scheduled runs GitHub fired 8 to 18 hours late as it caught up on the 12-15 slots.
+BUNCHED_RECEIPT = "2026-12-16T02:30:59.822399+00:00"
+BUNCHED_RUNS = [("49730487952", "17 12 * * *", "2026-12-16T05:56:11+00:00"),
+                ("49753715530", "17 18 * * *", "2026-12-16T08:29:09+00:00"),
+                ("49789156431", "17 0 * * *", "2026-12-16T11:46:29+00:00"),
+                ("49854908483", "17 6 * * *", "2026-12-16T17:07:19+00:00")]
+BUNCHED_RED = ("49904112277", "17 12 * * *", "2026-12-16T21:02:41+00:00")
+
+
+def test_the_12_16_bunching_reads_green(live, refresh20):
+    """Five scheduled runs inside one 20-hour refresh gap: 49904112277 went red on them
+    under the old count, with litigation reaching CourtListener on every one."""
+    _case(live, "72347022", "pending", BUNCHED_RECEIPT)
+    for rid, slot, started in BUNCHED_RUNS:
+        _run(live, rid, started, slot)
+    live.commit()
+    rid, slot, started = BUNCHED_RED
+    assert cv.runs_after(live, BUNCHED_RECEIPT, rid) + 1 == 5        # the old count: red
+    assert cv.receipt_findings(live, started, slot, NOW, this_run=rid) == []
+    # The next run, 49936829476 at 23:58:58Z, started 1h28m after the refresh came due.
+    # It refreshed the 34 pending rows; had it not, it would be the first miss, and quiet.
+    _run(live, rid, started, slot)
+    live.commit()
+    assert cv.missed_slots(live, cv.litigation_receipt_due(BUNCHED_RECEIPT),
+                           "2026-12-16T23:58:58+00:00", None, "17 18 * * *",
+                           "49936829476") == 1
+    assert cv.receipt_findings(live, "2026-12-16T23:58:58+00:00", "17 18 * * *", NOW,
+                               this_run="49936829476") == []
+
+
+def test_two_failed_refreshes_after_due_turn_it_red(live, refresh20):
+    """The receipt unmoved by the first run after the refresh came due is one miss; by the
+    second, the lane is red, whatever the spacing."""
+    receipt = "2026-12-20T03:00:00+00:00"
+    _case(live, "72347022", "pending", receipt)
+    _run(live, "before-due", "2026-12-20T21:00:00+00:00")        # 18h on: not due, no miss
+    _run(live, "first-after-due", "2026-12-20T23:10:00+00:00")   # due 23:00: miss 1
+    live.commit()
+    assert cv.receipt_findings(live, "2026-12-20T23:10:00+00:00", "17 18 * * *", NOW,
+                               this_run="first-after-due") == []
+    assert cv.receipt_findings(live, "2026-12-21T01:40:00+00:00", "17 0 * * *",
+                               NOW) == _lit_finding(receipt, 2)
+
+
+def test_dispatches_and_this_runs_earlier_attempt_are_not_missed_slots(live, refresh20):
     """R9 counts missed EXPECTED slots. A dispatch is not one, from any branch, and the
     heartbeat's row for this run's first attempt is this run, not an earlier slot. The
     review's case: litigation's receipt is a day old by design, so two dispatches inside
-    it read 5 and went red on a healthy channel."""
+    it read 5 and went red on a healthy channel. Since 2026-12-17 the count starts when
+    the refresh comes due (+20h), so the dispatches here sit after it."""
     receipt = datetime(2026, 9, 27, 0, 30, tzinfo=UTC)
     _case(live, "72347022", "pending", receipt.isoformat())
     started = _missed_runs(live, receipt, 4)               # three scheduled runs, then this
-    _run(live, "a-dispatch", (receipt + timedelta(hours=7)).isoformat(), slot="dispatch")
-    _run(live, "another", (receipt + timedelta(hours=8)).isoformat(), slot="dispatch")
+    _run(live, "a-dispatch", (receipt + timedelta(hours=21)).isoformat(), slot="dispatch")
+    _run(live, "another", (receipt + timedelta(hours=21, minutes=30)).isoformat(),
+         slot="dispatch")
     _run(live, "4242", (receipt + timedelta(hours=23)).isoformat())  # attempt 1 of this run
     live.commit()
     assert cv.receipt_findings(live, started, "17 0 * * *", NOW, this_run="4242") == []
