@@ -19778,9 +19778,9 @@
     "date_terminated": null,
     "defendant": "State of Oregon, et al.",
     "docket_number": "26-1231",
-    "entry_count": 83,
+    "entry_count": 84,
     "filed_at": "2026-03-03T00:00:00",
-    "latest_entry_at": "2026-08-19T00:00:00",
+    "latest_entry_at": "2026-12-17T00:00:00",
     "plaintiff": "United States of America",
     "source_url": "https://www.courtlistener.com/docket/72356772/united-states-of-america-v-state-of-oregon-et-al/",
     "state": "Oregon",
@@ -19947,6 +19947,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/72356772/71/united-states-of-america-v-state-of-oregon-et-al/",
         "title": "United States v. Oregon: TEXT CLERK ORDER. The motion for judicial notice (DE 66) is granted. [Entered: 05/13/2026 11:53 AM]"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 190953,
+        "kind": "item",
+        "occurred_at": "2026-12-17T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/72356772/84/united-states-of-america-v-state-of-oregon-et-al/",
+        "title": "United States v. Oregon: MOTION to Withdraw as Counsel filed by Andrew Braniff for Appellant United States of America. [Entered: 12/17/2026 11:08 AM]"
       }
     ]
   },
@@ -30966,7 +30976,7 @@
     "date_terminated": null,
     "defendant": "Kris Warner",
     "docket_number": "26-2262",
-    "entry_count": 30,
+    "entry_count": 36,
     "entry_moves": [
       {
         "entries": [
@@ -30987,7 +30997,7 @@
       }
     ],
     "filed_at": null,
-    "latest_entry_at": "2026-12-11T00:00:00",
+    "latest_entry_at": "2026-12-14T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/74793201/united-states-v-kris-warner/",
     "state": "West Virginia",
@@ -31034,6 +31044,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/74793201/28/united-states-v-kris-warner/",
         "title": "United States v. West Virginia: ORDER filed granting filing of amicus curiae brief (Lawyers' Committee for Civil Rights Under Law, National Urban League, League of United Latin American Citizens, and Asian Law Ca"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 190962,
+        "kind": "item",
+        "occurred_at": "2026-12-14T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74793201/34/united-states-v-kris-warner/",
+        "title": "United States v. West Virginia: BRIEF by US. Type of Brief: REPLY. . Do any cases pending in this court or the Supreme Court of the United States raise similar issues? YES. Response: U.S. v. DeMarinis (No. 26-187"
       }
     ]
   },

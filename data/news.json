@@ -16388,5 +16388,25 @@
     "source_id": "votebeat",
     "source_url": "https://www.votebeat.org/arizona/2026/12/18/mark-finchem-efi-elly-eagle-ai-maricopa-county-recorder",
     "title": "Emails show state Sen. Mark Finchem used official resources to push conservative voter list maintenance tool"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 191147,
+    "kind": "item",
+    "occurred_at": "2026-12-18T15:14:17+00:00",
+    "source_id": "bolts",
+    "source_url": "https://boltsmag.org/arizona-prison-water-perryville",
+    "title": "Complaints of Unsafe Water Fall into a Regulatory Black Hole at Some Arizona Prisons"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 191146,
+    "kind": "item",
+    "occurred_at": "2026-12-18T17:25:13+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/michigan-lawmakers-voted-to-hold-earlier-primaries-thats-a-win-for-student-voters",
+    "title": "Michigan lawmakers voted to hold earlier primaries. That’s a win for student voters"
   }
 ]
