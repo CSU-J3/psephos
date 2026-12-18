@@ -31136,5 +31136,55 @@
         "title": "United States v. Georgia: CIVIL APPEAL DOCKETED. Notice of appeal filed by Appellant USA on 10/30/2026. Fee Status: Fee Not Required. See attached docketing notice for important information, including deadl"
       }
     ]
+  },
+  {
+    "caption": "DSCC v. Donald Trump",
+    "case_id": "75137677",
+    "category": "executive-order",
+    "court": "D.C. Circuit",
+    "date_terminated": null,
+    "defendant": "Donald Trump",
+    "docket_number": "26-5388",
+    "entry_count": 4,
+    "filed_at": "2026-11-18T00:00:00",
+    "latest_entry_at": "2026-11-18T00:00:00",
+    "plaintiff": "DSCC",
+    "source_url": "https://www.courtlistener.com/docket/75137677/dscc-v-donald-trump/",
+    "state": null,
+    "status": "pending",
+    "status_checked_at": "2026-12-18T05:35:10.830703+00:00",
+    "superseded_by": null,
+    "timeline": [
+      {
+        "channel": "litigation",
+        "grade": "B2",
+        "id": 190389,
+        "kind": "item",
+        "occurred_at": "2026-11-18T00:00:00",
+        "source_id": "seed-cases",
+        "source_url": "https://www.courtlistener.com/docket/75137677/dscc-v-donald-trump/",
+        "title": "DSCC v. Trump (D.C. Cir.) — executive-order"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 190390,
+        "kind": "item",
+        "occurred_at": "2026-11-18T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/75137677/01208909302/dscc-v-donald-trump/",
+        "title": "DSCC v. Trump (D.C. Cir.): NOTICE OF APPEAL [2203957] seeking review of a decision by the U.S. District Court in 1:26-cv-01114-CJN filed by State of Alabama, State of Florida, State of Indiana, State of Kans"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 190391,
+        "kind": "item",
+        "occurred_at": "2026-11-18T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/75137677/01208909317/dscc-v-donald-trump/",
+        "title": "DSCC v. Trump (D.C. Cir.): CLERK'S ORDER [2203963] filed directing party to file initial submissions: APPELLANT docketing statement due 12/18/2026. APPELLANT certificate as to parties due 12/18/2026. APPELLA"
+      }
+    ]
   }
 ]

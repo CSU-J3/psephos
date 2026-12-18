@@ -521,6 +521,16 @@
   },
   {
     "channel": "news",
+    "grade": "C3",
+    "id": 190614,
+    "kind": "item",
+    "occurred_at": "2026-04-15T07:00:00+00:00",
+    "source_id": "google-news",
+    "source_url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQSy1oS2R6eWUtV0ZGR21qSk5yUFRDcjh1dnN4eC16V095LXVpb2g5cGhlMzlLeHJvbDVUUUViU3o5N2tsTmZLWnRUTnJDRVFaSzk5ZU1GTTNscm9lR2ZMaTlxc3l2TlpXcU0zSGtlTU9rNVRlMHlxd1pZVExmYnlkT281Ul80NmtVWkszRTczcEt2bVBaSTZfQ0tua19EbEpZcENuOU1oYVRXY3VlSmI5cUxROU0?oc=5",
+    "title": "‘ERIC under the Feds’: Concern over plan for voter-data sharing network run by Washington - Democracy Docket"
+  },
+  {
+    "channel": "news",
     "grade": "B2",
     "id": 330,
     "kind": "item",
@@ -16358,5 +16368,15 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/ex-congressman-leading-trump-dojs-2020-election-fraud-investigation-abruptly-resigns",
     "title": "Ex-congressman leading Trump DOJ’s 2020 election fraud investigation abruptly resigns"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 190608,
+    "kind": "item",
+    "occurred_at": "2026-12-17T22:33:59+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/georgia-supreme-court-says-fulton-county-can-reject-conspiracy-theorists-picked-for-election-board",
+    "title": "Georgia Supreme Court says Fulton County can reject conspiracy theorists picked for election board"
   }
 ]
