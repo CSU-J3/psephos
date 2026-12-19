@@ -19567,7 +19567,7 @@
     "date_terminated": null,
     "defendant": "Weber, et al.",
     "docket_number": "26-1232",
-    "entry_count": 122,
+    "entry_count": 123,
     "entry_moves": [
       {
         "kind": "merge",
@@ -19580,7 +19580,7 @@
       }
     ],
     "filed_at": "2026-03-03T00:00:00",
-    "latest_entry_at": "2026-10-12T00:00:00",
+    "latest_entry_at": "2026-12-17T00:00:00",
     "plaintiff": "United States of America",
     "source_url": "https://www.courtlistener.com/docket/72356732/united-states-of-america-v-weber-et-al/",
     "state": "California",
@@ -19767,6 +19767,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/72356732/105/united-states-of-america-v-weber-et-al/",
         "title": "United States v. California: TEXT CLERK ORDER. The motion for judicial notice (DE 98) is granted. [Entered: 05/13/2026 11:51 AM]"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 191644,
+        "kind": "item",
+        "occurred_at": "2026-12-17T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/72356732/123/united-states-of-america-v-weber-et-al/",
+        "title": "United States v. California: MOTION to Withdraw as Counsel filed by Andrew Braniff for Appellant United States of America. [Entered: 12/17/2026 11:05 AM]"
       }
     ]
   },
@@ -26553,7 +26563,7 @@
     "date_terminated": null,
     "defendant": "DHS",
     "docket_number": "26-5243",
-    "entry_count": 47,
+    "entry_count": 49,
     "entry_moves": [
       {
         "entries": [
@@ -26591,7 +26601,7 @@
       }
     ],
     "filed_at": "2026-06-29T00:00:00",
-    "latest_entry_at": "2026-12-16T00:00:00",
+    "latest_entry_at": "2026-12-18T00:00:00",
     "plaintiff": "League of Women Voters",
     "source_url": "https://www.courtlistener.com/docket/73544809/league-of-women-voters-v-dhs/",
     "state": null,
@@ -26768,6 +26778,26 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73544809/01208895636/1/league-of-women-voters-v-dhs/",
         "title": "League of Women Voters v. U.S. Department of Homeland Security (D.C. Cir.): PER CURIAM ORDER [2196911] filed ORDERED that the following briefing schedule and format will apply in this case: Federal Appellants’ Brief due 11/06/2026. Joint Appendix due 11/06"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 191388,
+        "kind": "item",
+        "occurred_at": "2026-12-18T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73544809/1208919839/league-of-women-voters-v-dhs/",
+        "title": "League of Women Voters v. U.S. Department of Homeland Security (D.C. Cir.): MOTION [2209273] to dismiss case as moot, to vacate, to remand case filed by League of Women Voters, League of Women Voters of Louisiana, League of Women Voters of Louisiana Educat"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 191389,
+        "kind": "item",
+        "occurred_at": "2026-12-18T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73544809/1208919842/league-of-women-voters-v-dhs/",
+        "title": "League of Women Voters v. U.S. Department of Homeland Security (D.C. Cir.): CONSENT MOTION [2209274] to suspend briefing schedule filed by League of Women Voters, League of Women Voters of Louisiana, League of Women Voters of Louisiana Education Fund, Leag"
       }
     ]
   },
@@ -31172,7 +31202,7 @@
     "source_url": "https://www.courtlistener.com/docket/75137677/dscc-v-donald-trump/",
     "state": null,
     "status": "pending",
-    "status_checked_at": "2026-12-18T05:35:10.830703+00:00",
+    "status_checked_at": "2026-12-19T05:28:23.644900+00:00",
     "superseded_by": null,
     "timeline": [
       {

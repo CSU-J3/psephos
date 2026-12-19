@@ -48414,5 +48414,29 @@
     ],
     "title": "Early voting; address; driver licenses",
     "url": "https://legiscan.com/AZ/bill/SB1066/2027"
+  },
+  {
+    "bill_number": "HB1558",
+    "is_vehicle": false,
+    "last_action": "Filed",
+    "last_action_at": "2026-12-18T00:00:00",
+    "session": "90th Legislature Regular Session",
+    "state": "TX",
+    "state_bill_id": "2170623",
+    "status": "1",
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 191860,
+        "kind": "item",
+        "occurred_at": "2026-12-18T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/TX/bill/HB1558/2027",
+        "title": "TX HB1558: Filed"
+      }
+    ],
+    "title": "Relating to electronic voter registration.",
+    "url": "https://legiscan.com/TX/bill/HB1558/2027"
   }
 ]

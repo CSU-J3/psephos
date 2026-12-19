@@ -16428,5 +16428,35 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/georgia-court-hears-conservative-attempt-to-strip-democrat-of-midterm-win-with-statehouse-control-at-stake",
     "title": "Georgia court hears conservative attempt to strip Democrat of midterm win with statehouse control at stake"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 191621,
+    "kind": "item",
+    "occurred_at": "2026-12-18T21:53:42+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/in-more-callais-fallout-appeals-court-tosses-out-georgia-gerrymander-challenge",
+    "title": "In more Callais fallout, appeals court tosses out Georgia gerrymander challenge"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 191620,
+    "kind": "item",
+    "occurred_at": "2026-12-18T22:14:34+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/rnc-questions-why-americans-abroad-would-want-to-vote-during-new-jersey-court-hearing",
+    "title": "RNC questions why Americans abroad would want to vote during New Jersey court hearing"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 191619,
+    "kind": "item",
+    "occurred_at": "2026-12-19T00:17:06+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/missouri-voting-advocates-ask-supreme-court-to-erase-8th-circuit-ruling-after-voters-kill-gop-map",
+    "title": "Missouri voting advocates ask Supreme Court to erase 8th Circuit ruling after voters kill GOP map"
   }
 ]
