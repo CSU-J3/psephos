@@ -472,3 +472,18 @@ CREATE TABLE IF NOT EXISTS channel_runs (
     PRIMARY KEY (run_id, channel, class)
 );
 CREATE INDEX IF NOT EXISTS idx_channel_runs_channel ON channel_runs(channel, class, written_at);
+
+-- bill_actions' key reads a NULL action_at as one value (Corey, 2026-12-14). The table's
+-- UNIQUE reads every NULL as distinct, so an undated action wrote a fresh row on every
+-- run while its item landed once. This index makes a second undated copy of
+-- (bill_id, action_text) conflict, so INSERT OR IGNORE drops it and the items gate
+-- (changes()) stays shut. init_db creates it on a database that predates it too.
+--
+-- KEEP IT THE FILE'S LAST STATEMENT. It is the one CREATE here that can fail on data:
+-- undated twins already held. Locally init_db raises on that. On Turso, libsql's
+-- executescript drops a failing statement's error and skips every statement after it,
+-- so init_db returns and the run goes green. Last, a failure leaves only this index
+-- unapplied, and a read of Turso's sqlite_master is what shows it landed. Turso held 85
+-- bill_actions rows, 0 with a NULL action_at, on 2026-12-18.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_bill_actions_undated
+    ON bill_actions(bill_id, action_text) WHERE action_at IS NULL;

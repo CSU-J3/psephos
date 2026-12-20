@@ -529,24 +529,139 @@ def test_every_statement_write_bill_batches_is_idempotent(monkeypatch):
 
 
 UNDATED = {**FETCHED, "actions": [{"text": "Hearing."}, {"text": "Hearing."}]}
+UNDATED_INDEX = "uq_bill_actions_undated"
 
 
-def test_undated_twins_write_two_actions_and_one_item_through_both_paths(tmp_path, remote):
-    """A NULL action_at never matches bill_actions' UNIQUE key, so each undated copy is a new
-    action and opens the gate, and only the items insert's OR IGNORE keeps the second copy's
-    item, the same content_hash, from refusing the whole batch. As before the batch."""
+def test_undated_twins_write_one_action_and_one_item_through_both_paths(tmp_path, remote):
+    """The key reads a NULL action_at as one value (Corey, 2026-12-14): the second undated
+    copy conflicts on the undated index, its INSERT OR IGNORE drops it, and the gate keeps
+    its item out. A second run writes nothing on either path. Before the index each copy
+    was a new action, and every run wrote another."""
     local_path, remote_path = tmp_path / "local.db", tmp_path / "remote-undated.db"
     _fresh(local_path)
     _fresh(remote_path)
     conn = db.connect(str(local_path))
-    want = {"new_actions": 2, "new_items": 1, "new_relations": 2}
+    want = {"new_actions": 1, "new_items": 1, "new_relations": 2}
+    again = {"new_actions": 0, "new_items": 0, "new_relations": 0}
     assert _write(conn, UNDATED) == want
+    assert _write(conn, UNDATED) == again
     conn.close()
     rconn, server, _ = remote()
     server.path = str(remote_path)
     assert _write(rconn, UNDATED) == want
+    assert _write(rconn, UNDATED) == again
     for table, sql in TABLES.items():
         assert _rows(remote_path, sql) == _rows(local_path, sql), table
+    assert _rows(local_path, "SELECT COUNT(*) FROM bill_actions WHERE action_at IS NULL") \
+        == [(1,)]
+
+
+def test_the_undated_index_leaves_dated_actions_and_other_texts_alone(tmp_path):
+    """Only an undated copy of the same text on the same bill conflicts: a dated action
+    with that text, and an undated action with another text, are each their own action."""
+    path = tmp_path / "local.db"
+    _fresh(path)
+    conn = db.connect(str(path))
+    fetched = {**FETCHED, "actions": [
+        {"text": "Hearing."},
+        {"text": "Hearing.", "actionDate": "2026-01-05"},
+        {"text": "Hearing.", "actionDate": "2026-01-06"},
+        {"text": "Markup."},
+    ]}
+    assert _write(conn, fetched) == {"new_actions": 4, "new_items": 4, "new_relations": 2}
+    assert _write(conn, fetched) == {"new_actions": 0, "new_items": 0, "new_relations": 0}
+    conn.close()
+
+
+def test_the_same_undated_text_on_two_bills_is_two_actions(tmp_path):
+    """The undated key carries bill_id: H.R. 22's undated "Hearing." is its own action
+    beside S. 1383's."""
+    path = tmp_path / "local.db"
+    _fresh(path)
+    conn = db.connect(str(path))
+    other = {"bill_id": "hr22-119", "congress": 119, "type": "hr", "number": 22}
+    for entry in (ENTRY, other):
+        counts = leg.write_bill(conn, entry, UNDATED, "A", "1", VEHICLES, WATCH)
+        assert (counts["new_actions"], counts["new_items"]) == (1, 1), entry["bill_id"]
+    conn.close()
+    assert _rows(path, "SELECT bill_id FROM bill_actions WHERE action_at IS NULL "
+                       "ORDER BY bill_id") == [("hr22-119",), ("s1383-119",)]
+
+
+def _drop_undated_index(path) -> None:
+    """The database as it stood before the index: schema.sql's tables, no undated index."""
+    with sqlite3.connect(path) as c:
+        c.execute(f"DROP INDEX {UNDATED_INDEX}")
+
+
+def _has_undated_index(path) -> bool:
+    with sqlite3.connect(path) as c:
+        return c.execute("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = ?",
+                         (UNDATED_INDEX,)).fetchone() is not None
+
+
+def test_init_db_adds_the_undated_index_to_a_database_that_predates_it(tmp_path):
+    """Every collector runs init_db first, so the scheduled run after the push creates the
+    index on Turso's existing table, and from then on an undated twin is dropped."""
+    path = tmp_path / "old.db"
+    _fresh(path)
+    _drop_undated_index(path)
+    assert not _has_undated_index(path)
+    db.init_db(str(path))
+    assert _has_undated_index(path)
+    conn = db.connect(str(path))
+    assert _write(conn, UNDATED)["new_actions"] == 1
+    conn.close()
+
+
+def test_init_db_refuses_a_database_already_holding_undated_twins(tmp_path):
+    """Locally the CREATE fails on undated twins already held, and init_db with it. On Turso
+    the same failure is silent (the libsql test below), so the push reads Turso's NULL
+    action_at count first, 0 of 85 on 2026-12-18, and the run after reads sqlite_master."""
+    path = tmp_path / "old-twins.db"
+    _fresh(path)
+    _drop_undated_index(path)
+    conn = db.connect(str(path))
+    assert _write(conn, UNDATED)["new_actions"] == 2
+    conn.close()
+    with pytest.raises(sqlite3.IntegrityError):
+        db.init_db(str(path))
+    assert not _has_undated_index(path)
+
+
+def test_libsql_executescript_drops_a_failing_statement_and_skips_the_rest(tmp_path):
+    """Why the undated index sits last in schema.sql: init_db's Turso branch runs the schema
+    through libsql's executescript, which returns without raising when a statement fails
+    and runs none of the statements after it. A statement placed after the index would go
+    unapplied, silently, on a database holding undated twins. This pins libsql's behaviour
+    on a local file; a libsql that raises here changes the placement's reason."""
+    libsql = pytest.importorskip("libsql")
+    path = str(tmp_path / "twins.db")
+    with sqlite3.connect(path) as c:
+        c.execute("CREATE TABLE bill_actions (bill_id TEXT, action_at TEXT, action_text TEXT, "
+                  "UNIQUE(bill_id, action_at, action_text))")
+        c.executemany("INSERT INTO bill_actions VALUES (?, NULL, ?)",
+                      [("s1383-119", "Hearing.")] * 2)
+    raw = libsql.connect(path)
+    raw.executescript("CREATE TABLE before_t (x);\n"
+                      f"CREATE UNIQUE INDEX {UNDATED_INDEX} ON bill_actions(bill_id, action_text)"
+                      " WHERE action_at IS NULL;\n"
+                      "CREATE TABLE after_t (x);\n")
+    raw.commit()
+    raw.close()
+    with sqlite3.connect(path) as c:
+        names = {r[0] for r in c.execute("SELECT name FROM sqlite_master")}
+    assert "before_t" in names
+    assert UNDATED_INDEX not in names and "after_t" not in names
+
+
+def test_the_undated_index_is_schema_sqls_last_statement():
+    """Its shape, read off the live file: nothing follows the undated index, so its one
+    failure mode on Turso skips nothing else (the test above)."""
+    text = (REPO / "schema.sql").read_text(encoding="utf-8")
+    body = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("--"))
+    statements = [s.strip() for s in body.split(";") if s.strip()]
+    assert statements[-1].startswith(f"CREATE UNIQUE INDEX IF NOT EXISTS {UNDATED_INDEX}")
 
 
 def test_write_bill_writes_the_same_rows_through_the_pipeline_as_locally(tmp_path, remote,

@@ -679,8 +679,9 @@ def insert_ignore_sql(table: str, row: dict, after_change: bool = False) -> tupl
 def insert_ignore(conn, table: str, row: dict) -> bool:
     """INSERT OR IGNORE; return True if a new row was added.
 
-    Relies on the table's UNIQUE constraint to drop duplicates, which is how
-    bill_actions, bill_relations, and items stay idempotent across runs.
+    Relies on the table's UNIQUE constraints and unique indexes to drop duplicates,
+    which is how bill_actions, bill_relations, and items stay idempotent across runs.
+    bill_actions' undated rows conflict on `uq_bill_actions_undated` (schema.sql).
     """
     _require_writable(conn, f"insert into {table}")
     cur = conn.execute(*insert_ignore_sql(table, row))
