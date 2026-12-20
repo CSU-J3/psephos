@@ -232,7 +232,14 @@
 # at its first reading, so the reading runs through id 0: every order-like row its first
 # collect writes flags, the notice of appeal among them, and takes its verdict at the next
 # reading. Check 4 counts it pending until it binds, and no later than
-# `record_instruments_due`. Before it the D.D.C. docket was the one instrument the flags
+# `record_instruments_due`. It BOUND 2026-12-18 (collect 50232689427, data commit 181baaa),
+# four rows, 94356 to 94359, the four entries read by id. The audit of 12-18 flagged
+# 94356, the notice of appeal, and Corey ruled it noise on 2026-12-17, a SEEDING ARTIFACT:
+# the States' appeal has been in this gate's record since the 12-11 D0, as 93808, the
+# same notice on the D.D.C. docket, carrying `operative`. Its reading moved to 94359 on
+# 2026-12-20. The widened test's period bar leaves out a flag on an entry filed before
+# its docket's listing once that exclusion is built (Corey, 2026-12-17, owed), and
+# counts this verdict until then. Before it the D.D.C. docket was the one instrument the flags
 # read, and it is slow on appellate rulings: in 26-5193 it carried the D.C. Circuit's Jul 28
 # judgment only as the Sep 18 mandate (ECF 198).
 #
@@ -312,9 +319,11 @@
         93905: duplicate
         93907: duplicate
     - docket: "75137677"
-      read_on: 2026-12-17
-      through_entry_id: 0
+      read_on: 2026-12-20
+      through_entry_id: 94359
       through_entry_at: 2026-11-18
+      verdicts:
+        94356: noise    # a seeding artifact (Corey, 2026-12-17): 93808 above, the same notice
   renders_as: "The Postal Service is preliminarily enjoined from implementing and enforcing the ballot-mail rule it issued on Aug 21 at EO 14399's direction, in full and with no end date, by a D.D.C. order of Sep 13"
 
 # 14 DAYS, NOT THE B2 DEFAULT OF 90, FROM 2026-09-13 TO 09-26, set while 26A305 was
