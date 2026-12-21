@@ -545,7 +545,11 @@ class LegiScanError(RuntimeError):
         message = alert.get("message") if isinstance(alert, dict) else alert
         self.alert_message = str(message or "")
         self.body = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
-        super().__init__(f"LegiScan {op} status={data.get('status')}: {message}")
+        # The message on one line, the server's text escaped (Corey, 2026-12-21);
+        # `alert_message` keeps the alert raw for the classifiers, and `body` the payload
+        # as JSON.
+        super().__init__(common.escape_controls(
+            f"LegiScan {op} status={data.get('status')}: {message}"))
 
 
 def names_allowance_limit(text: str) -> bool:

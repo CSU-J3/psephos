@@ -213,7 +213,10 @@ def _fetch_page(url: str, params: dict | None, headers: dict,
             return data
         time.sleep(PAGE_THROTTLE * (attempt + 1) + 1)
     if data.get("next"):
-        raise RuntimeError(f"persistent empty pages from {url} (rate-limited?)")
+        # `url` is CourtListener's own `next` past the first page, so it goes on the one
+        # line escaped (Corey, 2026-12-21).
+        raise RuntimeError(f"persistent empty pages from {common.escape_controls(url)} "
+                           f"(rate-limited?)")
     return data
 
 

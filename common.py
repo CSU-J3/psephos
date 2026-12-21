@@ -10,6 +10,7 @@ import hashlib
 import re
 import sys
 import time
+import unicodedata
 from collections.abc import Callable
 from datetime import datetime, timezone
 
@@ -46,6 +47,14 @@ class HttpError(RuntimeError):
     needed (`{"detail":"Unknown filter parameters are not allowed.",
     "unknown_params":["case_name__icontains"]}`), and losing it cost four
     requests and a second session to recover.
+
+    THE MESSAGE CARRIES THE BODY ON ONE LINE, `.body` THE RAW TEXT (Corey, 2026-12-21). A
+    traceback prints a message's lines at the start of the log's, so a body's newline put
+    the server's next line where the runner reads a workflow command. The message goes
+    through `escape_controls` whole, the body's first 500 characters and the URL with it,
+    since a cursor walk fetches the URL the server handed back (litigation's `next`,
+    executive's `next_page_url`); anything that classifies on the body reads `.body`, the
+    response's text as it came.
     """
 
     def __init__(self, status_code: int, url: str, body: str = ""):
@@ -53,7 +62,7 @@ class HttpError(RuntimeError):
         self.url = url
         self.body = body
         detail = f": {body[:500]}" if body else ""
-        super().__init__(f"HTTP {status_code} for {url}{detail}")
+        super().__init__(escape_controls(f"HTTP {status_code} for {url}{detail}"))
 
 
 class RateBudgetExhausted(Exception):
@@ -86,6 +95,35 @@ class RetriesExhausted(RuntimeError):
         self.status = status
         self.body = body
         super().__init__(message)
+
+
+def escape_controls(text: str) -> str:
+    """Server text as one line: every control character (Unicode Cc, the C0 set, DEL and
+    the C1 set, newline and carriage return among them), every format character (Cf, the
+    bidi overrides and the zero-width marks) and the line and paragraph separators (Zl and
+    Zp, U+2028 and U+2029) as its Python escape, `\\n`, `\\x1b`, `\\u202e`, `\\u2028`,
+    and every other character as it came.
+
+    SERVER TEXT PSEPHOS PRINTS GOES ON ONE LINE (Corey, 2026-12-21). The runner splits a
+    step's output at `\\n`, `\\r` and `\\r\\n` (StreamReader.ReadLine) and reads a line
+    that opens with `::`, after leading whitespace, as a workflow command: `::error::` makes
+    an annotation and `::add-mask::` hides text from the rest of the log. A server's body
+    with a newline in it could start such a line. Escaped, the body stays on the line
+    psephos opened, behind psephos's own words. ESC and BEL restyle the Actions log viewer or
+    set a local terminal's title, and U+202E reverses the rest of the line (the review of
+    tracker_uw's log line, 2026-12-13). Each one prints as its escape, so the line still
+    shows what the server sent (Corey, 2026-12-13). A backslash prints as itself, so a body
+    holding the two characters `\\n` reads the same as one holding a newline.
+
+    Zl AND Zp TOO (Corey, 2026-12-21). The runner doesn't break a line at U+2028 or U+2029,
+    but Python's `splitlines` breaks at both, and the Verdict's `last_line` splits a part's
+    log with it, so a body holding one could hand the Verdict a forged last line.
+
+    Here, beside the HTTP helpers whose bodies it escapes, since run_signals imports this
+    module and this module imports nothing of psephos's; run_signals takes it from here."""
+    return "".join(ch.encode("unicode_escape").decode("ascii")
+                   if unicodedata.category(ch) in ("Cc", "Cf", "Zl", "Zp") else ch
+                   for ch in text)
 
 
 def _get(
@@ -212,13 +250,16 @@ def _get(
     # cap that may present as a 429, so the log as written cannot separate "upstream
     # had a bad night" from "we are out of quota for the month", and "transient"
     # becomes a verdict on persistence with the cause never measured.
-    # Same shape as HttpError's (status, then body at 500 chars); the prefix is
-    # unchanged, so the new material is strictly appended.
+    # Same shape as HttpError's (status, then body at 500 chars); the prefix's words are
+    # unchanged, so the new material is strictly appended. The URL and the body go on the
+    # one line escaped (Corey, 2026-12-21), and `.body` keeps the raw text for state.py's
+    # classifiers.
     detail = ""
     if last_status is not None:
-        detail = f" (last: HTTP {last_status}{f': {last_body[:500]}' if last_body else ''})"
+        body = f": {escape_controls(last_body[:500])}" if last_body else ""
+        detail = f" (last: HTTP {last_status}{body})"
     raise RetriesExhausted(
-        f"GET failed after {MAX_RETRIES} attempts: {url}{detail}",
+        f"GET failed after {MAX_RETRIES} attempts: {escape_controls(url)}{detail}",
         last_status, last_body if last_status is not None else "") from last_exc
 
 
@@ -291,6 +332,11 @@ def _log_429(url: str, resp: requests.Response, sent: dict | None = None) -> Non
     collector's stdout is block-buffered under the cron and flushes at process
     exit, which is what made per-request timing unrecoverable from the logs.
 
+    The body and the URL print on their lines, escaped (`escape_controls`, Corey
+    2026-12-21), so no line of the server's can open a workflow command; the headers print
+    as a dict's repr, which escapes them already. RateBudgetExhausted and RetriesExhausted carry the raw body
+    for the classifiers.
+
     Pure logging: no return value, no control flow, nothing classified here."""
     secret = (sent or {}).get("Authorization")
 
@@ -299,8 +345,8 @@ def _log_429(url: str, resp: requests.Response, sent: dict | None = None) -> Non
 
     safe = {k: ("<redacted>" if k.lower() == "authorization" else scrub(v))
             for k, v in resp.headers.items()}
-    print(f"  429 from {url}\n    headers: {safe}\n    body: {scrub(resp.text)}",
-          file=sys.stderr)
+    print(f"  429 from {escape_controls(url)}\n    headers: {safe}\n"
+          f"    body: {escape_controls(scrub(resp.text))}", file=sys.stderr)
 
 
 # The scope units a throttle body can name, split by whether their window can

@@ -260,9 +260,9 @@ def test_markup_the_parser_rejects_is_a_miss_with_its_title_unreadable(monkeypat
 
 
 def test_a_miss_then_an_error_status_names_each_on_its_own_line(capsys):
-    """An HttpError's message ends in the reply's body. Each miss prints one line, and the
-    error status's line carries the body's first line alone, so no line of the page's,
-    `</html>` among them, reaches the log as a line of its own."""
+    """An HttpError's message ends in the reply's body, escaped onto its one line (Corey,
+    2026-12-21). Each miss prints one line, so no line of the page's, `</html>` among them,
+    reaches the log as a line of its own."""
     import common
     page = "<!DOCTYPE html>\n<html lang=\"en-US\">\n<head><title>Just a moment...</title>\n</html>"
     forbidden = common.HttpError(403, "https://tracker.example/doj", page)
@@ -271,11 +271,12 @@ def test_a_miss_then_an_error_status_names_each_on_its_own_line(capsys):
     rows, miss = t.fetch_rows("https://tracker.example/doj", get=get, sleep=slept.append)
     assert rows == []
     assert miss == ("tracker_uw: attempt 2 of 2 raised HttpError: HTTP 403 for "
-                    "https://tracker.example/doj: <!DOCTYPE html>")
+                    "https://tracker.example/doj: <!DOCTYPE html>\\n<html lang=\"en-US\">\\n"
+                    "<head><title>Just a moment...</title>\\n</html>")
     assert slept == [t.RETRY_DELAY_S] and len(calls) == 2
     err = capsys.readouterr().err
     assert _attempt_lines(err)[1] == miss and len(_attempt_lines(err)) == 2
-    assert "</html>" not in err
+    assert [line for line in err.splitlines() if "</html>" in line] == [miss]
 
 
 def test_a_planted_workflow_command_prints_one_line_with_its_escape(capsys):
@@ -296,18 +297,20 @@ def test_a_planted_workflow_command_prints_one_line_with_its_escape(capsys):
 
 
 def test_a_second_fetchs_error_body_reaches_its_line_escaped(capsys):
-    """The body behind an error status is the server's text too, and its first line ends
-    the miss's line, which the run's row carries: ESC and the bidi override print escaped."""
+    """The body behind an error status is the server's text too, and it ends the miss's
+    line, which the run's row carries: ESC, the bidi override and the newline print escaped
+    on that one line (Corey, 2026-12-21)."""
     import common
     forbidden = common.HttpError(403, "https://tracker.example/doj",
                                  "\x1b[31mDenied\u202e\n</html>")
     get, _ = _getter(_Resp(MISS), forbidden)
     rows, miss = t.fetch_rows("https://tracker.example/doj", get=get, sleep=lambda s: None)
     assert rows == []
-    assert miss.endswith(
-        "raised HttpError: HTTP 403 for https://tracker.example/doj: \\x1b[31mDenied\\u202e")
+    assert miss.endswith("raised HttpError: HTTP 403 for https://tracker.example/doj: "
+                         "\\x1b[31mDenied\\u202e\\n</html>")
     err = capsys.readouterr().err
     assert "\x1b" not in miss + err and "\u202e" not in miss + err
+    assert len(_attempt_lines(err)) == 2 and "\n</html>" not in err
 
 
 def test_a_layout_change_line_scrubs_the_servers_headers(capsys, monkeypatch):

@@ -33,6 +33,7 @@ from pathlib import Path
 import libsql
 import requests
 
+import common
 import config
 import scrub
 
@@ -561,7 +562,8 @@ def _apply_schema(conn, script: str) -> None:
                               f"{_scrubbed(exc)}") from None
         place, piece = sent[step - 1]
         reason = getattr(exc, "reason", None)
-        detail = scrub.scrub_body(reason)[:300] if reason else _scrubbed(exc)
+        detail = (common.escape_controls(scrub.scrub_body(reason)[:300]) if reason
+                  else _scrubbed(exc))
         raise SchemaError(f"schema.sql statement {place} of {len(pieces)} failed "
                           f"({_statement_head(piece)}), and the file rolled back: "
                           f"{detail}") from None
@@ -904,8 +906,8 @@ def batch_counts(reply: dict, statements) -> list[int]:
     first = results[0] if results else {}
     if first.get("type") != "ok":
         err = first.get("error") or {}
-        raise BatchError(f"batch: the pipeline refused the batch: {err.get('message')} "
-                         f"(code {err.get('code')})")
+        raise BatchError("batch: the pipeline refused the batch: " + common.escape_controls(
+            f"{err.get('message')} (code {err.get('code')})"))
     result = first["response"]["result"]
     step_results, step_errors = result["step_results"], result["step_errors"]
     n = len(statements)
@@ -924,16 +926,17 @@ def batch_counts(reply: dict, statements) -> list[int]:
             step = i - 1
             what = f"statement {step} of {n} ({_statement_name(statements[i - 2][0])})"
         reason = f"{err.get('message')} (code {err.get('code')})"
-        raise BatchError(f"batch: {what} failed, nothing written: {reason}",
-                         batch_step=step, reason=reason)
+        raise BatchError(f"batch: {what} failed, nothing written: "
+                         f"{common.escape_controls(reason)}", batch_step=step, reason=reason)
     if step_results[commit] is None:
         raise BatchError("batch: the COMMIT did not run and no step names an error")
     return [int(r["affected_row_count"]) for r in step_results[2:commit]]
 
 
 def _scrubbed(exc: BaseException) -> str:
-    """An exception's type and text with every credential and the Turso host replaced."""
-    return scrub.scrub_body(f"{type(exc).__name__}: {exc}")
+    """An exception's type and text with every credential and the Turso host replaced, on
+    one line (common.escape_controls, Corey 2026-12-21)."""
+    return common.escape_controls(scrub.scrub_body(f"{type(exc).__name__}: {exc}"))
 
 
 def _post_pipeline(conn, body: dict) -> dict:
@@ -952,7 +955,7 @@ def _post_pipeline(conn, body: dict) -> dict:
     if resp.status_code != 200:
         # Scrubbed whole, then cut: a cut first can leave a host's prefix the replace misses.
         raise BatchError(f"batch: the pipeline answered HTTP {resp.status_code}: "
-                         f"{scrub.scrub_body(resp.text)[:300]}")
+                         f"{common.escape_controls(scrub.scrub_body(resp.text)[:300])}")
     try:
         return resp.json()
     except ValueError:

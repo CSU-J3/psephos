@@ -53,7 +53,6 @@ from __future__ import annotations
 import os
 import re
 import sys
-import unicodedata
 
 import common
 import config
@@ -63,6 +62,8 @@ import db
 # the collectors and tests have always used.
 from scrub import (CREDENTIAL_ENV, MIN_SECRET_LEN, REDACTED, env_secrets,  # noqa: F401
                    replace_all as _replace_all, strip_queries)
+# The escape lives in common.py, beside the HTTP helpers whose bodies it escapes (2026-12-21).
+from common import escape_controls
 
 OK = "ok"
 CREDENTIAL = "credential failure"
@@ -124,18 +125,6 @@ def secret(name: str) -> str:
         return config.require_env(name)
     except SystemExit:
         return ""
-
-
-def escape_controls(text: str) -> str:
-    """Every control character (Unicode Cc: the C0 set, DEL and the C1 set, newline and
-    carriage return among them) and every format character (Cf: the bidi overrides and the
-    zero-width marks) as its Python escape: `\\n`, `\\x1b`, `\\u202e`. A server's text
-    reaches a log line through `quote`. ESC and BEL restyle the Actions log viewer or set a
-    local terminal's title, and U+202E reverses the rest of the line (the review of
-    tracker_uw's log line, 2026-12-13). Each one prints as its escape, so the line still
-    shows what the server sent (Corey, 2026-12-13)."""
-    return "".join(ch.encode("unicode_escape").decode("ascii")
-                   if unicodedata.category(ch) in ("Cc", "Cf") else ch for ch in text)
 
 
 def scrub(text: str, secrets=(), escape: bool = False) -> str:

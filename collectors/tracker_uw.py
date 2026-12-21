@@ -321,8 +321,9 @@ def fetch_rows(url: str, get=None, sleep=None,
         try:
             resp = get(url, headers={"User-Agent": USER_AGENT})
         except Exception as exc:
-            # An HttpError's message ends in the reply's body, newlines included: its first
-            # line names the status and the URL. common._get's RetriesExhausted names no
+            # An HttpError's message is one line ending in the reply's body, escaped
+            # (Corey, 2026-12-21), so its first line is all of it; another exception's
+            # first line ends at its first newline. common._get's RetriesExhausted names no
             # cause after a transport failure and chains it, so the cause goes on the line
             # too: a timeout, a refused connection, a DNS or TLS failure (the review of
             # this unit, 2026-12-21).
