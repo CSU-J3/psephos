@@ -11105,7 +11105,7 @@
     "date_terminated": null,
     "defendant": "Nago",
     "docket_number": "1:25-cv-00522",
-    "entry_count": 90,
+    "entry_count": 91,
     "entry_moves": [
       {
         "apart": 1,
@@ -11119,7 +11119,7 @@
       }
     ],
     "filed_at": "2025-12-11T00:00:00",
-    "latest_entry_at": "2026-09-09T00:00:00",
+    "latest_entry_at": "2026-12-20T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/72023578/united-states-v-nago/",
     "state": "Hawaii",
@@ -11566,6 +11566,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/72023578/83/united-states-v-nago/",
         "title": "United States v. Hawaii: EO: In light of [ECF 81 ] Order Granting Defendant's Renewed Motion to Stay, the Rule 16 Scheduling Conference scheduled for 5/7/2026 before Magistrate Judge Trader is VACATED. (MA"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 193769,
+        "kind": "item",
+        "occurred_at": "2026-12-20T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/72023578/85/united-states-v-nago/",
+        "title": "United States v. Hawaii: EO: With permission of Chief Judge Watson, effective 1/7/2027, this case is REASSIGNED from Magistrate Judge Trader to Magistrate Judge Porter. The Clerk's Office is directed to re"
       }
     ]
   },
@@ -18147,7 +18157,7 @@
     "date_terminated": "2026-10-23T00:00:00",
     "defendant": "Henderson",
     "docket_number": "2:26-cv-00166",
-    "entry_count": 74,
+    "entry_count": 77,
     "entry_moves": [
       {
         "entries": [
@@ -18160,7 +18170,7 @@
       }
     ],
     "filed_at": "2026-02-26T00:00:00",
-    "latest_entry_at": "2026-10-23T00:00:00",
+    "latest_entry_at": "2026-12-21T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/72334921/united-states-v-henderson/",
     "state": "Utah",
@@ -18587,6 +18597,26 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/72334921/united-states-v-henderson/",
         "title": "United States v. Utah: Order on Motion for Leave to File"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 193794,
+        "kind": "item",
+        "occurred_at": "2026-12-21T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/72334921/71/united-states-v-henderson/",
+        "title": "United States v. Utah: NOTICE OF APPEAL as to 68 Order on Motion to Dismiss for Failure to State a Claim,, Order on Motion to Compel,,,,,, Memorandum Decision, 69 Judgment filed by The United States of A"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 193795,
+        "kind": "item",
+        "occurred_at": "2026-12-21T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/72334921/72/united-states-v-henderson/",
+        "title": "United States v. Utah: Transmission of Preliminary Record to USCA re 71 Notice of Appeal as to Tenth Circuit. (Attachments: # 1 Appendix) (bg) (Entered: 12/21/2026)"
       }
     ]
   },
@@ -19138,7 +19168,7 @@
     "date_terminated": "2026-06-24T00:00:00",
     "defendant": "Jocelyn Benson",
     "docket_number": "26-1225",
-    "entry_count": 132,
+    "entry_count": 133,
     "entry_moves": [
       {
         "entries": [
@@ -19159,7 +19189,7 @@
       }
     ],
     "filed_at": "2026-02-27T00:00:00",
-    "latest_entry_at": "2026-11-13T00:00:00",
+    "latest_entry_at": "2026-12-18T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/72347022/united-states-v-jocelyn-benson/",
     "state": "Michigan",
@@ -25472,7 +25502,7 @@
     "date_terminated": null,
     "defendant": "Amore",
     "docket_number": "26-1665",
-    "entry_count": 137,
+    "entry_count": 139,
     "entry_moves": [
       {
         "entries": [
@@ -25489,7 +25519,7 @@
       }
     ],
     "filed_at": "2026-06-09T00:00:00",
-    "latest_entry_at": "2026-12-10T00:00:00",
+    "latest_entry_at": "2026-12-21T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73470017/united-states-v-amore/",
     "state": "Rhode Island",
@@ -25806,6 +25836,26 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73470017/00108545813/united-states-v-amore/",
         "title": "United States v. Rhode Island: ORDER entered by Lara E. Montecalvo, Appellate Judge: The motion of Appellees Gregg Amore, et al., is granted. The parties are allotted a total of thirteen minutes of argument time"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 193791,
+        "kind": "item",
+        "occurred_at": "2026-12-18T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73470017/00108554470/united-states-v-amore/",
+        "title": "United States v. Rhode Island: MOTION for Attorney John B. Hill to withdraw as counsel filed by Amici Curiae Kathy Boockvar, Mary Estill Buchanan, John Gale, Joan Anderson Growe, Phil Keisling, Miles Rapoport, S"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 193792,
+        "kind": "item",
+        "occurred_at": "2026-12-21T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73470017/00108554841/united-states-v-amore/",
+        "title": "United States v. Rhode Island: ORDER entered: Upon consideration, the motion to withdraw Attorney John B. Hill as counsel for Amici Curiae Kathy Boockvar, Mary Estill Buchanan, John Gale, Joan Anderson Growe, Ph"
       }
     ]
   },
@@ -25817,7 +25867,7 @@
     "date_terminated": null,
     "defendant": "Galvin",
     "docket_number": "26-1657",
-    "entry_count": 147,
+    "entry_count": 148,
     "entry_moves": [
       {
         "entries": [
@@ -25834,7 +25884,7 @@
       }
     ],
     "filed_at": "2026-06-09T00:00:00",
-    "latest_entry_at": "2026-12-09T00:00:00",
+    "latest_entry_at": "2026-12-10T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73479340/united-states-v-galvin/",
     "state": "Massachusetts",
@@ -26192,7 +26242,7 @@
     "date_terminated": null,
     "defendant": "Bellows",
     "docket_number": "26-1676",
-    "entry_count": 130,
+    "entry_count": 131,
     "entry_moves": [
       {
         "kind": "merge",
@@ -26205,7 +26255,7 @@
       }
     ],
     "filed_at": "2026-06-15T00:00:00",
-    "latest_entry_at": "2026-12-03T00:00:00",
+    "latest_entry_at": "2026-12-10T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73488435/united-states-v-bellows/",
     "state": "Maine",
@@ -27325,7 +27375,7 @@
     "date_terminated": null,
     "defendant": "Scanlan",
     "docket_number": "26-1783",
-    "entry_count": 94,
+    "entry_count": 95,
     "entry_moves": [
       {
         "kind": "merge",
@@ -27338,7 +27388,7 @@
       }
     ],
     "filed_at": "2026-07-07T00:00:00",
-    "latest_entry_at": "2026-12-03T00:00:00",
+    "latest_entry_at": "2026-12-10T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73607684/united-states-v-scanlan/",
     "state": "New Hampshire",
@@ -27666,7 +27716,7 @@
     "date_terminated": null,
     "defendant": "Jared DeMarinis",
     "docket_number": "26-1878",
-    "entry_count": 137,
+    "entry_count": 139,
     "entry_moves": [
       {
         "entries": [
@@ -27687,7 +27737,7 @@
       }
     ],
     "filed_at": "2026-07-13T00:00:00",
-    "latest_entry_at": "2026-12-07T00:00:00",
+    "latest_entry_at": "2026-12-21T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73608654/united-states-v-jared-demarinis/",
     "state": "Maryland",
@@ -27984,6 +28034,26 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73608654/99/united-states-v-jared-demarinis/",
         "title": "United States v. Maryland: Receipt of paper copy of REPLY BRIEF filed at [94] by US. Number of pages: [43]. Sufficient: Yes. Number of Copies: [4]. Received by clerk date: 10/28/2026. [1002084310] [26-1878] "
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 193776,
+        "kind": "item",
+        "occurred_at": "2026-12-21T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73608654/129/united-states-v-jared-demarinis/",
+        "title": "United States v. Maryland: MOTION by Maryland Election Integrity, LLC, Amicus Curiae Supporting Appellant by C. Edward Hartman, III, Hartman, Attorneys at Law, 116 Defense Highway, Suite 300, Annapolis, Mary"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 193777,
+        "kind": "item",
+        "occurred_at": "2026-12-21T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73608654/130/united-states-v-jared-demarinis/",
+        "title": "United States v. Maryland: NOTICE ISSUED to US and Common Cause, Jared DeMarinis, Maryland/DC Alliance for Retired Americans, Out for Justice, Inc., Myriam Paul, Luis Sims and Carl Snowden requesting respons"
       }
     ]
   },
@@ -27995,7 +28065,7 @@
     "date_terminated": null,
     "defendant": "Michael Adams",
     "docket_number": "26-5657",
-    "entry_count": 33,
+    "entry_count": 34,
     "entry_moves": [
       {
         "entries": [
@@ -28016,7 +28086,7 @@
       }
     ],
     "filed_at": "2026-07-24T00:00:00",
-    "latest_entry_at": "2026-11-13T00:00:00",
+    "latest_entry_at": "2026-12-16T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73674243/united-states-v-michael-adams/",
     "state": "Kentucky",
@@ -28859,9 +28929,9 @@
     "date_terminated": null,
     "defendant": "Griswold",
     "docket_number": "26-1326",
-    "entry_count": 53,
+    "entry_count": 54,
     "filed_at": "2026-08-18T00:00:00",
-    "latest_entry_at": "2026-12-14T00:00:00",
+    "latest_entry_at": "2026-12-18T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/74667007/united-states-v-griswold/",
     "state": "Colorado",
@@ -28948,6 +29018,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/74667007/35/united-states-v-griswold/",
         "title": "United States v. Colorado: [11343310] Minute order filed - the brief submitted by appellees is accepted for filing. The parties will be notified via separate docket entry if paper copies are required. Appell"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 193760,
+        "kind": "item",
+        "occurred_at": "2026-12-18T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74667007/54/united-states-v-griswold/",
+        "title": "United States v. Colorado: [11347693] Minute order filed - Pursuant to 10th Cir. R. 31.5, paper copies of all merits briefs that have not already been submitted are now due. This directive extends to briefs "
       }
     ]
   },
@@ -28959,7 +29039,7 @@
     "date_terminated": null,
     "defendant": "Bernadette Matthews",
     "docket_number": "26-2695",
-    "entry_count": 34,
+    "entry_count": 35,
     "entry_moves": [
       {
         "kind": "merge",
@@ -28972,7 +29052,7 @@
       }
     ],
     "filed_at": "2026-08-17T00:00:00",
-    "latest_entry_at": "2026-12-16T00:00:00",
+    "latest_entry_at": "2026-12-17T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/74671260/united-states-v-bernadette-matthews/",
     "state": "Illinois",
@@ -29039,6 +29119,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/74671260/34/united-states-v-bernadette-matthews/",
         "title": "United States v. Illinois: Motion filed by Appellee Bernadette Matthews to suspend briefing. [34] [7577269] [26-2695] (Sherman, Samantha) [Entered: 12/16/2026 11:11 AM]"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 193772,
+        "kind": "item",
+        "occurred_at": "2026-12-17T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74671260/35/united-states-v-bernadette-matthews/",
+        "title": "United States v. Illinois: ORDER issued GRANTING Defendant-Appellee's Unopposed Motion to Suspend Briefing on Appeal. All briefing deadlines in this appeal are SUSPENDED pending further order of this court. "
       }
     ]
   },
@@ -29131,7 +29221,7 @@
     "date_terminated": null,
     "defendant": "Lieutenant Governor and Secretary of State of New",
     "docket_number": "26-3085",
-    "entry_count": 75,
+    "entry_count": 76,
     "entry_moves": [
       {
         "kind": "merge",
@@ -29144,7 +29234,7 @@
       }
     ],
     "filed_at": "2026-08-20T00:00:00",
-    "latest_entry_at": "2026-12-09T00:00:00",
+    "latest_entry_at": "2026-12-18T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/74676722/united-states-v-lieutenant-governor-and-secretary-of-state-of-new/",
     "state": "New Jersey",
@@ -29231,6 +29321,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/74676722/58/united-states-v-lieutenant-governor-and-secretary-of-state-of-new/",
         "title": "United States v. New Jersey: TEXT ORDER (Clerk) directing Attorney Uzoma N. Nkwonta, Esq. for Intervenor-appellee Make the Road New Jersey, Jamie Ding and Danielle Litwak to submit corrected paper copies of th"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 193784,
+        "kind": "item",
+        "occurred_at": "2026-12-18T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74676722/76/united-states-v-lieutenant-governor-and-secretary-of-state-of-new/",
+        "title": "United States v. New Jersey: ECF FILER: ELECTRONIC REPLY BRIEF on behalf of Appellant USA. Certificate of Service dated 12/18/2026 by ECF. [26-3085] (JN) [Entered: 12/18/2026 04:49 PM]"
       }
     ]
   },
@@ -29242,7 +29342,7 @@
     "date_terminated": null,
     "defendant": "Steve Simon",
     "docket_number": "26-2679",
-    "entry_count": 114,
+    "entry_count": 115,
     "entry_moves": [
       {
         "entries": [
@@ -29268,7 +29368,7 @@
       }
     ],
     "filed_at": "2026-08-21T00:00:00",
-    "latest_entry_at": "2026-12-03T00:00:00",
+    "latest_entry_at": "2026-12-16T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/74687843/united-states-v-steve-simon/",
     "state": "Minnesota",
@@ -30366,9 +30466,9 @@
     "date_terminated": null,
     "defendant": "U.S. Citizenship and Immigration Services",
     "docket_number": "8:26-cv-03457",
-    "entry_count": 59,
+    "entry_count": 61,
     "filed_at": "2026-08-31T00:00:00",
-    "latest_entry_at": "2026-12-10T00:00:00",
+    "latest_entry_at": "2026-12-17T00:00:00",
     "plaintiff": "Electronic Privacy Information Center",
     "source_url": "https://www.courtlistener.com/docket/74728821/electronic-privacy-information-center-v-us-citizenship-and-immigration/",
     "state": null,
@@ -30625,6 +30725,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/74728821/57/electronic-privacy-information-center-v-us-citizenship-and-immigration/",
         "title": "Electronic Privacy Information Center v. U.S. Citizenship and Immigration Services: PAPERLESS ORDER GRANTING 56 Motion for Extension of Time. Plaintiff's response due January 29, 2027. Defendants' reply due February 26, 2027. Signed by Judge Paula Xinis on 12/10/2"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 193756,
+        "kind": "item",
+        "occurred_at": "2026-12-17T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74728821/59/electronic-privacy-information-center-v-us-citizenship-and-immigration/",
+        "title": "Electronic Privacy Information Center v. U.S. Citizenship and Immigration Services: QC NOTICE: 58 Notice (Other) filed by Electronic Privacy Information Center was filed incorrectly. **Pursuant to Local Rule 101.2(a), leave of court is required to withdraw counsel"
       }
     ]
   },
@@ -31155,9 +31265,9 @@
     "date_terminated": null,
     "defendant": "Secretary of State for the State of Georgia",
     "docket_number": "26-14057",
-    "entry_count": 44,
+    "entry_count": 48,
     "filed_at": "2026-10-30T00:00:00",
-    "latest_entry_at": "2026-12-09T00:00:00",
+    "latest_entry_at": "2026-12-17T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/75088916/united-states-v-secretary-of-state-for-the-state-of-georgia/",
     "state": "Georgia",
@@ -31184,6 +31294,26 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/75088916/1/united-states-v-secretary-of-state-for-the-state-of-georgia/",
         "title": "United States v. Georgia: CIVIL APPEAL DOCKETED. Notice of appeal filed by Appellant USA on 10/30/2026. Fee Status: Fee Not Required. See attached docketing notice for important information, including deadl"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 193766,
+        "kind": "item",
+        "occurred_at": "2026-12-17T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/75088916/47/united-states-v-secretary-of-state-for-the-state-of-georgia/",
+        "title": "United States v. Georgia: MOTION for extension of time to file appellee's brief to 02/08/2027 filed by National Association for the Advancement of Colored People, National Association for the Advancement of"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 193767,
+        "kind": "item",
+        "occurred_at": "2026-12-17T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/75088916/48/united-states-v-secretary-of-state-for-the-state-of-georgia/",
+        "title": "United States v. Georgia: ORDER: Motion for extension to file appellees' brief filed by Appellees National Association for the Advancement of Colored People, National Association for the Advancement of Colo"
       }
     ]
   },
