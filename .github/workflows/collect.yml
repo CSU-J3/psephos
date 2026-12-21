@@ -440,7 +440,7 @@ jobs:
           SLOT: ${{ github.event.schedule || 'dispatch' }}
           JOB_STATUS: ${{ job.status }}
           # Each step's outcome by id, so a red job names the step that failed (Corey,
-          # 2026-10-05).
+          # 2026-10-05), every one that failed since 2026-12-20.
           STEP_OUTCOMES: >-
             checkout=${{ steps.checkout.outcome }}
             python=${{ steps.python.outcome }}

@@ -22,7 +22,8 @@ receipts, and exits 1 -- turning the run red -- when any of these holds (Corey's
   * an earlier step of the job failed (R10: every red collect run comments), named, with
     the parts of the collectors step that failed or another step's last line where the
     step kept it (Corey, 2026-10-05, after a Turso drop in litigation was reported as "an
-    earlier step ended failure" and went unread for a day and a half);
+    earlier step ended failure" and went unread for a day and a half), and every failed
+    step named, one line each (Corey, 2026-12-20);
   * the data commit did not reach origin: the commit step writes
     `$RUNNER_TEMP/data-commit-not-pushed` first, retries a raced push, and clears the
     marker only when a push lands or nothing is left to push, so a step that gives up or
@@ -330,31 +331,37 @@ def last_line(text: str) -> str:
     return lines[-1] if lines else ""
 
 
-def failed_step(step_outcomes: str | None, runner_temp: str | None) -> str | None:
-    """The first step before the Verdict that failed, named: the collectors step with the
-    parts that exited non-zero, whose lines are their own findings; another step with its
-    last line where it kept its output. None when STEP_OUTCOMES names no failure."""
+def failed_steps(step_outcomes: str | None, runner_temp: str | None) -> list[str]:
+    """Every step before the Verdict that failed, named, in collect.yml's run order (Corey,
+    2026-12-20): the collectors step with the parts that exited non-zero, whose lines are
+    their own findings; another step with its last line where it kept its output. The job
+    line named the first failed step alone, so 50448413925 (12-19) read red on `tracker_uw`
+    and nothing named its export, which died on a Turso drop and cost the slot its data
+    commit. A skipped or cancelled step is no failure. Empty when STEP_OUTCOMES names none."""
     outcomes = dict(pair.split("=", 1) for pair in (step_outcomes or "").split() if "=" in pair)
     tmp = runner_temp or "."
+    out = []
     for sid, name in STEPS:
         if outcomes.get(sid) != "failure":
             continue
         crashed = [c for c, _, _ in channel_crashes(runner_temp)] if sid == "collectors" else []
         if crashed:
-            return f"`{name}` failed: {', '.join(crashed)} exited non-zero"
+            out.append(f"`{name}` failed: {', '.join(crashed)} exited non-zero")
+            continue
         line = last_line(_read(os.path.join(tmp, f"{sid}.log")))
-        return f"`{name}` failed: {line}" if line else f"`{name}` failed; its output is in the run's log"
-    return None
+        out.append(f"`{name}` failed: {line}" if line
+                   else f"`{name}` failed; its output is in the run's log")
+    return out
 
 
 def job_findings(job_status: str, step_outcomes: str | None = None,
                  runner_temp: str | None = None) -> list[tuple[str, str, str]]:
-    """The job's own finding when it is not green: the step that failed, named, or the
-    status alone when no outcome names a failed step."""
+    """The job's own findings when it is not green: one line for each step that failed, in
+    run order, or the status alone when no outcome names a failed step."""
     if not job_status or job_status == "success":
         return []
-    return [("job", "job", failed_step(step_outcomes, runner_temp)
-             or f"an earlier step ended `{job_status}`")]
+    return ([("job", "job", line) for line in failed_steps(step_outcomes, runner_temp)]
+            or [("job", "job", f"an earlier step ended `{job_status}`")])
 
 
 def verdict(conn, rid: str, slot: str, started_at: str, job_status: str,

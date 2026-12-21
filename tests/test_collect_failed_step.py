@@ -260,31 +260,73 @@ def test_the_steps_record_reads_each_failed_parts_exit_and_last_line(tmp_path):
     assert cv.channel_crashes(str(tmp_path / "no-such-dir")) == []
 
 
-@pytest.mark.parametrize("outcomes, files, line", [
+# 50448413925 (12-19 00:17Z slot): tracker_uw exited non-zero in the collectors step, and the
+# export died on a Turso drop, which cost the slot its data commit. Its Verdict named the
+# collectors step alone.
+EXPORT_DROP = "ValueError: Hrana: `http error: `connection closed before message completed``"
+EXPORT_LOG = ("wrote data/bills.json\nTraceback (most recent call last):\n"
+              '  File "/home/runner/work/psephos/psephos/export/snapshots.py", line 1, in build_state_bills\n'
+              f"{EXPORT_DROP}\n")
+
+
+@pytest.mark.parametrize("status, outcomes, files, lines", [
     # A step that kept its output: named with its last line.
-    ("deps=success collectors=success export=failure commit=skipped",
+    ("failure", "deps=success collectors=success export=failure commit=skipped",
      {"export.log": "wrote data/bills.json\nTraceback (most recent call last):\nRuntimeError: export died\n"},
-     "`Export JSON snapshots` failed: RuntimeError: export died"),
+     ["`Export JSON snapshots` failed: RuntimeError: export died"]),
     # A step that did not: named, and pointed at the run's log.
-    ("deps=failure collectors=skipped export=skipped commit=skipped", {},
-     "`Install dependencies` failed; its output is in the run's log"),
-    ("checkout=failure", {}, "`actions/checkout@v4` failed; its output is in the run's log"),
+    ("failure", "deps=failure collectors=skipped export=skipped commit=skipped", {},
+     ["`Install dependencies` failed; its output is in the run's log"]),
+    ("failure", "checkout=failure", {}, ["`actions/checkout@v4` failed; its output is in the run's log"]),
     # The collectors step: the parts that exited non-zero, each of whose lines is its own
     # finding. With no record of its parts, it is pointed at the run's log.
-    ("collectors=failure export=skipped commit=skipped",
+    ("failure", "collectors=failure export=skipped commit=skipped",
      {"channels": "legislation 0\nlitigation 1\nexecutive 0\nnews 2\nstate 0\n"},
-     "`Run collectors` failed: litigation, news exited non-zero"),
-    ("collectors=failure", {}, "`Run collectors` failed; its output is in the run's log"),
-    # The first failed step in run order, whatever the order of the pairs.
-    ("commit=failure export=failure", {"export.log": "boom\n"}, "`Export JSON snapshots` failed: boom"),
+     ["`Run collectors` failed: litigation, news exited non-zero"]),
+    ("failure", "collectors=failure", {}, ["`Run collectors` failed; its output is in the run's log"]),
+    # Every failed step, one line each, in run order whatever the order of the pairs.
+    ("failure", "commit=failure export=failure", {"export.log": "boom\n"},
+     ["`Export JSON snapshots` failed: boom",
+      "`Commit data changes` failed; its output is in the run's log"]),
+    # 50448413925's shape: the collectors step and the export, each named.
+    ("failure", "checkout=success python=success deps=success collectors=failure export=failure "
+     "commit=skipped",
+     {"channels": "legislation 0\ntracker_uw 1\nlitigation 0\nexecutive 0\nnews 0\nstate 0\n",
+      "export.log": EXPORT_LOG},
+     ["`Run collectors` failed: tracker_uw exited non-zero",
+      f"`Export JSON snapshots` failed: {EXPORT_DROP}"]),
+    # A skipped or cancelled step is no failure: the status alone.
+    ("cancelled", "collectors=success export=cancelled commit=skipped", {"export.log": "boom\n"},
+     ["an earlier step ended `cancelled`"]),
+    ("failure", "collectors=success export=skipped commit=skipped", {}, ["an earlier step ended `failure`"]),
     # No outcome names a failure: the status alone, as before.
-    ("", {}, "an earlier step ended `failure`"),
-    ("collectors=success", {}, "an earlier step ended `failure`"),
+    ("failure", "", {}, ["an earlier step ended `failure`"]),
+    ("failure", "collectors=success", {}, ["an earlier step ended `failure`"]),
 ])
-def test_the_job_line_names_the_first_failed_step(tmp_path, outcomes, files, line):
+def test_the_job_lines_name_every_failed_step(tmp_path, status, outcomes, files, lines):
     for name, text in files.items():
         (tmp_path / name).write_text(text, encoding="utf-8")
-    assert cv.job_findings("failure", outcomes, str(tmp_path)) == [("job", "job", line)]
+    assert cv.job_findings(status, outcomes, str(tmp_path)) == [("job", "job", ln) for ln in lines]
+
+
+def test_a_red_collectors_step_and_a_dead_export_are_both_in_the_verdict_and_its_body(tmp_path, live):
+    """50448413925 read one job line, the collectors step's, and its export's drop sat in the
+    run's log alone. Both lines now lead the findings in run order, and the issue body
+    carries both."""
+    _record(tmp_path, {"tracker_uw": 1}, {"tracker_uw": "RuntimeError: suit table not found\n"})
+    (tmp_path / "export.log").write_text(EXPORT_LOG, encoding="utf-8")
+    _the_others_recorded(live)
+    _row(live, "litigation", rs.OK, "40 OK replies")
+    live.commit()
+    findings = cv.verdict(live, RID, cv.STATE_SLOT, STARTED, "failure", NOW, runner_temp=str(tmp_path),
+                          step_outcomes="collectors=failure export=failure commit=skipped")
+    assert findings == [
+        ("job", "job", "`Run collectors` failed: tracker_uw exited non-zero"),
+        ("job", "job", f"`Export JSON snapshots` failed: {EXPORT_DROP}"),
+        ("tracker_uw", rs.FAILED, "exited 1: RuntimeError: suit table not found")]
+    body = cv.body(findings, RID, cv.STATE_SLOT, URL)
+    assert body.index("| job | job | `Run collectors` failed") < body.index(
+        "| job | job | `Export JSON snapshots` failed: ValueError: Hrana:")
 
 
 def test_a_green_job_has_no_job_line(tmp_path):
