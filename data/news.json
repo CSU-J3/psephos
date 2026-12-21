@@ -16488,5 +16488,35 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/trump-teases-stunning-evidence-of-election-threats-from-white-house-taskforce-thats-yet-to-produce-credible-proof-of-any-fraud",
     "title": "Trump teases ‘stunning evidence’ of election threats from White House taskforce that’s yet to produce credible proof of any fraud"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 193733,
+    "kind": "item",
+    "occurred_at": "2026-12-21T10:00:00+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/national/2026/12/21/2026-midterm-election-small-joys-american-democracy",
+    "title": "An ode to the small joys of American democracy"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 193734,
+    "kind": "item",
+    "occurred_at": "2026-12-21T10:00:00+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/arizona/2026/12/21/boletas-espanol-arizona-seccion-203-ley-derechos-electorales",
+    "title": "Algunos condados de Arizona están retirando boletas en español. Esto afectaría a miles."
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 193735,
+    "kind": "item",
+    "occurred_at": "2026-12-21T10:00:00+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/arizona/2026/12/21/spanish-language-ballots-voting-rights-act-section-203",
+    "title": "Citing costs and federal law, Arizona counties are dropping Spanish-language ballots, potentially impacting thousands"
   }
 ]
