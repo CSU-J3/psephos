@@ -12,7 +12,6 @@ Run:  pytest tests/test_db_batch.py
 """
 from __future__ import annotations
 
-import json
 import os
 import sqlite3
 import sys
@@ -28,112 +27,11 @@ os.chdir(REPO)
 
 import db  # noqa: E402
 from collectors import legislation as leg  # noqa: E402
+from hrana_fake import _Hrana  # noqa: E402  (Turso's pipeline, played by SQLite)
 
 URL = "libsql://psephos-fixture-host.turso.io"
 HOST = "psephos-fixture-host.turso.io"
 TOKEN = "fixture-token-0123456789-abcdef"
-
-
-# --------------------------------------------------------------------------- #
-# Turso's pipeline, played by SQLite
-# --------------------------------------------------------------------------- #
-class _Reply:
-    def __init__(self, status: int, body):
-        self.status_code = status
-        self.text = body if isinstance(body, str) else json.dumps(body)
-
-    def json(self):
-        return json.loads(self.text)
-
-
-def _decode(arg: dict):
-    kind = arg["type"]
-    if kind == "null":
-        return None
-    if kind == "integer":
-        return int(arg["value"])
-    if kind == "float":
-        return float(arg["value"])
-    if kind == "text":
-        return arg["value"]
-    raise AssertionError(f"unexpected Hrana value {arg}")
-
-
-class _Hrana:
-    """One /v2/pipeline endpoint over a SQLite file: each POST runs its batch's steps in
-    order, each on its condition, and answers in Hrana's shape. `script` lists what the
-    next POSTs meet before any reaches the database: an exception raised, an HTTP status
-    answered, or a (status, text) reply."""
-
-    def __init__(self, path, script=()):
-        self.path = path
-        self.script = list(script)
-        self.posts: list[tuple[str, dict, dict]] = []
-        self.timeouts: list = []
-        self.sessions = 0
-        self.closed = 0
-
-    def session(self):
-        self.sessions += 1
-        return self
-
-    def close(self):
-        self.closed += 1
-
-    def post(self, url, json=None, timeout=None, headers=None):
-        self.posts.append((url, json, headers))
-        self.timeouts.append(timeout)
-        if self.script:
-            nxt = self.script.pop(0)
-            if isinstance(nxt, BaseException):
-                raise nxt
-            if isinstance(nxt, tuple):
-                return _Reply(*nxt)
-            return _Reply(nxt, {"error": "scripted"})
-        return _Reply(200, self._run(json))
-
-    def _run(self, body: dict) -> dict:
-        assert [r["type"] for r in body["requests"]] == ["batch", "close"]
-        conn = sqlite3.connect(self.path, isolation_level=None)
-        results, errors = [], []
-
-        def holds(cond) -> bool:
-            kind = cond["type"]
-            if kind == "ok":
-                return results[cond["step"]] is not None
-            if kind == "error":
-                return errors[cond["step"]] is not None
-            if kind == "not":
-                return not holds(cond["cond"])
-            if kind == "and":
-                return all(holds(c) for c in cond["conds"])
-            if kind == "or":
-                return any(holds(c) for c in cond["conds"])
-            raise AssertionError(cond)
-
-        try:
-            for step in body["requests"][0]["batch"]["steps"]:
-                cond = step.get("condition")
-                if cond is not None and not holds(cond):
-                    results.append(None)
-                    errors.append(None)
-                    continue
-                stmt = step["stmt"]
-                try:
-                    cur = conn.execute(stmt["sql"], [_decode(a) for a in stmt.get("args", [])])
-                except sqlite3.Error as exc:
-                    results.append(None)
-                    errors.append({"message": f"SQLite error: {exc}", "code": "SQLITE_ERROR"})
-                    continue
-                results.append({"cols": [], "rows": [], "last_insert_rowid": None,
-                                "affected_row_count": max(cur.rowcount, 0)})
-                errors.append(None)
-        finally:
-            conn.close()  # the stream closes with the request; an open transaction rolls back
-        return {"baton": None, "base_url": None, "results": [
-            {"type": "ok", "response": {"type": "batch", "result": {
-                "step_results": results, "step_errors": errors}}},
-            {"type": "ok", "response": {"type": "close"}}]}
 
 
 @pytest.fixture
@@ -177,6 +75,8 @@ def test_one_batch_is_one_post_to_the_pipeline_with_the_token(remote):
     steps = body["requests"][0]["batch"]["steps"]
     assert [s["stmt"]["sql"] for s in steps] == [
         "PRAGMA foreign_keys = ON", "BEGIN", PUT, PUT, PUT, "COMMIT", "ROLLBACK"]
+    assert db.pipeline_body([(PUT, ["a", "1"])], immediate=True)["requests"][0]["batch"][
+        "steps"][1]["stmt"]["sql"] == "BEGIN IMMEDIATE"
     # Each step after the PRAGMA runs on the one before it succeeding; the ROLLBACK on the
     # COMMIT not having run.
     assert [s.get("condition") for s in steps[1:6]] == [
@@ -220,6 +120,17 @@ def test_a_refused_statement_writes_nothing_and_is_named(remote):
         "UNIQUE constraint failed: t.k")
     assert _rows(server.path) == []
     assert len(server.posts) == 1 and sleeps == []   # refused, not retried
+    # Its place and the server's reason, for a caller that names the statement its own way
+    # (init_db's schema batch, tests/test_schema_bootstrap.py).
+    assert info.value.batch_step == 2
+    assert info.value.reason == "SQLite error: UNIQUE constraint failed: t.k (code SQLITE_ERROR)"
+
+
+def test_a_failure_outside_the_statements_carries_no_place(remote):
+    conn, server, _ = remote([(401, "unauthorized")])
+    with pytest.raises(db.BatchError) as info:
+        db.batch(conn, [(PUT, ["a", "1"])])
+    assert info.value.batch_step is None and info.value.reason is None
 
 
 def test_the_gate_inserts_only_after_a_change(remote):
@@ -283,6 +194,18 @@ def test_a_second_transport_error_raises_naming_both_tries(remote, capsys):
     assert str(info.value) == ("batch: the retry hit a transport error too: ConnectionError: "
                                "reset again by [redacted]")
     assert len(server.posts) == 2 and _rows(server.path) == []
+
+
+def test_without_retry_a_transport_error_goes_up_at_once_as_itself(remote, capsys):
+    """For a caller with its own ladder (init_db's schema batch): one POST, no sleep, no
+    stderr line, and the pipeline's transport error raised scrubbed, which the ladder reads
+    as a transport error by its type."""
+    conn, server, sleeps = remote([_host_named("refused by")])
+    with pytest.raises(db._PipelineTransport) as info:
+        db.batch(conn, [(PUT, ["a", "1"])], retry=False)
+    assert len(server.posts) == 1 and sleeps == [] and capsys.readouterr().err == ""
+    assert HOST not in _printed(info.value) and db._is_transport_error(info.value)
+    assert _rows(server.path) == []
 
 
 def _host_named(cause_text: str) -> requests.ConnectionError:
@@ -362,6 +285,9 @@ def test_a_commit_the_server_refused_is_named_and_counts_nothing():
         db.batch_counts(reply, ONE)
     assert str(info.value) == ("batch: COMMIT failed, nothing written: database is locked "
                                "(code SQLITE_BUSY)")
+    # A refused step outside the caller's statements carries its reason and no place.
+    assert info.value.batch_step is None
+    assert info.value.reason == "database is locked (code SQLITE_BUSY)"
 
 
 def test_a_commit_that_did_not_run_raises_with_no_step_error():
@@ -434,10 +360,22 @@ def test_the_local_path_commits_whole_or_rolls_back_whole(tmp_path):
     gated = db.insert_ignore_sql("t", {"k": "g", "v": "x"}, after_change=True)
     assert db.batch(conn, [(PUT, ["a", "1"]), gated, (PUT, ["a", "2"])]) == [1, 1, 0]
     assert not conn.in_transaction
-    with pytest.raises(sqlite3.IntegrityError):
+    with pytest.raises(sqlite3.IntegrityError) as info:
         db.batch(conn, [(PUT, ["b", "1"]), ("INSERT INTO t (k, v) VALUES (?, ?)", ["a", "3"])])
+    assert info.value.batch_step == 2                  # the failed statement's place
     assert not conn.in_transaction
     assert _rows(path) == [("a", "1"), ("g", "x")]
+
+
+def test_the_local_path_rolls_ddl_back_whole(tmp_path):
+    """Neither the standard library nor libsql opens a transaction before DDL on its own, so
+    the local path's explicit BEGIN is what takes a CREATE back with the batch."""
+    path = str(tmp_path / "ddl.db")
+    conn = sqlite3.connect(path)
+    with pytest.raises(sqlite3.OperationalError) as info:
+        db.batch(conn, [("CREATE TABLE made (x)", ()), ("CREATE INDEX i ON made(nope)", ())])
+    assert info.value.batch_step == 2 and not conn.in_transaction
+    assert _rows(path, "SELECT name FROM sqlite_master") == []
 
 
 # --------------------------------------------------------------------------- #
@@ -615,9 +553,10 @@ def test_init_db_adds_the_undated_index_to_a_database_that_predates_it(tmp_path)
 
 
 def test_init_db_refuses_a_database_already_holding_undated_twins(tmp_path):
-    """Locally the CREATE fails on undated twins already held, and init_db with it. On Turso
-    the same failure is silent (the libsql test below), so the push reads Turso's NULL
-    action_at count first, 0 of 85 on 2026-12-18, and the run after reads sqlite_master."""
+    """Locally the CREATE fails on undated twins already held, and init_db with it. The Turso
+    branch raises on it too since it sends the schema as one batch (Corey, 2026-12-20;
+    tests/test_schema_bootstrap.py). The push read Turso's NULL action_at count
+    first, 0 of 85 on 2026-12-18 and 2026-12-20, and the run after reads sqlite_master."""
     path = tmp_path / "old-twins.db"
     _fresh(path)
     _drop_undated_index(path)
@@ -630,11 +569,11 @@ def test_init_db_refuses_a_database_already_holding_undated_twins(tmp_path):
 
 
 def test_libsql_executescript_drops_a_failing_statement_and_skips_the_rest(tmp_path):
-    """Why the undated index sits last in schema.sql: init_db's Turso branch runs the schema
-    through libsql's executescript, which returns without raising when a statement fails
-    and runs none of the statements after it. A statement placed after the index would go
-    unapplied, silently, on a database holding undated twins. This pins libsql's behaviour
-    on a local file; a libsql that raises here changes the placement's reason."""
+    """Why init_db's Turso branch sends the schema as one batch that reads each step's error
+    (Corey, 2026-12-20): libsql's executescript returns without raising when a statement fails and
+    runs none of the statements after it, so through it a failed statement and every one
+    after it went unapplied while the run went green. This pins libsql's behaviour on a
+    local file; the branch no longer calls it (tests/test_schema_bootstrap.py)."""
     libsql = pytest.importorskip("libsql")
     path = str(tmp_path / "twins.db")
     with sqlite3.connect(path) as c:
@@ -656,12 +595,12 @@ def test_libsql_executescript_drops_a_failing_statement_and_skips_the_rest(tmp_p
 
 
 def test_the_undated_index_is_schema_sqls_last_statement():
-    """Its shape, read off the live file: nothing follows the undated index, so its one
-    failure mode on Turso skips nothing else (the test above)."""
-    text = (REPO / "schema.sql").read_text(encoding="utf-8")
-    body = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("--"))
-    statements = [s.strip() for s in body.split(";") if s.strip()]
-    assert statements[-1].startswith(f"CREATE UNIQUE INDEX IF NOT EXISTS {UNDATED_INDEX}")
+    """Its shape, read off the live file: nothing follows the undated index, so on the local
+    branch, whose executescript stops at a failure, its one failure on data leaves every
+    other statement applied. On Turso the batch rolls the whole file back."""
+    statements = db._schema_statements(db._schema_for_remote(str(REPO / "schema.sql")))
+    assert db._statement_head(statements[-1]) == (
+        f"CREATE UNIQUE INDEX IF NOT EXISTS {UNDATED_INDEX}")
 
 
 def test_write_bill_writes_the_same_rows_through_the_pipeline_as_locally(tmp_path, remote,

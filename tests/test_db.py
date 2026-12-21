@@ -464,6 +464,10 @@ def test_init_db_retries_the_transport_failure_at_the_migration_probe(tmp_path, 
         encoding="utf-8")
 
     _remote_env(monkeypatch)
+    # A `file:` URL keeps the Turso branch, and its schema batch runs locally on the fake's
+    # connection, where a libsql:// URL would post it to a pipeline. The pipeline's own
+    # ladder is in tests/test_schema_bootstrap.py.
+    monkeypatch.setenv("TURSO_DATABASE_URL", "file:fake-psephos.db")
     slept = _capture_sleeps(monkeypatch)
     opened = []
 
@@ -606,7 +610,7 @@ def test_migration_adds_status_checked_at_to_a_legacy_cases_table(tmp_path):
     """A `cases` table that predates the column gets it on the next init_db().
 
     This is the mechanism the production cron relies on: `_apply_migrations` runs
-    BEFORE the schema's executescript, and every collector main() calls init_db(),
+    BEFORE the schema's statements, and every collector main() calls init_db(),
     so Turso takes the column on the next scheduled run with no hand-run ALTER.
     Asserted on a table built WITHOUT the column rather than on a fresh schema --
     a fresh db gets it from the CREATE and would pass even if _MIGRATIONS were

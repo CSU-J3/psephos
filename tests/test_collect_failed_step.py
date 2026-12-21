@@ -153,6 +153,69 @@ def test_a_planted_litigation_exception_runs_every_other_channel_and_ends_red_na
     assert PLANTED not in body
 
 
+# A statement no database can run, planted mid-file after `cases` (Corey, 2026-12-20).
+PLANTED_INDEX = "CREATE INDEX IF NOT EXISTS idx_planted ON cases(no_such_column);"
+# Legislation stands in for every collector's first act, init_db on the Turso branch, here
+# a `file:` URL libsql opens locally; every other part says it ran and exits 0.
+SCHEMA_STUB = ('#!/usr/bin/env bash\n'
+               'case "$2" in\n'
+               '  collectors.legislation)\n'
+               '    exec "$REAL_PYTHON" -c \'import os, db\n'
+               'db.init_db(schema=os.environ["PLANTED_SCHEMA"])\' ;;\n'
+               '  *) echo "$2: ran" ;;\n'
+               'esac\n')
+
+
+@needs_bash
+def test_a_schema_statement_the_database_refuses_ends_the_run_red_naming_it(
+        tmp_path, monkeypatch, live):
+    """libsql's executescript dropped a failing statement's error, so the run went green
+    with the schema cut short (found 2026-12-18). Sent as one batch, the file rolls back,
+    init_db raises, the collector exits 1, and the Verdict names the statement."""
+    pieces = db._schema_statements((REPO / "schema.sql").read_text(encoding="utf-8"))
+    at = next(i for i, p in enumerate(pieces)
+              if db._statement_head(p).startswith("CREATE TABLE IF NOT EXISTS cases")) + 1
+    assert 0 < at < len(pieces)
+    planted = tmp_path / "planted.sql"
+    planted.write_text("\n\n".join(pieces[:at] + [PLANTED_INDEX] + pieces[at:]) + "\n",
+                       encoding="utf-8")
+    raised = (f"db.SchemaError: schema.sql statement {at + 1} of {len(pieces) + 1} failed "
+              f"({PLANTED_INDEX}), and the file rolled back: ValueError: no such column: "
+              "no_such_column")
+    stubs = tmp_path / "bin"
+    stubs.mkdir()
+    (stubs / "python").write_bytes(SCHEMA_STUB.encode("utf-8"))
+    (stubs / "python").chmod(0o755)
+    temp = tmp_path / "runner-temp"
+    temp.mkdir()
+    env = {k: v for k, v in os.environ.items() if k != db.REQUIRE_REMOTE_ENV}
+    env.update({"RUNNER_TEMP": temp.as_posix(), "REAL_PYTHON": Path(sys.executable).as_posix(),
+                "PLANTED_SCHEMA": planted.as_posix(),
+                "TURSO_DATABASE_URL": f"file:{(tmp_path / 'turso.db').as_posix()}",
+                "TURSO_AUTH_TOKEN": "not-a-real-token",
+                "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}"})
+    r = subprocess.run([_bash(), "--noprofile", "--norc", "-e", "-c", _named("Run collectors")["run"]],
+                       env=env, cwd=REPO, capture_output=True, text=True, timeout=120)
+
+    assert r.returncode == 1, r.stdout + r.stderr
+    assert (temp / "channels").read_text(encoding="utf-8").splitlines() == [
+        "legislation 1", "tracker_uw 0", "litigation 0", "executive 0", "news 0", "state 0"]
+    assert cv.channel_crashes(str(temp)) == [("legislation", 1, raised)]
+
+    for ch, ev in (("litigation", "40 OK replies"), ("executive", "10 OK replies"),
+                   ("news", "10 OK replies"), ("state", "18 OK replies")):
+        _row(live, ch, rs.OK, ev)
+    live.execute("INSERT INTO bills (bill_id, congress, bill_type, number, updated_at) "
+                 "VALUES ('hr22-119', 119, 'hr', 22, ?)", (DURING,))
+    live.execute("INSERT INTO cases (case_id, caption, status, status_checked_at) "
+                 "VALUES ('72347022', 'United States v. Fixture', 'pending', ?)", (DURING,))
+    live.commit()
+    assert cv.verdict(live, RID, cv.STATE_SLOT, STARTED, "failure", NOW, runner_temp=str(temp),
+                      step_outcomes=OUTCOMES) == [
+        ("job", "job", "`Run collectors` failed: legislation exited non-zero"),
+        ("legislation", rs.FAILED, f"exited 1: {raised}")]
+
+
 def test_a_channel_that_wrote_its_failed_row_is_named_by_the_row_and_once(tmp_path, live):
     """run_signals.guarded's row carries the exception line scrubbed at the source; the
     step's record of the same crash adds nothing beside it."""

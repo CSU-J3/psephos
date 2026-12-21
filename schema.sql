@@ -480,10 +480,10 @@ CREATE INDEX IF NOT EXISTS idx_channel_runs_channel ON channel_runs(channel, cla
 -- (changes()) stays shut. init_db creates it on a database that predates it too.
 --
 -- KEEP IT THE FILE'S LAST STATEMENT. It is the one CREATE here that can fail on data:
--- undated twins already held. Locally init_db raises on that. On Turso, libsql's
--- executescript drops a failing statement's error and skips every statement after it,
--- so init_db returns and the run goes green. Last, a failure leaves only this index
--- unapplied, and a read of Turso's sqlite_master is what shows it landed. Turso held 85
--- bill_actions rows, 0 with a NULL action_at, on 2026-12-18.
+-- undated twins already held. init_db raises on that on both branches. Locally the
+-- standard library's executescript stops there, so last, a failure leaves only this
+-- index unapplied. On Turso the file goes as one batch transaction (Corey, 2026-12-20)
+-- and a failure anywhere rolls all of it back. Turso held 85 bill_actions rows, 0 with
+-- a NULL action_at, on 2026-12-18 and 2026-12-20.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_bill_actions_undated
     ON bill_actions(bill_id, action_text) WHERE action_at IS NULL;

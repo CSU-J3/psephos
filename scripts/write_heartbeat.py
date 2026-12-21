@@ -89,7 +89,16 @@ def main(argv: list[str] | None = None) -> int:
 
     # init_db here and not only in the collectors: this step carries `if: always()`, so
     # it can be reached on a run whose collector step died before any main() ran.
-    db.init_db()
+    # A schema statement the database refuses raises since init_db's Turso branch sends
+    # the file as one batch (Corey, 2026-12-20), and it is the failure that turned the
+    # collectors red, already named by the Verdict. The row goes in on the
+    # schema as it stands: a red run with no row would read on the page as a slot that
+    # never fired.
+    try:
+        db.init_db()
+    except db.SchemaError as exc:
+        print(f"heartbeat: init_db raised, the row goes in on the schema as it stands: {exc}",
+              file=sys.stderr)
     conn = db.connect()
     try:
         row = build_row(conn, run_id, slot, started_at, conclusion)

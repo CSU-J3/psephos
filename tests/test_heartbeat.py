@@ -160,6 +160,41 @@ def test_a_rerun_replaces_its_row_rather_than_adding_one(live):
     assert (got[0], got[1]) == (1, "success")
 
 
+def test_a_schema_statement_the_database_refuses_still_leaves_the_runs_row(tmp_path, monkeypatch,
+                                                                            capsys):
+    """init_db's Turso branch raises on a statement the database refuses, and the file rolls
+    back (Corey, 2026-12-20), the failure that turns the collectors red. The heartbeat writes its row
+    all the same, or the red run reads on the page as a slot that never fired. The
+    database holds undated twins under a dropped uq_bill_actions_undated, the index's one
+    failure on data, on the Turso branch through a `file:` URL libsql opens locally."""
+    import sqlite3
+
+    pytest.importorskip("libsql")
+    path = tmp_path / "turso.db"
+    db.init_db(str(path))
+    with sqlite3.connect(path) as c:
+        c.execute("DROP INDEX uq_bill_actions_undated")
+        c.execute("INSERT INTO bills (bill_id, congress, bill_type, number) "
+                  "VALUES ('s1383-119', 119, 's', 1383)")
+        c.executemany("INSERT INTO bill_actions (bill_id, action_at, action_text) "
+                      "VALUES (?, NULL, ?)", [("s1383-119", "Hearing.")] * 2)
+    writer = _writer()
+    monkeypatch.setattr(writer.config, "load_env", lambda *a, **k: None)
+    monkeypatch.delenv(db.REQUIRE_REMOTE_ENV, raising=False)
+    monkeypatch.setenv("TURSO_DATABASE_URL", f"file:{path.as_posix()}")
+    monkeypatch.setenv("TURSO_AUTH_TOKEN", "not-a-real-token")
+    for k, v in (("GITHUB_RUN_ID", "50700000001"), ("SLOT", "17 6 * * *"),
+                 ("RUN_STARTED_AT", "2026-12-20T12:04:12Z"), ("JOB_STATUS", "failure")):
+        monkeypatch.setenv(k, v)
+    with pytest.raises(db.SchemaError):
+        db.init_db()                    # the collectors' failure, as they meet it
+    assert writer.main() == 0
+    assert "heartbeat: init_db raised" in capsys.readouterr().err
+    with sqlite3.connect(path) as c:
+        assert c.execute("SELECT run_id, conclusion FROM runs").fetchall() == [
+            ("50700000001", "failure")]
+
+
 def test_the_workflow_step_is_unconditional_and_last():
     """`if: always()` is the step's reason to exist. Without it a failed run leaves no
     row and reads, from the page, exactly like a slot that never fired."""

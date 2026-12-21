@@ -88,6 +88,14 @@ _CONNECT_BACKOFF = (1.5, 3.0, 6.0)
 
 
 def _is_transport_error(exc: BaseException) -> bool:
+    # A pipeline request's transport failure is one by its type: `batch` raises it scrubbed,
+    # and init_db's schema batch hands it up to the ladder as it came (_apply_schema). A
+    # refusal is never one by its type, though its text quotes the server's, which can read
+    # "timed out" or "connection closed" like a transport failure.
+    if isinstance(exc, _PipelineTransport):
+        return True
+    if isinstance(exc, (BatchError, SchemaError)):
+        return False
     text = str(exc).lower()
     return any(sig in text for sig in _TRANSPORT_ERRORS)
 
@@ -137,8 +145,9 @@ def _retry_transport(attempt, what: str):
     """Run `attempt`, retrying it on a transient transport failure.
 
     `attempt` must be idempotent, and both call sites are: open a connection, or
-    apply an IF NOT EXISTS schema behind guarded ADD COLUMNs. Anything that is
-    not a transport failure propagates on the first try, untouched.
+    apply guarded ADD COLUMNs and then a schema of IF NOT EXISTS tables and indexes and
+    views dropped and made again, as one transaction. Anything that is not a transport
+    failure propagates on the first try, untouched.
 
     The final attempt sits OUTSIDE the loop so its exception is raised by the
     call itself with its own traceback; a `raise last` after the loop types as
@@ -395,7 +404,7 @@ def _remote_token() -> str:
 
 
 # Guarded column-adds for tables that predate a column. SQLite has no
-# `ADD COLUMN IF NOT EXISTS`, and init_db's executescript only CREATEs (never
+# `ADD COLUMN IF NOT EXISTS`, and init_db's schema only CREATEs (never
 # ALTERs), so a live table that already exists -- the remote Turso `items`, or a
 # seeded local db -- never gains a new column from the schema text alone. Each
 # entry is (table, column, decl). The column must be nullable with an implicit
@@ -414,7 +423,7 @@ _MIGRATIONS = [
     ("legiscan_usage", "unchanged_masterlists", "INTEGER NOT NULL DEFAULT 0"),
     # R1 (Corey, 2026-09-30): the CourtListener entry id on rows and items, and when a
     # row's text was first held. schema.sql indexes both cl_entry_id columns, so these
-    # land before its executescript, as items.state_bill_id did.
+    # land before its statements run, as items.state_bill_id did.
     ("case_entries", "cl_entry_id", "INTEGER"),
     ("case_entries", "seen_at", "TEXT"),
     ("case_entries", "seen_by", "TEXT"),
@@ -432,10 +441,10 @@ _MIGRATIONS = [
 
 def _apply_migrations(conn) -> None:
     """Bridge a live table to a newly-added column, and run BEFORE the schema's
-    executescript. The schema indexes items(state_bill_id); that CREATE INDEX
+    statements. The schema indexes items(state_bill_id); that CREATE INDEX
     would fail on a legacy `items` whose column isn't there yet, so the ALTER has
     to land first. On a FRESH db the table doesn't exist here -- we skip, and the
-    CREATE (run next by executescript) adds the column and its index directly. On
+    CREATE (run next with the schema) adds the column and its index directly. On
     re-run the column is already present, so this no-ops. foreign_keys is off
     during init, so ALTER ... REFERENCES a not-yet-created parent is accepted.
     PRAGMA table_info yields the column name at index 1 on both backends (raw
@@ -445,7 +454,7 @@ def _apply_migrations(conn) -> None:
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)
         ).fetchone()
         if not exists:
-            continue  # fresh db: executescript's CREATE adds the column + index
+            continue  # fresh db: the schema's CREATE adds the column + index
         cols = [r[1] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()]
         if column not in cols:
             conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")
@@ -453,10 +462,109 @@ def _apply_migrations(conn) -> None:
 
 def _schema_for_remote(schema: str) -> str:
     """Schema text minus PRAGMA lines: journal_mode=WAL is a local-file concept
-    (server-managed on Turso) and foreign_keys is set per-connection at connect."""
+    (server-managed on Turso) and foreign_keys is set per-connection at connect. For tests
+    that run the schema on a libsql connection (tests/test_litigation.py). init_db's Turso
+    branch leaves the PRAGMAs out piece by piece instead (_is_pragma), so a refused
+    statement's place counts them as the file does."""
     lines = Path(schema).read_text(encoding="utf-8").splitlines()
     kept = [ln for ln in lines if not ln.strip().upper().startswith("PRAGMA")]
     return "\n".join(kept)
+
+
+class SchemaError(RuntimeError):
+    """init_db's Turso branch could not apply the schema: a statement the database refused,
+    named by its place in the file and its first line, which rolls the whole file back; the
+    batch itself failing; or schema text that does not split into whole statements."""
+
+
+# A line comment or a block comment, for telling a statement from a run of comments.
+_SQL_COMMENT = re.compile(r"--[^\n]*|/\*.*?(?:\*/|\Z)", re.S)
+
+
+def _sql_body(text: str) -> str:
+    """`text` without its comments and surrounding whitespace. Quotes aren't read, so a
+    comment marker inside one cuts text that is really there; the quote's own opening
+    character survives the cut, so a statement never reads as empty this way."""
+    return _SQL_COMMENT.sub("", text).strip()
+
+
+def _statement_head(stmt: str) -> str:
+    """A statement's first line after the comments that lead it, cut to 120 characters."""
+    text = stmt.lstrip()
+    while text.startswith(("--", "/*")):
+        end = text.find("\n") if text.startswith("--") else text.find("*/")
+        text = "" if end < 0 else text[end + (1 if text.startswith("--") else 2):].lstrip()
+    line = (text.splitlines() or [""])[0].strip()
+    return line if len(line) <= 120 else line[:117] + "..."
+
+
+def _schema_statements(script: str) -> list[str]:
+    """`script` as its statements, in order, each one whole with its semicolon (Corey,
+    2026-12-20). A statement ends at the first semicolon after which
+    sqlite3.complete_statement reads the text as complete, so a semicolon inside a quote,
+    a comment or a trigger's BEGIN ... END stays in its statement. Each piece must hold
+    exactly one: it is one step of the batch, named by its place when it fails, and on a
+    local file libsql's execute() runs the first statement of a string that holds two and
+    drops the second without an error. A piece of comments alone, or a stray
+    semicolon, is dropped. Text after the last semicolon that is more than comments raises,
+    since it is a statement cut short."""
+    out: list[str] = []
+    start = 0
+    for i, ch in enumerate(script):
+        if ch == ";" and sqlite3.complete_statement(script[start:i + 1]):
+            piece = script[start:i + 1].strip()
+            if _sql_body(piece) != ";":
+                out.append(piece)
+            start = i + 1
+    if _sql_body(script[start:]):
+        raise SchemaError("schema: text after the last statement ends with no semicolon: "
+                          f"{_statement_head(script[start:])}")
+    return out
+
+
+def _is_pragma(piece: str) -> bool:
+    """Is this piece a PRAGMA? journal_mode=WAL is a local-file concept (server-managed on
+    Turso) and foreign_keys is set per connection, and the batch sets it as its first step."""
+    return _sql_body(piece).upper().startswith("PRAGMA")
+
+
+def _apply_schema(conn, script: str) -> None:
+    """Send `script`'s statements, its PRAGMAs left out, to Turso as one `batch`
+    transaction (Corey, 2026-12-20, amending the morning's ruling of one statement at a
+    time). `script` is the file's own text, so a statement's place counts the PRAGMAs too,
+    and a reader counting statements in schema.sql lands on the one named. libsql's
+    executescript sent the file as one pipeline request too, and dropped a failing step's
+    error and the steps after it, so a statement Turso refused left init_db returning and
+    the run green (found 2026-12-18). The batch reads each step's error. A statement the database refuses rolls
+    the whole file back and raises SchemaError naming it by its place and first line,
+    scrubbed, which ends the collector and turns the run red; the schema stands as it was.
+    A transport error goes up as itself, never retried here, for _retry_transport to re-run
+    the whole bootstrap. The tables and indexes are IF NOT EXISTS, and both views are
+    dropped and made again inside the transaction, so a reader meets each view as it was or
+    as it is, never absent, and two init_db runs can't interleave on a CREATE VIEW. The
+    batch opens with BEGIN IMMEDIATE: its first statements are IF NOT EXISTS no-ops that
+    only read, and a deferred BEGIN upgraded to a write at the first DROP VIEW meets another
+    connection's write at once as "database is locked", with no wait (the review of this
+    build, 2026-12-20). IMMEDIATE takes the write lock at the BEGIN, where the busy wait
+    applies, as it did for each statement under executescript. On a `file:` URL (the tests)
+    the batch runs locally, as one transaction too."""
+    pieces = _schema_statements(script)
+    sent = [(n, piece) for n, piece in enumerate(pieces, start=1) if not _is_pragma(piece)]
+    try:
+        batch(conn, [(piece, ()) for _, piece in sent], retry=False, immediate=True)
+    except Exception as exc:
+        if _is_transport_error(exc):
+            raise
+        step = getattr(exc, "batch_step", None)
+        if step is None:
+            raise SchemaError(f"schema.sql's batch of {len(sent)} statements failed: "
+                              f"{_scrubbed(exc)}") from None
+        place, piece = sent[step - 1]
+        reason = getattr(exc, "reason", None)
+        detail = scrub.scrub_body(reason)[:300] if reason else _scrubbed(exc)
+        raise SchemaError(f"schema.sql statement {place} of {len(pieces)} failed "
+                          f"({_statement_head(piece)}), and the file rolled back: "
+                          f"{detail}") from None
 
 
 def connect(path: str | None = None):
@@ -562,26 +670,35 @@ def require_remote(conn, what: str = "this reading") -> None:
 
 
 def init_db(path: str | None = None, schema: str = SCHEMA_PATH) -> None:
-    """Apply the schema. Idempotent. Remote: bootstrap over libSQL (PRAGMA lines
-    stripped, no local dir). Local: create the data dir and run the full script."""
+    """Apply the schema. Idempotent. Remote: the migrations over libSQL and committed, then
+    the file, its PRAGMAs left out, as one batch transaction that raises on a refused
+    statement and applies nothing (_apply_schema). Local: create the data dir and run the
+    full script, whose executescript raises on a failed statement in the standard library."""
     url = _remote_url(path)
     if url:
         def _bootstrap():
-            raw = libsql.connect(database=url, auth_token=_remote_token())
+            token = _remote_token()
+            raw = libsql.connect(database=url, auth_token=token)
+            conn = _Conn(raw, url=url, token=token)
             try:
                 _apply_migrations(raw)
-                raw.executescript(_schema_for_remote(schema))
+                # The ALTERs commit before the batch, which runs on its own stream and takes
+                # the write lock at its BEGIN IMMEDIATE: a write left open here would hold it.
                 raw.commit()
+                _apply_schema(conn, Path(schema).read_text(encoding="utf-8"))
             finally:
                 # _close_quietly, not close(): on the failure path this connection
                 # is the dead one, and a raising close() would replace the transport
                 # error _retry_transport branches on with an unrelated one.
+                if conn._http is not None:
+                    _close_quietly(conn._http)
                 _close_quietly(raw)
 
         # The whole bootstrap retries, not just libsql.connect(): the observed 502s
         # were raised by _apply_migrations' first statement, so retrying the connect
         # alone would have retried nothing. Re-running it is safe -- the ALTERs are
-        # existence-guarded and the schema is CREATE ... IF NOT EXISTS.
+        # existence-guarded, and the schema's batch commits whole or not at all, its
+        # tables and indexes CREATE ... IF NOT EXISTS and its views dropped and made again.
         _retry_transport(_bootstrap, "schema bootstrap")
         return
     target = path if path is not None else DB_PATH
@@ -719,7 +836,16 @@ _PIPELINE_TRANSPORT_ERRORS = (requests.ConnectionError, requests.Timeout,
 
 
 class BatchError(RuntimeError):
-    """A batch the server refused or did not commit. Nothing in it was written."""
+    """A batch the server refused or did not commit. Nothing in it was written. `reason` is
+    the server's message and code for the step it refused, a PRAGMA, BEGIN or COMMIT among
+    them, and `batch_step` the refused statement's place in the batch, counted from 1, None
+    when the refused step is no statement of the caller's. Both are None when no step was
+    refused: a request the pipeline refused whole, an HTTP status, a reply that isn't JSON."""
+
+    def __init__(self, message: str, batch_step: int | None = None, reason: str | None = None):
+        super().__init__(message)
+        self.batch_step = batch_step
+        self.reason = reason
 
 
 class _PipelineTransport(Exception):
@@ -749,10 +875,10 @@ def _hrana_value(v) -> dict:
     raise TypeError(f"batch: no Hrana value for a {type(v).__name__} parameter")
 
 
-def pipeline_body(statements) -> dict:
+def pipeline_body(statements, immediate: bool = False) -> dict:
     """The one pipeline request a batch sends: the steps, then the stream's close."""
     steps = [{"stmt": {"sql": "PRAGMA foreign_keys = ON"}},
-             {"stmt": {"sql": "BEGIN"}, "condition": {"type": "ok", "step": 0}}]
+             {"stmt": {"sql": _begin(immediate)}, "condition": {"type": "ok", "step": 0}}]
     for sql, params in statements:
         steps.append({"stmt": {"sql": sql, "args": [_hrana_value(p) for p in params]},
                       "condition": {"type": "ok", "step": len(steps) - 1}})
@@ -787,6 +913,7 @@ def batch_counts(reply: dict, statements) -> list[int]:
     for i, err in enumerate(step_errors[:commit + 1]):
         if not err:
             continue
+        step = None
         if i == 0:
             what = "PRAGMA foreign_keys = ON"
         elif i == 1:
@@ -794,9 +921,11 @@ def batch_counts(reply: dict, statements) -> list[int]:
         elif i == commit:
             what = "COMMIT"
         else:
-            what = f"statement {i - 1} of {n} ({_statement_name(statements[i - 2][0])})"
-        raise BatchError(f"batch: {what} failed, nothing written: {err.get('message')} "
-                         f"(code {err.get('code')})")
+            step = i - 1
+            what = f"statement {step} of {n} ({_statement_name(statements[i - 2][0])})"
+        reason = f"{err.get('message')} (code {err.get('code')})"
+        raise BatchError(f"batch: {what} failed, nothing written: {reason}",
+                         batch_step=step, reason=reason)
     if step_results[commit] is None:
         raise BatchError("batch: the COMMIT did not run and no step names an error")
     return [int(r["affected_row_count"]) for r in step_results[2:commit]]
@@ -830,11 +959,17 @@ def _post_pipeline(conn, body: dict) -> dict:
         raise BatchError("batch: the pipeline's HTTP 200 reply is not JSON") from None
 
 
-def _batch_remote(conn, statements) -> list[int]:
-    body = pipeline_body(statements)
+def _begin(immediate: bool) -> str:
+    return "BEGIN IMMEDIATE" if immediate else "BEGIN"
+
+
+def _batch_remote(conn, statements, retry: bool = True, immediate: bool = False) -> list[int]:
+    body = pipeline_body(statements, immediate)
     try:
         return batch_counts(_post_pipeline(conn, body), statements)
     except _PipelineTransport as exc:
+        if not retry:
+            raise
         first = str(exc)
     # The retry runs outside the except, so nothing raised from here on, a cancellation in
     # the sleep included, carries the first failure on its chain.
@@ -850,14 +985,21 @@ def _batch_remote(conn, statements) -> list[int]:
     return batch_counts(reply, statements)
 
 
-def _batch_local(conn, statements) -> list[int]:
+def _batch_local(conn, statements, immediate: bool = False) -> list[int]:
     """The same batch on a connection with no pipeline (local SQLite, a test's wrapped
-    connection): each statement in order, then one commit; any failure rolls all of it
-    back and raises."""
+    connection, libsql on a `file:` URL): BEGIN, each statement in order, then one commit;
+    any failure rolls all of it back and raises as it came, carrying the failed statement's
+    place as `batch_step`. The BEGIN is explicit because neither driver opens a transaction
+    before DDL on its own, and init_db's schema batch is DDL (_apply_schema)."""
     counts = []
     try:
-        for sql, params in statements:
-            counts.append(conn.execute(sql, params).rowcount)
+        conn.execute(_begin(immediate))
+        for n, (sql, params) in enumerate(statements, start=1):
+            try:
+                counts.append(conn.execute(sql, params).rowcount)
+            except Exception as exc:
+                exc.batch_step = n
+                raise
         conn.commit()
     except Exception:
         try:
@@ -868,11 +1010,14 @@ def _batch_local(conn, statements) -> list[int]:
     return counts
 
 
-def batch(conn, statements) -> list[int]:
+def batch(conn, statements, retry: bool = True, immediate: bool = False) -> list[int]:
     """Run `statements`, a list of (sql, params), as one transaction, and return the rows
     each changed. On Turso it is one pipeline request, one round trip; elsewhere it runs
     them in order and commits. Every statement must be idempotent: a transport error retries
-    the whole batch once (see above)."""
+    the whole batch once (see above). With `retry` False it goes up at once instead, scrubbed,
+    for a caller that runs its own ladder (init_db's schema, _apply_schema). With `immediate`
+    the batch opens with BEGIN IMMEDIATE, taking the write lock before its first statement,
+    for a batch whose first statements only read (_apply_schema)."""
     _require_writable(conn, "batch")
     pending = conn._pending if isinstance(conn, _Conn) else getattr(conn, "in_transaction", False)
     if pending:
@@ -884,8 +1029,8 @@ def batch(conn, statements) -> list[int]:
     statements = list(statements)
     url = getattr(conn, "url", None)
     if url and url.lower().startswith(REMOTE_URL_SCHEMES):
-        return _batch_remote(conn, statements)
-    return _batch_local(conn, statements)
+        return _batch_remote(conn, statements, retry, immediate)
+    return _batch_local(conn, statements, immediate)
 
 
 if __name__ == "__main__":
