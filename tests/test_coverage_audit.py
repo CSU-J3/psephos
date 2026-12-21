@@ -644,6 +644,17 @@ def test_newest_channel_row_reads_the_max_and_survives_a_missing_table(tmp_path)
     assert ca.newest_channel_row(c) == "2026-09-28T19:48:00+00:00"
     c.execute("DELETE FROM channel_runs WHERE run_id NOT LIKE 'local%'")
     assert ca.newest_channel_row(c) is None               # only local rows: no lane row
+    # tracker_uw writes a row every run and is no channel (Corey, 2026-12-20): its rows
+    # never keep the alarm quiet, however new.
+    c.execute("INSERT INTO channel_runs VALUES ('9', 'tracker_uw', 'unparsed', 'attempt 2 of 2', "
+              "'2026-09-29T09:00:00+00:00')")
+    c.execute("INSERT INTO channel_runs VALUES ('9', 'tracker_uw', 'ok', 'parsed 32 cases', "
+              "'2026-09-29T09:00:00+00:00')")
+    assert ca.newest_channel_row(c) is None
+    for ch in ("legislation", "litigation", "executive", "news", "state"):
+        c.execute("INSERT INTO channel_runs VALUES ('8', ?, 'ok', '', '2026-09-28T20:00:00+00:00')", (ch,))
+        assert ca.newest_channel_row(c) == "2026-09-28T20:00:00+00:00"
+        c.execute("DELETE FROM channel_runs WHERE run_id = '8'")
     c.close()
 
 
@@ -684,10 +695,10 @@ def test_section_8_reaches_the_exit_code(tmp_path, monkeypatch, capsys, newest, 
     monkeypatch.setattr(ca, "load_acks", lambda *a, **k: [])
     assert ca.main() == exit_code
     out = capsys.readouterr().out
-    assert f"[8] DEAD-LANE ALARM -- no collect run has written a channel_runs row for over " \
+    assert f"[8] DEAD-LANE ALARM -- no collect run has written a channel's channel_runs row for over " \
            f"24h: {exit_code}  (expect 0)" in out
     if newest is None:
-        assert "FIRES  channel_runs holds no collect-run row" in out
+        assert "FIRES  channel_runs holds no channel's collect-run row" in out
     elif newest == "stale":
         assert "FIRES  collect has written nothing for over 25h00m" in out
     elif newest == "ahead":

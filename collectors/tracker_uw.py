@@ -3,7 +3,17 @@
 Pure discovery: fetch the University of Wisconsin State Democracy Research
 Initiative tracker of DOJ lawsuits seeking states' voter data, parse its one
 server-rendered <table>, and emit a committed, deterministic seed artifact the
-litigation collector consumes (4b). No DB writes, no CourtListener calls here.
+litigation collector consumes (4b). No CourtListener calls here, and one database
+write: this run's `channel_runs` row, `ok` on a parse and `unparsed` on a miss.
+
+A PAGE THAT YIELDS NO PARSE KEEPS THE PRIOR ARTIFACT (Corey, 2026-12-20). Nothing here
+tries to get past the tracker's bot check: no browser, no challenge solving, no proxy and
+no User-Agent but psephos's own. A run whose two fetches yield no parse, whatever the
+reply, logs what it met, writes no artifact, so litigation reads the one the last parse
+committed, and exits 0. The lane goes red at the Verdict on a last good parse 24 hours
+old, its newest `ok` row (tools/collect_verdict.py). That reads the parse and never the
+page's title, which is the site's prose, so a page that stops parsing for any reason
+reads red within a day.
 
 The table reflects CURRENT posture: an appealed case shows the *circuit* docket
 in "Current Federal Court" / "Current Case Number", not the district one, so v1
@@ -29,6 +39,7 @@ from bs4 import BeautifulSoup
 
 import common
 import config
+import db
 import run_signals
 
 ARTIFACT_PATH = "data/doj_cases.json"
@@ -139,6 +150,7 @@ ROW_COUNT_MIN, ROW_COUNT_MAX = 25, 40   # ~32 physical rows (31 jurisdictions, G
 # (Corey, 2026-12-11). Seven misses from 11-28 to 12-12 each raised 0.57 to 0.83s after
 # legislation's last line, against 1.38 to 2.30s to "wrote 32 cases" on runs that read the
 # page: a fast success-status reply without the table, and a later run cleared each one.
+# Since 2026-12-20 every miss is fetched once more, a fetch that raises among them.
 FETCH_ATTEMPTS = 2
 RETRY_DELAY_S = 60.0
 
@@ -265,67 +277,124 @@ def describe_response(resp, attempt: int) -> str:
     of the server's can start with `::`, which the runner reads as a workflow command
     (Corey, 2026-12-13)."""
     secrets = run_signals.env_secrets()
-    soup = BeautifulSoup(resp.text, "html.parser")
-    title = soup.title.get_text(" ", strip=True) if soup.title else ""
+    try:
+        soup = BeautifulSoup(resp.text, "html.parser")
+        title = soup.title.get_text(" ", strip=True) if soup.title else ""
+        shown = run_signals.quote(title, secrets) if title else "(none)"
+    except Exception:
+        # The parser that rejected the page rejects it here too (ParserRejectedMarkup).
+        shown = "(unreadable)"
     ctype = resp.headers.get("content-type") or ""
     return (f"tracker_uw: attempt {attempt} of {FETCH_ATTEMPTS} met HTTP {resp.status_code}, "
             f"{len(resp.content)} bytes, content-type "
-            f"{run_signals.quote(ctype, secrets) if ctype else '(none)'}, title "
-            f"{run_signals.quote(title, secrets) if title else '(none)'}")
+            f"{run_signals.quote(ctype, secrets) if ctype else '(none)'}, title {shown}")
 
 
-def fetch_rows(url: str, get=None, sleep=None, delay: float = RETRY_DELAY_S) -> list[dict]:
-    """Fetch the tracker page and parse it. A parse that raises (the suit table missing, or
-    its columns) prints what the fetch met, its own message scrubbed beside it, and fetches
-    once more after `delay` seconds; the second miss prints its own line and raises as
-    before, so the collectors step and the Verdict still name `suit table not found`. An
-    error status on the first fetch raises from `get` before any parse and is not fetched
-    again: common._get has already retried the retryable ones.
+def _first_line(exc: BaseException, secrets) -> str:
+    """An exception's type and its message's first line, scrubbed and escaped."""
+    first = (str(exc).splitlines() or [""])[0]
+    return f"{type(exc).__name__}: {run_signals.scrub(first, secrets, escape=True)}"
 
-    A second fetch that raises (an error status, or common._get's retries spent) raises one
-    scrubbed line naming the first miss and the second fetch's error, chained to it. The
-    Verdict names a failed part by its log's last line, and an HttpError's message ends in
-    the reply's body, newlines included: without this a miss and then a 403 page would
-    name the page's last line, `</html>`, where it used to name the miss (the review of
-    this unit, 2026-12-13). `get` and `sleep` are the tests' seams."""
+
+def _why(exc: BaseException) -> str:
+    """A parse failure's text: parse_table's own RuntimeError reads as its message, which
+    names what was missing; any other exception carries its type."""
+    return str(exc) if type(exc) is RuntimeError else f"{type(exc).__name__}: {exc}"
+
+
+def fetch_rows(url: str, get=None, sleep=None,
+               delay: float = RETRY_DELAY_S) -> tuple[list[dict], str]:
+    """Fetch the tracker page and parse it: the rows and '' on a parse, or no rows and the
+    last miss's line after two fetches that yielded none (Corey, 2026-12-20). A miss is a
+    fetch that raised, an error status or common._get's retries spent among them, a page
+    whose parse raised (the suit table missing, its columns, markup the parser rejects), or
+    a parse with no rows. Each miss prints one line naming what the fetch met, its status,
+    size, content type and title, or the exception a raised fetch carried, and the parse's
+    message beside it, scrubbed; the first is fetched again after `delay` seconds. Nothing
+    raises from here: a miss reads green, and the Verdict reads the lane's age off its last
+    good parse. `get` and `sleep` are the tests' seams."""
     get = get or common.http_get_response
     sleep = sleep or time.sleep
     secrets = run_signals.env_secrets()
-    miss = None
+    line = ""
     for attempt in range(1, FETCH_ATTEMPTS + 1):
         try:
             resp = get(url, headers={"User-Agent": USER_AGENT})
         except Exception as exc:
-            if miss is None:
-                raise
-            first = (str(exc).splitlines() or [""])[0]
-            raise RuntimeError(
-                f"{run_signals.scrub(str(miss), secrets, escape=True)}; attempt {attempt} "
-                f"of {FETCH_ATTEMPTS} raised {type(exc).__name__}: "
-                f"{run_signals.scrub(first, secrets, escape=True)}") from exc
-        try:
-            return parse_table(resp.text)
-        except RuntimeError as exc:
-            last = attempt == FETCH_ATTEMPTS
-            print(f"{describe_response(resp, attempt)}; "
-                  f"{run_signals.scrub(str(exc), secrets, escape=True)}"
-                  + ("" if last else f"; fetching again in {delay:g}s"), file=sys.stderr)
-            if last:
-                raise
-            miss = exc
+            # An HttpError's message ends in the reply's body, newlines included: its first
+            # line names the status and the URL. common._get's RetriesExhausted names no
+            # cause after a transport failure and chains it, so the cause goes on the line
+            # too: a timeout, a refused connection, a DNS or TLS failure (the review of
+            # this unit, 2026-12-21).
+            line = (f"tracker_uw: attempt {attempt} of {FETCH_ATTEMPTS} raised "
+                    f"{_first_line(exc, secrets)}")
+            if exc.__cause__ is not None:
+                line += f" ({_first_line(exc.__cause__, secrets)})"
+        else:
+            try:
+                rows = parse_table(resp.text)
+            except Exception as exc:
+                rows, why = [], _why(exc)
+            else:
+                why = "parsed 0 rows"
+            if rows:
+                return rows, ""
+            line = (f"{describe_response(resp, attempt)}; "
+                    f"{run_signals.scrub(why, secrets, escape=True)}")
+        last = attempt == FETCH_ATTEMPTS
+        print(line + ("" if last else f"; fetching again in {delay:g}s"), file=sys.stderr)
+        if not last:
             sleep(delay)
-    raise AssertionError("unreachable: the last attempt returns or raises")
+    return [], line
+
+
+def prior_artifact(path: str = ARTIFACT_PATH) -> str:
+    """What litigation reads after a miss: the artifact the last parse wrote, and its row
+    count."""
+    try:
+        count = len(json.loads(Path(path).read_text(encoding="utf-8")))
+    except FileNotFoundError:
+        return f"no prior artifact at {path}; litigation runs on the config seeds alone"
+    except (OSError, ValueError, TypeError) as exc:
+        # TypeError: JSON with no length, `null` or a number, which no write_artifact makes.
+        return f"the prior artifact at {path} does not read ({type(exc).__name__})"
+    return f"the prior artifact stands, {count} cases in {path}"
+
+
+def record(sig: run_signals.RunSignals) -> None:
+    """Write this run's row, the one database write tracker_uw makes. A database it can't
+    open prints a line and leaves the run without a tracker_uw row, which the Verdict reads
+    red as unrecorded; the artifact this run wrote or kept stands either way, so the
+    collector still exits 0, as RunSignals.flush does on a failed write."""
+    try:
+        conn = db.connect()
+    except Exception as exc:
+        print(f"  {sig.channel}: could not open the database to record this run; the verdict "
+              f"step will read it as unrecorded -- {run_signals.scrub(str(exc), sig.secrets)}",
+              file=sys.stderr)
+        return
+    try:
+        sig.flush(conn)
+    finally:
+        conn.close()
 
 
 def main() -> int:
     config.load_env()
-    rows = fetch_rows(tracker_url())
-    write_artifact(rows)
-    mapped = sum(1 for r in rows if r["court_id"])
-    print(f"wrote {len(rows)} cases to {ARTIFACT_PATH} ({mapped} resolvable, "
-          f"{len(rows) - mapped} unmapped)")
+    sig = run_signals.RunSignals(run_signals.TRACKER)
+    rows, miss = fetch_rows(tracker_url())
+    if rows:
+        write_artifact(rows, ARTIFACT_PATH)
+        mapped = sum(1 for r in rows if r["court_id"])
+        print(f"wrote {len(rows)} cases to {ARTIFACT_PATH} ({mapped} resolvable, "
+              f"{len(rows) - mapped} unmapped)")
+        sig.record(run_signals.OK, f"parsed {len(rows)} cases")
+    else:
+        print(f"tracker_uw: no parse on {FETCH_ATTEMPTS} fetches; {prior_artifact(ARTIFACT_PATH)}")
+        sig.record(run_signals.UNPARSED, miss.removeprefix("tracker_uw: "))
+    record(sig)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run_signals.guarded("tracker_uw", main))

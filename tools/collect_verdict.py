@@ -2,8 +2,8 @@
 
 Invoked as a final step of `collect.yml` with `if: always()`, before the heartbeat. It
 reads this run's `channel_runs` rows (written by every channel through
-`run_signals.RunSignals.flush`, executive and news included since 2026-10-05) and the three
-receipts, and exits 1 -- turning the run red -- when any of these holds (Corey's rulings,
+`run_signals.RunSignals.flush`, executive and news included since 2026-10-05, tracker_uw's
+since 2026-12-20) and the receipts, and exits 1 -- turning the run red -- when any of these holds (Corey's rulings,
 2026-09-28, and 2026-10-05 for the crashes):
 
   * a LOUD row this run: credential failure, missing secret, no OK replies, cut short
@@ -17,7 +17,8 @@ receipts, and exits 1 -- turning the run red -- when any of these holds (Corey's
   * a RECEIPT is stale (R9): the channel has not reached its source for more expected
     slots than its threshold -- legislation `bills.updated_at`, litigation
     `cases.status_checked_at` counted from its refresh's due time (2026-12-17), state its
-    latest `ok` row;
+    latest `ok` row -- or tracker_uw's last good parse, its newest `ok` row, is 24 hours old
+    (Corey, 2026-12-20);
   * a planned deferral outlived its channel's rotation (R6);
   * an earlier step of the job failed (R10: every red collect run comments), named, with
     the parts of the collectors step that failed or another step's last line where the
@@ -36,10 +37,11 @@ It writes the comment body -- channel, class and evidence line per finding -- to
 `collect red` issue (R8). It WRITES NOTHING TO THE DATABASE, which is why it lives in
 `tools/`, beside `coverage_audit`, the other scheduled read.
 
-THE THRESHOLDS ARE MEASURED, NOT CHOSEN. Each is a count of missed expected slots, accepted
-only if it stays silent across the channel's whole recorded history outside recorded
-incidents, and would have caught the 2026-09-16 Congress.gov outage within one day (R9).
-The history and the figures are in docs/status.md, *Unit 99*.
+THE CHANNELS' THRESHOLDS ARE MEASURED, NOT CHOSEN. Each is a count of missed expected slots,
+accepted only if it stays silent across the channel's whole recorded history outside
+recorded incidents, and would have caught the 2026-09-16 Congress.gov outage within one day
+(R9). The history and the figures are in docs/status.md, *Unit 99*. tracker_uw's 24 hours
+is Corey's ruling of 2026-12-20, an age by the clock, and no measurement.
 """
 from __future__ import annotations
 
@@ -93,6 +95,17 @@ STATE_SLOT = "17 6 * * *"          # collectors/state.py STATE_SLOT; pinned by a
 # leave `runs` rows (the heartbeat writes every run, keyed without the attempt), and
 # counting them turned a healthy litigation day red at two dispatches (review, 2026-09-28).
 RECEIPT_MISSED_MAX = {"legislation": 3, "litigation": 1, "state": 1}
+# tracker_uw's lane goes red on a last good parse this old at the Verdict (Corey, 2026-12-20):
+# by the clock, and on the parse alone, never the page's title, so a page that stops parsing
+# for any reason reads red within a day. Its receipt is its newest `ok` row a collect.yml run
+# wrote. A local run's parse never reaches the committed artifact, so its rows don't count.
+# With no `ok` row yet the last good parse is older than tracker_uw's first row, which
+# stands in as its bound, so a lane that has never parsed since it began writing rows still
+# reads red a day on. The bound runs behind the rule once, after the push that began the
+# rows, by however long the last parse before it preceded the first row. A parse whose
+# row never landed reads unrecorded on its own run, and the receipt stays on the parse
+# before it, which the evidence names as the last recorded one.
+TRACKER_PARSE_MAX_HOURS = 24
 # A state slot counts as missed once this long past 06:17Z has gone by without a receipt:
 # the lane's slot-to-commit lag reached 7h31m on 2026-09-28, and 12h leaves room.
 STATE_SLOT_FAR_EDGE_HOURS = 12
@@ -145,9 +158,10 @@ def normalize(raw: str) -> str:
 
 
 def expected_channels(slot: str) -> tuple[str, ...]:
-    """All five, on every slot (Corey, 2026-10-05): executive and news write their rows
-    too, and state writes a quiet `skipped` row off its slot. `slot` is kept for callers."""
-    return run_signals.CHANNELS
+    """All five and tracker_uw, on every slot (Corey, 2026-10-05 and 2026-12-20): executive
+    and news write their rows too, state writes a quiet `skipped` row off its slot, and
+    tracker_uw writes `ok` or `unparsed`. `slot` is kept for callers."""
+    return run_signals.RECORDED
 
 
 def channel_crashes(runner_temp: str | None) -> list[tuple[str, int, str]]:
@@ -274,7 +288,30 @@ def receipt_findings(conn, started_at: str, slot: str, now: datetime | None = No
                         f"last OK reply from LegiScan {st}; {n} state slots in a row without "
                         f"one" + (f" (and {excused} excused since it: a planned deferral, "
                                   f"the ledger ceiling)" if excused else "")))
+    out += tracker_findings(conn, now)
     return out
+
+
+def tracker_findings(conn, now: datetime) -> list[tuple[str, str, str]]:
+    """tracker_uw's receipt: red once its last good parse is TRACKER_PARSE_MAX_HOURS old."""
+    lane = "channel = ? AND run_id NOT LIKE 'local%'"
+    parsed = conn.execute(f"SELECT MAX(written_at) FROM channel_runs WHERE {lane} "
+                          "AND class = ?", (run_signals.TRACKER, run_signals.OK)).fetchone()[0]
+    first = None if parsed else conn.execute(
+        f"SELECT MIN(written_at) FROM channel_runs WHERE {lane}",
+        (run_signals.TRACKER,)).fetchone()[0]
+    since = parsed or first
+    if not since:
+        return []
+    age = now - datetime.fromisoformat(normalize(since))
+    if age < timedelta(hours=TRACKER_PARSE_MAX_HOURS):
+        return []
+    hours = age.total_seconds() / 3600
+    what = (f"last recorded parse of the UW tracker {parsed}" if parsed else
+            f"no parse of the UW tracker recorded since its first tracker_uw row, {first}")
+    return [(run_signals.TRACKER, "receipt stale",
+             f"{what}, {hours:.1f}h before this Verdict; the lane reads red at "
+             f"{TRACKER_PARSE_MAX_HOURS}h")]
 
 
 def rotation_findings(conn, now: datetime) -> list[tuple[str, str, str]]:

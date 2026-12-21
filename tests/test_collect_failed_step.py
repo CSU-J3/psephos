@@ -92,11 +92,14 @@ def _row(conn, channel, cls, evidence):
                  "VALUES (?,?,?,?,?)", (RID, channel, cls, evidence, DURING))
 
 
-def _the_others_recorded(conn):
-    """Every channel but litigation wrote its row this run, and the receipts are fresh."""
-    for ch, ev in (("legislation", "6 OK replies"), ("executive", "10 OK replies"),
-                   ("news", "10 OK replies"), ("state", "18 OK replies")):
-        _row(conn, ch, rs.OK, ev)
+def _the_others_recorded(conn, but=()):
+    """Every channel but litigation, and tracker_uw, wrote its row this run, and the
+    receipts are fresh."""
+    for ch, ev in (("legislation", "6 OK replies"), ("tracker_uw", "parsed 32 cases"),
+                   ("executive", "10 OK replies"), ("news", "10 OK replies"),
+                   ("state", "18 OK replies")):
+        if ch not in but:
+            _row(conn, ch, rs.OK, ev)
     conn.execute("INSERT INTO bills (bill_id, congress, bill_type, number, updated_at) "
                  "VALUES ('hr22-119', 119, 'hr', 22, ?)", (DURING,))
     conn.execute("INSERT INTO cases (case_id, caption, status, status_checked_at) "
@@ -202,8 +205,9 @@ def test_a_schema_statement_the_database_refuses_ends_the_run_red_naming_it(
         "legislation 1", "tracker_uw 0", "litigation 0", "executive 0", "news 0", "state 0"]
     assert cv.channel_crashes(str(temp)) == [("legislation", 1, raised)]
 
-    for ch, ev in (("litigation", "40 OK replies"), ("executive", "10 OK replies"),
-                   ("news", "10 OK replies"), ("state", "18 OK replies")):
+    for ch, ev in (("tracker_uw", "parsed 32 cases"), ("litigation", "40 OK replies"),
+                   ("executive", "10 OK replies"), ("news", "10 OK replies"),
+                   ("state", "18 OK replies")):
         _row(live, ch, rs.OK, ev)
     live.execute("INSERT INTO bills (bill_id, congress, bill_type, number, updated_at) "
                  "VALUES ('hr22-119', 119, 'hr', 22, ?)", (DURING,))
@@ -238,11 +242,12 @@ def test_a_channel_that_died_before_its_row_is_named_by_the_record_and_not_as_un
         JOB_LINE, ("litigation", rs.FAILED, f"exited 1: {RAISED} token={PLANTED}")]
 
 
-def test_a_part_that_writes_no_row_is_named_by_the_steps_record(tmp_path, live):
-    """tracker_uw is a part of the step but not a channel: it writes no row, and its
-    crash is named by its exit and its log's last line all the same."""
+def test_a_part_that_died_before_its_row_is_named_by_the_steps_record(tmp_path, live):
+    """tracker_uw is a part of the step but not a channel, and writes its row at its end
+    (Corey, 2026-12-20). A crash before it is named by its exit and its log's last line,
+    and not also as unrecorded."""
     _record(tmp_path, {"tracker_uw": 1}, {"tracker_uw": "RuntimeError: the UW tracker page changed\n"})
-    _the_others_recorded(live)
+    _the_others_recorded(live, but=("tracker_uw",))
     _row(live, "litigation", rs.OK, "40 OK replies")
     live.commit()
     assert cv.verdict(live, RID, cv.STATE_SLOT, STARTED, "failure", NOW, runner_temp=str(tmp_path),
@@ -315,7 +320,7 @@ def test_a_red_collectors_step_and_a_dead_export_are_both_in_the_verdict_and_its
     carries both."""
     _record(tmp_path, {"tracker_uw": 1}, {"tracker_uw": "RuntimeError: suit table not found\n"})
     (tmp_path / "export.log").write_text(EXPORT_LOG, encoding="utf-8")
-    _the_others_recorded(live)
+    _the_others_recorded(live, but=("tracker_uw",))
     _row(live, "litigation", rs.OK, "40 OK replies")
     live.commit()
     findings = cv.verdict(live, RID, cv.STATE_SLOT, STARTED, "failure", NOW, runner_temp=str(tmp_path),
@@ -341,7 +346,7 @@ def test_the_step_runs_every_part_through_part_and_each_channel_is_one():
     calls = re.findall(r"^\s*part (\S+) python -m collectors\.(\S+)", script, re.M)
     assert [name for name, _ in calls] == list(PARTS)
     assert all(name == module for name, module in calls)
-    assert set(rs.CHANNELS) <= set(PARTS)
+    assert set(rs.RECORDED) <= set(PARTS)
     bare = [ln for ln in script.splitlines() if "python -m collectors." in ln and not ln.strip().startswith("part ")]
     assert bare == []
 

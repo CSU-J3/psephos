@@ -230,6 +230,8 @@ jobs:
       # No separate schema-bootstrap step: every collector's main() calls
       # db.init_db() before its first query, and schema.sql is CREATE ... IF NOT
       # EXISTS, so the first collector below self-bootstraps a fresh database.
+      # tracker_uw, which is no collector, writes its one channel_runs row on
+      # db.connect alone, after legislation's init_db (Corey, 2026-12-20).
       # A dedicated step only re-applied that seconds earlier, and its unguarded
       # connection cost three complete cycles to a Turso transport 502 on 08-06/07.
       - name: Run collectors
@@ -426,8 +428,9 @@ jobs:
 
       # THE VERDICT (unit 99, Corey, 2026-09-28). The collectors keep their exit 0; every
       # channel writes one `channel_runs` row per class it met (executive and news too since
-      # 2026-10-05), and this step reads them with the three receipts and turns the run red
-      # when a channel failed loudly: a credential failure, a missing secret, no OK replies,
+      # 2026-10-05, tracker_uw's since 2026-12-20), and this step reads them with the receipts
+      # and turns the run red when a channel failed loudly: a credential failure, a missing
+      # secret, no OK replies,
       # a run cut short, a collector that raised (its `failed` row, or else the collectors
       # step's record of its exit and last line), an expected channel with no row at all, a
       # stale receipt, a deferral past its rotation, or an earlier step that failed.

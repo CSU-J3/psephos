@@ -453,19 +453,21 @@ CREATE INDEX IF NOT EXISTS idx_runs_finished ON runs(finished_at);
 -- standing `collect red` issue.
 --
 -- class is one of: ok | credential failure | missing secret | no OK replies | cut short |
--- deferred | unreached | failed | skipped. `ok` means the channel reached its source this
--- run, and the latest state `ok` row is state's receipt (R7, R9). `unreached` means it ran
--- to its end, met no other class and got no OK reply, so every run that ends leaves a row
--- and a missing one means a collector that died. `failed` is a collector that raised: its
--- exception line, written by run_signals.guarded on a fresh connection. `skipped` is state
--- off its slot. evidence is the printed line's suffix, already scrubbed of the channel's
--- secret values; '' when the line has none.
+-- deferred | unreached | failed | skipped | unparsed. `ok` means the channel reached its
+-- source this run, and the latest state `ok` row is state's receipt (R7, R9). `unreached`
+-- means it ran to its end, met no other class and got no OK reply, so every run that ends
+-- leaves a row and a missing one means a collector that died. `failed` is a collector that
+-- raised: its exception line, written by run_signals.guarded on a fresh connection.
+-- `skipped` is state off its slot. evidence is the printed line's suffix, already scrubbed
+-- of the channel's secret values; '' when the line has none. tracker_uw writes a row too,
+-- and it is no channel (Corey, 2026-12-20): `ok` on a parse, its newest one the lane's
+-- last good parse, and `unparsed` on a miss.
 --
 -- A NEW TABLE, so no _MIGRATIONS entry (that list is for ALTERs on existing tables).
 -- NEVER EXPORTED: the verdict reads it live, like `runs`.
 CREATE TABLE IF NOT EXISTS channel_runs (
     run_id     TEXT NOT NULL,            -- GITHUB_RUN_ID ('.N' from a re-run's 2nd attempt), or 'local'
-    channel    TEXT NOT NULL,            -- legislation | litigation | executive | news | state
+    channel    TEXT NOT NULL,            -- legislation | litigation | executive | news | state | tracker_uw
     class      TEXT NOT NULL,
     evidence   TEXT NOT NULL,
     written_at TEXT NOT NULL,            -- ISO 8601

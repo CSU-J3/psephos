@@ -27,11 +27,19 @@ THE CLASSES, and which are loud:
                               (Corey, 2026-10-05: every channel writes its row)
     skipped             quiet the channel did nothing this run by design -- state off its
                               slot -- so the verdict still reads a row from all five
+    unparsed            quiet tracker_uw's two fetches yielded no parse, whatever met them;
+                              the prior artifact stands (Corey, 2026-12-20)
 
 EVERY CHANNEL WRITES ITS ROW (Corey, 2026-10-05): legislation, litigation and state as
 above, and executive and news too, `ok` when a query or feed answered and `unreached` when
 none did. Their staleness thresholds -- what would make a run of `unreached` loud, as the
 receipts do for the other three -- stay proposed.
+
+TRACKER_UW WRITES ONE TOO (Corey, 2026-12-20), and it is no channel: `ok` on a parse and
+`unparsed` on a miss. Its newest `ok` row is its last good parse, the receipt the Verdict
+reads. CHANNELS stays the five, which coverage_audit's section 8 reads alone, so a
+tracker_uw row never keeps the dead-lane alarm quiet; RECORDED is the five and tracker_uw,
+every part of the collectors step the Verdict expects a row from.
 
 THE LINE NAMES THE CHANNEL AND NOTHING ABOUT THE KEY. It is a literal prefix and the
 channel; an evidence suffix may follow, but every evidence string passes `scrub()`, which
@@ -65,8 +73,11 @@ DEFERRED = "deferred"
 UNREACHED = "unreached"
 FAILED = "failed"
 SKIPPED = "skipped"
+UNPARSED = "unparsed"
 CHANNELS = ("legislation", "litigation", "executive", "news", "state")
-CLASSES = (OK, CREDENTIAL, MISSING, NO_OK, CUT, DEFERRED, UNREACHED, FAILED, SKIPPED)
+TRACKER = "tracker_uw"
+RECORDED = CHANNELS + (TRACKER,)
+CLASSES = (OK, CREDENTIAL, MISSING, NO_OK, CUT, DEFERRED, UNREACHED, FAILED, SKIPPED, UNPARSED)
 LOUD = frozenset({CREDENTIAL, MISSING, NO_OK, CUT, FAILED})
 
 # The printed prefix per class. A missing secret prints the credential line (R5: "that
@@ -206,6 +217,13 @@ class RunSignals:
         """The channel did nothing this run by design: a quiet SKIPPED row, unprinted,
         since the collector prints its own line."""
         self.notes[SKIPPED] = scrub(evidence, self.secrets)
+
+    def record(self, cls: str, evidence: str) -> None:
+        """A quiet class with its own evidence, unprinted, since the caller prints its own
+        line: tracker_uw's `ok` on a parse and `unparsed` on a miss (Corey, 2026-12-20)."""
+        if cls not in (OK, UNPARSED):
+            raise ValueError(f"not a recorded class: {cls!r}")
+        self.notes[cls] = scrub(evidence, self.secrets)
 
     def has(self, cls: str) -> bool:
         return cls in self.notes

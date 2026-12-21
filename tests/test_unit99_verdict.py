@@ -90,7 +90,8 @@ def _fresh(conn, with_state=False, but=()):
     2026-10-05, executive and news included."""
     rows = {"legislation": (rs.OK, "6 OK replies"), "litigation": (rs.OK, "40 OK replies"),
             "executive": (rs.OK, "16 OK replies"), "news": (rs.OK, "12 OK replies"),
-            "state": (rs.OK, "18 OK replies") if with_state else (rs.SKIPPED, "not this slot")}
+            "state": (rs.OK, "18 OK replies") if with_state else (rs.SKIPPED, "not this slot"),
+            "tracker_uw": (rs.OK, "parsed 32 cases")}
     for ch, (cls, ev) in rows.items():
         if ch not in but:
             _channel_row(conn, RID, ch, cls, ev)
@@ -108,9 +109,10 @@ def _kinds(findings):
 
 def test_the_loud_classes_are_the_middle_four_and_a_crash():
     assert rs.CLASSES == (rs.OK, rs.CREDENTIAL, rs.MISSING, rs.NO_OK, rs.CUT, rs.DEFERRED,
-                          rs.UNREACHED, rs.FAILED, rs.SKIPPED)
+                          rs.UNREACHED, rs.FAILED, rs.SKIPPED, rs.UNPARSED)
     assert rs.LOUD == {"credential failure", "missing secret", "no OK replies", "cut short", "failed"}
     assert rs.CHANNELS == ("legislation", "litigation", "executive", "news", "state")
+    assert rs.RECORDED == rs.CHANNELS + ("tracker_uw",) and rs.TRACKER == "tracker_uw"
 
 
 def test_each_class_prints_its_literal_line_once(capsys):
@@ -271,7 +273,8 @@ def test_a_channel_that_met_nothing_and_reached_nothing_writes_unreached_and_sta
     assert [tuple(r) for r in live.execute(
         "SELECT channel, class FROM channel_runs").fetchall()] == [("legislation", rs.UNREACHED)]
     assert rs.UNREACHED not in rs.LOUD
-    for ch, cls in (("litigation", rs.OK), ("executive", rs.OK), ("news", rs.OK), ("state", rs.SKIPPED)):
+    for ch, cls in (("litigation", rs.OK), ("executive", rs.OK), ("news", rs.OK), ("state", rs.SKIPPED),
+                    ("tracker_uw", rs.OK)):
         _channel_row(live, RID, ch, cls, "")
     _bill(live, "2026-09-28T05:40:00+00:00")
     _case(live, "72347022", "pending", DURING)
@@ -404,7 +407,7 @@ def test_a_raise_whose_database_cannot_be_opened_still_goes_on_and_says_so(monke
     assert "news: could not open the database to record the failure" in err and TOKEN not in err
 
 
-@pytest.mark.parametrize("channel", rs.CHANNELS)
+@pytest.mark.parametrize("channel", rs.RECORDED)
 def test_each_channel_runs_its_main_through_guarded(channel):
     src = (REPO / "collectors" / f"{channel}.py").read_text(encoding="utf-8")
     assert f'raise SystemExit(run_signals.guarded("{channel}", main))' in src
@@ -483,13 +486,14 @@ def test_a_clean_run_has_no_findings(live):
 @pytest.mark.parametrize("slot", ["17 6 * * *", "dispatch", "", "17 0 * * *", "17 12 * * *", "17 18 * * *"])
 def test_every_channel_is_expected_on_every_slot(live, slot):
     """All five write a row every run (Corey, 2026-10-05): state's off its slot is the
-    quiet `skipped`, so a state that wrote nothing is unrecorded on any slot."""
-    assert cv.expected_channels(slot) == rs.CHANNELS
+    quiet `skipped`, so a state that wrote nothing is unrecorded on any slot. tracker_uw
+    writes one too (Corey, 2026-12-20)."""
+    assert cv.expected_channels(slot) == rs.RECORDED
     _fresh(live, but=("state",))
     assert _kinds(cv.verdict(live, RID, slot, STARTED, "success", NOW)) == [("state", "unrecorded")]
 
 
-@pytest.mark.parametrize("channel", ["legislation", "executive", "news"])
+@pytest.mark.parametrize("channel", ["legislation", "executive", "news", "tracker_uw"])
 def test_an_expected_channel_with_no_row_is_unrecorded(live, channel):
     _fresh(live, but=(channel,))
     assert _kinds(cv.verdict(live, RID, "17 0 * * *", STARTED, "success", NOW)) == [
@@ -507,6 +511,115 @@ def test_every_loud_row_turns_the_run_red_and_no_quiet_one_does(live, cls):
         assert got == [("legislation", cls, "evidence for " + cls)]
     else:
         assert got == []
+
+
+# --- tracker_uw's receipt: its last good parse (Corey, 2026-12-20) ----------------------
+
+
+def _tracker_row(conn, rid, cls, written_at, evidence=""):
+    _channel_row(conn, rid, "tracker_uw", cls, evidence or cls, written_at)
+
+
+@pytest.mark.parametrize("age, red", [(timedelta(hours=23, minutes=59), False),
+                                      (timedelta(hours=24), True),
+                                      (timedelta(hours=30), True)])
+def test_tracker_uw_reads_red_on_a_last_good_parse_24_hours_old(live, age, red):
+    """A miss this run is quiet, and the lane reads the age of its newest `ok` row."""
+    _fresh(live, but=("tracker_uw",))
+    parsed = (NOW - age).isoformat()
+    _tracker_row(live, "an-earlier-run", rs.OK, parsed, "parsed 32 cases")
+    _tracker_row(live, RID, rs.UNPARSED, DURING, "attempt 2 of 2 met HTTP 200, 12250 bytes")
+    live.commit()
+    got = cv.verdict(live, RID, "17 0 * * *", STARTED, "success", NOW)
+    if not red:
+        assert got == []
+        return
+    hours = age.total_seconds() / 3600
+    assert got == [("tracker_uw", "receipt stale",
+                    f"last recorded parse of the UW tracker {parsed}, {hours:.1f}h before this "
+                    "Verdict; the lane reads red at 24h")]
+
+
+def test_the_receipt_is_the_newest_parse(live):
+    _fresh(live, but=("tracker_uw",))
+    _tracker_row(live, "a-run-two-days-back", rs.OK, (NOW - timedelta(hours=48)).isoformat())
+    _tracker_row(live, "an-earlier-run", rs.OK, (NOW - timedelta(hours=6)).isoformat())
+    _tracker_row(live, RID, rs.UNPARSED, DURING)
+    live.commit()
+    assert cv.verdict(live, RID, "17 0 * * *", STARTED, "success", NOW) == []
+
+
+def test_a_parse_this_run_is_its_own_fresh_receipt(live):
+    _fresh(live)                                   # tracker_uw `ok` during this run
+    _tracker_row(live, "an-earlier-run", rs.UNPARSED, (NOW - timedelta(days=3)).isoformat())
+    live.commit()
+    assert cv.verdict(live, RID, "17 0 * * *", STARTED, "success", NOW) == []
+
+
+def test_no_parse_since_tracker_uws_first_row_reads_red_a_day_on(live):
+    """With no `ok` row the last good parse is older than the first tracker_uw row, which
+    bounds it: quiet for a day, then red."""
+    _fresh(live, but=("tracker_uw",))
+    first = (NOW - timedelta(hours=24)).isoformat()
+    _tracker_row(live, "the-first-run", rs.UNPARSED, first)
+    _tracker_row(live, RID, rs.UNPARSED, DURING)
+    live.commit()
+    assert cv.verdict(live, RID, "17 0 * * *", STARTED, "success", NOW) == [
+        ("tracker_uw", "receipt stale",
+         f"no parse of the UW tracker recorded since its first tracker_uw row, {first}, 24.0h "
+         "before this Verdict; the lane reads red at 24h")]
+    assert cv.verdict(live, RID, "17 0 * * *", STARTED, "success",
+                      NOW - timedelta(minutes=1)) == []
+
+
+def test_a_local_parse_is_no_receipt(live):
+    """A workstation's run never reaches the committed artifact."""
+    _fresh(live, but=("tracker_uw",))
+    stale = (NOW - timedelta(hours=25)).isoformat()
+    _tracker_row(live, "an-earlier-run", rs.OK, stale, "parsed 32 cases")
+    _tracker_row(live, "local", rs.OK, DURING, "parsed 32 cases")
+    _tracker_row(live, RID, rs.UNPARSED, DURING)
+    live.commit()
+    assert _kinds(cv.verdict(live, RID, "17 0 * * *", STARTED, "success", NOW)) == [
+        ("tracker_uw", "receipt stale")]
+
+
+def test_a_newer_failed_row_is_no_parse(live):
+    """A dispatch that raised past the fetch two hours ago leaves a `failed` row; the
+    receipt is the `ok` row 30 hours back."""
+    _fresh(live, but=("tracker_uw",))
+    stale = (NOW - timedelta(hours=30)).isoformat()
+    _tracker_row(live, "an-earlier-run", rs.OK, stale, "parsed 32 cases")
+    _tracker_row(live, "a-dispatch", rs.FAILED, (NOW - timedelta(hours=2)).isoformat(), "OSError: disk full")
+    _tracker_row(live, RID, rs.UNPARSED, DURING)
+    live.commit()
+    assert cv.verdict(live, RID, "17 0 * * *", STARTED, "success", NOW) == [
+        ("tracker_uw", "receipt stale",
+         f"last recorded parse of the UW tracker {stale}, 30.0h before this Verdict; the lane "
+         "reads red at 24h")]
+
+
+def test_local_rows_bound_nothing_either(live):
+    """A workstation's miss 49 hours back is no first row of the lane, and a re-run
+    attempt's local id ('local.2') is local too."""
+    _fresh(live, but=("tracker_uw",))
+    _tracker_row(live, "local", rs.UNPARSED, (NOW - timedelta(hours=49)).isoformat())
+    _tracker_row(live, RID, rs.UNPARSED, (NOW - timedelta(hours=1)).isoformat())
+    live.commit()
+    assert cv.verdict(live, RID, "17 0 * * *", STARTED, "success", NOW) == []
+    _tracker_row(live, "an-earlier-run", rs.OK, (NOW - timedelta(hours=30)).isoformat())
+    _tracker_row(live, "local.2", rs.OK, DURING, "parsed 32 cases")
+    live.commit()
+    assert _kinds(cv.verdict(live, RID, "17 0 * * *", STARTED, "success", NOW)) == [
+        ("tracker_uw", "receipt stale")]
+
+
+def test_a_failed_tracker_uw_row_is_loud_and_names_its_line(live):
+    _fresh(live, but=("tracker_uw",))
+    _tracker_row(live, RID, rs.FAILED, DURING, "OSError: disk full")
+    live.commit()
+    assert cv.verdict(live, RID, "17 0 * * *", STARTED, "success", NOW) == [
+        ("tracker_uw", rs.FAILED, "OSError: disk full")]
 
 
 def test_a_loud_row_from_another_run_is_not_this_runs_finding(live):
@@ -858,6 +971,7 @@ def main_env(tmp_path, monkeypatch):
     _channel_row(conn, RID, "executive", rs.OK, "16 OK replies", now)
     _channel_row(conn, RID, "news", rs.OK, "12 OK replies", now)
     _channel_row(conn, RID, "state", rs.SKIPPED, "not this slot (17 0 * * *)", now)
+    _channel_row(conn, RID, "tracker_uw", rs.OK, "parsed 32 cases", now)
     _bill(conn, now)
     _case(conn, "72347022", "pending", now)
     conn.commit()
@@ -869,7 +983,8 @@ def test_main_exits_0_on_a_clean_run_and_writes_no_body(main_env, capsys):
     _, out = main_env
     assert cv.main() == 0
     assert not out.exists()
-    assert "collect verdict: clean" in capsys.readouterr().out
+    assert ("collect verdict: clean (legislation, litigation, executive, news, state, "
+            "tracker_uw recorded, receipts fresh)") in capsys.readouterr().out
 
 
 def test_main_exits_1_and_writes_the_body_to_runner_temp_when_red(main_env, capsys):

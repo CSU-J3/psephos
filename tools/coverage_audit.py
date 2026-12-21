@@ -14,8 +14,8 @@ behaviour, kept because it was measured on this exact corpus.
 Exit code is the ALARM in sections 1, 4, 5, 6, 7 and 8: 1 if any row is unreconciled, OR
 any row's `latest_entry_at` disagrees with its derivation, OR any tracker court fails to
 classify, OR any row was never polled and is linked to nothing, OR any state bill carries
-a non-null status outside LegiScan's six, OR no collect run has written a `channel_runs`
-row for longer than the lane ever went quiet in its history. All six expect 0.
+a non-null status outside LegiScan's six, OR no collect run has written a channel's
+`channel_runs` row for longer than the lane ever went quiet in its history. All six expect 0.
 Sections 2 and 3 are REPORTS and are expected to be non-empty -- 6 and 1 as of
 2026-09-07. Do not read a non-zero count there as a failure. Section 9 is a REPORT too,
 by ruling (Corey, 2026-09-29): recheck flags, order-like entries on a gate-listed docket
@@ -111,7 +111,9 @@ dom-checks' gate-expiry checks, since they compare against it.
 
 So this section reads the newest `channel_runs` row a collect.yml run wrote -- every
 run whose legislation gets past its database connection writes one -- and fires when it
-is older than COLLECT_SILENCE_MAX_HOURS, or when there is no such row or no table. A
+is older than COLLECT_SILENCE_MAX_HOURS, or when there is no such row or no table. It
+reads the five channels' rows alone (Corey, 2026-12-20): tracker_uw writes a row every run
+too, and one would keep the alarm quiet on a run where every channel wrote none. A
 LOCAL run's rows (run_id 'local', e.g. a seed proved against Turso from a workstation)
 are not the collect lane and are not counted: the likeliest time for one is while
 someone debugs a broken lane, which is exactly when this must not go quiet. A row
@@ -148,6 +150,7 @@ from pathlib import Path
 
 import config
 import db
+import run_signals
 from collectors.litigation import load_tracker_seeds
 from collectors.tracker_uw import COURT_IDS
 from tools import recheck_flags
@@ -489,14 +492,17 @@ COLLECT_SILENCE_MAX_HOURS = 24
 
 
 def newest_channel_row(conn) -> str | None:
-    """The newest `channel_runs.written_at` a collect.yml run wrote, or None when there is
-    no such row or no table yet (created by the first collect run on the unit 99 build).
-    Either None is a lane that has not written, and section 8 fires on it. A local run's
-    rows (run_id 'local', or 'local.N') are not the lane and are skipped; GitHub's run ids
-    are numeric."""
+    """The newest `channel_runs.written_at` a collect.yml run wrote for one of the five
+    channels, or None when there is no such row or no table yet (created by the first
+    collect run on the unit 99 build). Either None is a lane that has not written, and
+    section 8 fires on it. A local run's rows (run_id 'local', or 'local.N') are not the
+    lane and are skipped; GitHub's run ids are numeric. tracker_uw's rows are skipped too
+    (Corey, 2026-12-20)."""
+    marks = ",".join("?" * len(run_signals.CHANNELS))
     try:
         return conn.execute("SELECT MAX(written_at) FROM channel_runs "
-                            "WHERE run_id NOT LIKE 'local%'").fetchone()[0]
+                            f"WHERE run_id NOT LIKE 'local%' AND channel IN ({marks})",
+                            run_signals.CHANNELS).fetchone()[0]
     except Exception as exc:  # noqa: BLE001 -- only the missing table is expected
         if "no such table" in str(exc).lower():
             return None
@@ -662,11 +668,11 @@ def main(argv=None) -> int:
                   "web/lib/statebill.ts and here, or rule it out")
 
         print()
-        print(f"  [8] DEAD-LANE ALARM -- no collect run has written a channel_runs row for "
+        print(f"  [8] DEAD-LANE ALARM -- no collect run has written a channel's channel_runs row for "
               f"over {COLLECT_SILENCE_MAX_HOURS}h: {int(dead)}  (expect 0)")
         if newest is None:
-            print("        FIRES  channel_runs holds no collect-run row: no collect run on the "
-                  "unit 99 build has reached its collectors")
+            print("        FIRES  channel_runs holds no channel's collect-run row: no collect run "
+                  "on the unit 99 build has reached its collectors")
         else:
             h, m = divmod(max(0, int(silence * 60)), 60)
             print(f"      newest collect-run row {newest}, {h}h{m:02d}m ago. The bound is the "
