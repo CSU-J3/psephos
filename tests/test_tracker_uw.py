@@ -227,15 +227,31 @@ def test_a_fetch_that_raises_with_no_reply_is_a_miss_and_then_a_parse_reads(caps
                     "peer; fetching again in 60s")
 
 
-def test_markup_the_parser_rejects_is_a_miss_with_its_title_unreadable(capsys):
-    """bs4 raises ParserRejectedMarkup where html.parser gives up on a page (OWED since
-    2026-12-13). It is a miss like any other, and the title is read with the same parser."""
-    import pytest
+REJECTED = "<!-- the parser rejects this page -->"
+
+
+def _rejecting_parser(monkeypatch):
+    """bs4's own ParserRejectedMarkup, raised on a page carrying REJECTED; every other page
+    goes to the real parser. Which markup html.parser rejects moves with CPython: `<![n]>`
+    raised it under 3.12.10 and parsed under 3.12.16, so ci 50871727639 (2026-12-21) went
+    red on a precondition that held on the workstation. The stand-in reads tracker_uw's
+    handling and never the parser's."""
     from bs4 import BeautifulSoup
     from bs4.exceptions import ParserRejectedMarkup
-    page = "<html><head><title>One moment, please...</title></head><body><![n]>x</body></html>"
-    with pytest.raises(ParserRejectedMarkup):     # the precondition: this parser rejects it
-        BeautifulSoup(page, "html.parser")
+
+    def parse(markup, *args, **kwargs):
+        if REJECTED in markup:
+            raise ParserRejectedMarkup("The markup you provided was rejected by the parser. "
+                                       "Trying a different parser or a different encoding may help.")
+        return BeautifulSoup(markup, *args, **kwargs)
+    monkeypatch.setattr(t, "BeautifulSoup", parse)
+
+
+def test_markup_the_parser_rejects_is_a_miss_with_its_title_unreadable(monkeypatch, capsys):
+    """bs4 raises ParserRejectedMarkup where html.parser gives up on a page (OWED since
+    2026-12-13). It is a miss like any other, and the title is read with the same parser."""
+    _rejecting_parser(monkeypatch)
+    page = f"<html><head><title>One moment, please...</title></head><body>{REJECTED}x</body></html>"
     get, calls = _getter(_Resp(page), _Resp(page))
     rows, miss = t.fetch_rows("u", get=get, sleep=lambda s: None)
     assert rows == [] and len(calls) == 2
@@ -388,15 +404,18 @@ def test_the_bot_check_page_on_both_fetches_keeps_the_prior_artifact_and_reads_g
     assert f"tracker_uw: no parse on 2 fetches; the prior artifact stands, 4 cases in {artifact}" in out
 
 
-@pytest.mark.parametrize("page", [
-    _Resp(BOT_CHECK.replace("One moment, please...", "Just a moment...")),   # another title
-    _Resp(BOT_CHECK.replace("<title>One moment, please...</title>", "")),    # no title
-    _Resp("<html><body><![n]>x</body></html>"),                              # rejected markup
-    _Resp("<html><body>Service Unavailable</body></html>", status=503),
+@pytest.mark.parametrize("page, rejected", [
+    (_Resp(BOT_CHECK.replace("One moment, please...", "Just a moment...")), False),  # another title
+    (_Resp(BOT_CHECK.replace("<title>One moment, please...</title>", "")), False),   # no title
+    (_Resp(f"<html><body>{REJECTED}x</body></html>"), True),         # markup the parser rejects
+    (_Resp("<html><body>Service Unavailable</body></html>", status=503), False),
 ])
-def test_any_page_that_yields_no_parse_reads_the_same_whatever_it_says(tmp_path, monkeypatch, capsys, page):
+def test_any_page_that_yields_no_parse_reads_the_same_whatever_it_says(tmp_path, monkeypatch, capsys,
+                                                                       page, rejected):
     """The rule reads the parse and never the page's title, which is the site's prose."""
     import run_signals
+    if rejected:
+        _rejecting_parser(monkeypatch)
     code, dbpath, artifact, _ = _main(tmp_path, monkeypatch, page, page)
     assert code == 0
     assert artifact.read_bytes() == t.serialize(_rows()).encode("utf-8")
