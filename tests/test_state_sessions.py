@@ -431,7 +431,7 @@ def test_the_tripwire_refuses_a_session_whose_urls_name_another_state(run, capsy
     assert "refused: session 9000 was mapped to TX (state_id 100) but its master list names ['OK']" in err
     tx = run.conn.execute("SELECT masterlist_hash FROM state_sessions WHERE session_id = 9000").fetchone()
     assert tx[0] is None                                                  # not marked done
-    for table in ("state_seen", "state_bills", "items"):
+    for table in ("state_seen", "state_bills", "items", "state_deferred"):
         assert run.conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0, table
     assert fake.ops("getBill") == []                                      # nothing fetched
 

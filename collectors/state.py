@@ -23,8 +23,9 @@ September's requests found nothing new and still spent the allowance.
      dataset_hash for every session of every watched state, into state_sessions.
   2. Plan, per non-prior session: ACTIVE (sine_die = 0, or prefile = 1) sessions poll
      when the previous ET day was Mon-Fri, so the Tue-Sat slots poll and Sun/Mon skip;
-     ADJOURNED sessions poll only when their dataset_hash has moved since the last
-     master list fully processed for them, and otherwise cost ZERO calls.
+     ADJOURNED sessions poll when their dataset_hash has moved since the last master
+     list fully processed for them, or while they owe queued bills (every state run
+     until paid, ruled 2026-12-22), and otherwise cost ZERO calls.
   3. getMasterList&id=SESSION_ID per planned session -- "Invocation A" (page 9); the
      `state=` form is "current session only (use with caution)". By id, a special
      session beside the regular one is covered. Each list must pass the URL tripwire:
@@ -36,7 +37,9 @@ September's requests found nothing new and still spent the allowance.
      earn a getBill -- the full record with its `history`, one items row per action
      (content_hash dedup, so re-running never double-writes).
   5. Store the new change_hash. The getBill budget caps the work; an unfetched bill
-     keeps no stored hash, so a later run resumes exactly where this one stopped.
+     keeps no stored hash, and takes its place in the getBill queue (state_deferred),
+     oldest first: each target's run reserves the budget for the oldest owed bills of
+     the targets still to run, and targets owing bills run first (ruled 2026-12-22).
 
 LegiScan calls are GET {base}?key={KEY}&op={OP}&...; success is {"status":"OK",...},
 failure is {"status":"ERROR","alert":{...}} -- an ERROR is treated as a skip (it
@@ -66,6 +69,7 @@ import sys
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
+from typing import NamedTuple
 from zoneinfo import ZoneInfo
 
 import common
@@ -226,6 +230,171 @@ def remember_hash(conn, bill_id, change_hash: str) -> None:
     }, pk="bill_id")
 
 
+# --- the getBill queue (unit 99's 1a, ruled 2026-12-22) ---------------------
+#
+# A changed election bill the budget leaves, or whose getBill fails, takes a place in
+# line in state_deferred (schema.sql). Every write here rides its target's one commit and
+# is discarded with it by db.recover. Hand-written statements, never db.increment, whose
+# `row` would replace first_queued_at.
+
+class Owed(NamedTuple):
+    """One queued bill as plan_targets read it: its place in line and what it holds."""
+    seq: int
+    bill_id: int
+    errors: int
+    first_queued_at: str
+
+
+_TAKE_PLACE = ("(SELECT COALESCE(MAX(seq), 0) + 1 FROM state_deferred), "
+               "(SELECT COUNT(*) FROM state_deferred)")
+
+
+def defer_bill(conn, bill_id, state: str, session_id, budget: int, stamp: str) -> None:
+    """The budget left this bill. A first deferral takes the back of the line with the
+    count of rows ahead of it. A bill already in line keeps its place and first stamp, adds
+    a deferral and keeps the smallest budget it was deferred under."""
+    conn.execute(
+        "INSERT INTO state_deferred (bill_id, state, session_id, seq, ahead, deferrals, "
+        "budget_min, errors, last_error, first_queued_at, last_seen_at, stranded_at) "
+        f"VALUES (?, ?, ?, {_TAKE_PLACE}, 1, NULL, 0, NULL, ?, ?, NULL) "
+        "ON CONFLICT(bill_id) DO UPDATE SET deferrals = state_deferred.deferrals + 1, "
+        "budget_min = MIN(COALESCE(state_deferred.budget_min, ?), ?), "
+        "state = excluded.state, session_id = excluded.session_id, "
+        "last_seen_at = excluded.last_seen_at, stranded_at = NULL",
+        (bill_id, state, session_id, stamp, stamp, budget, budget))
+
+
+def fail_bill(conn, bill_id, state: str, session_id, error: str, stamp: str) -> None:
+    """Its getBill failed with no stop signal. A bill in line keeps its place (1a's
+    letter: the oldest first), and every bill counts the failure with its text, so one
+    that fails every run is named on the DEFERRED line by run, not only charged."""
+    conn.execute(
+        "INSERT INTO state_deferred (bill_id, state, session_id, seq, ahead, deferrals, "
+        "budget_min, errors, last_error, first_queued_at, last_seen_at, stranded_at) "
+        f"VALUES (?, ?, ?, {_TAKE_PLACE}, 0, NULL, 1, ?, ?, ?, NULL) "
+        "ON CONFLICT(bill_id) DO UPDATE SET errors = state_deferred.errors + 1, "
+        "last_error = excluded.last_error, state = excluded.state, "
+        "session_id = excluded.session_id, last_seen_at = excluded.last_seen_at, "
+        "stranded_at = NULL",
+        (bill_id, state, session_id, error, stamp, stamp))
+
+
+def send_back(conn, bill_id, stamp: str) -> None:
+    """A batch discarded after this queued bill's fetch: the bill goes to the back of the
+    line, its bound restarted, so a target that discards every run can't lead the order and
+    spend its reserved budget run after run (ruled 2026-12-22)."""
+    conn.execute(
+        "UPDATE state_deferred SET seq = (SELECT MAX(seq) FROM state_deferred) + 1, "
+        "ahead = (SELECT COUNT(*) FROM state_deferred) - 1, deferrals = 0, "
+        "budget_min = NULL, last_seen_at = ? WHERE bill_id = ?", (stamp, bill_id))
+
+
+def forget_bill(conn, bill_id) -> None:
+    conn.execute("DELETE FROM state_deferred WHERE bill_id = ?", (bill_id,))
+
+
+def read_queue(conn) -> list:
+    """Every row still owed, oldest place first; a stranded row is owed nowhere."""
+    return conn.execute(
+        "SELECT bill_id, state, session_id, seq, errors, first_queued_at FROM state_deferred "
+        "WHERE stranded_at IS NULL ORDER BY seq, bill_id").fetchall()
+
+
+def strand_rows(conn, states: list[str], stamp: str
+                ) -> "tuple[list[str], list[str], list[str]]":
+    """Rows no session this project polls can pay. Ruling 3 (2026-12-22): a row whose
+    session went prior is stamped, which reds that run's Verdict once, and the next state run
+    deletes it. The design gives a session gone from LegiScan's list and a state no longer
+    watched the same treatment. Its bill keeps no stored hash, so it comes back changed
+    should its session ever be polled again, and a stamped row whose reason has gone is owed
+    again, its stamp cleared.
+
+    A `state=` row, written while its state had no measured sessions, moves onto the state's
+    one current session once there is one, keeping its place: `state=` polls the current
+    session alone. With several current sessions it leaves the line unstamped, and its bill
+    comes back changed under its own session. Returns the stamped, the dropped and the moved,
+    each as "bill_id (label: why)"."""
+    rows = conn.execute("SELECT bill_id, state, session_id, stranded_at FROM state_deferred "
+                        "ORDER BY seq, bill_id").fetchall()
+    if not rows:
+        return [], [], []
+    prior = {(r["state"], r["session_id"]): r["prior"] for r in conn.execute(
+        "SELECT state, session_id, prior FROM state_sessions").fetchall()}
+    current: dict[str, list] = {}
+    for (st, sid), p in prior.items():
+        current.setdefault(st, [])
+        if not p:
+            current[st].append(sid)
+    stamped, dropped, moved = [], [], []
+    for r in rows:
+        st, sid, bid = r["state"], r["session_id"], r["bill_id"]
+        if st in states and sid is None and current.get(st):
+            if len(current[st]) == 1:
+                conn.execute("UPDATE state_deferred SET session_id = ?, stranded_at = NULL "
+                             "WHERE bill_id = ?", (current[st][0], bid))
+                moved.append(f"{bid} ({st}: onto {st}/{current[st][0]}, its current session)")
+            else:
+                forget_bill(conn, bid)
+                moved.append(f"{bid} ({st}: {len(current[st])} current sessions, so it leaves "
+                             f"the line and comes back changed under its own)")
+            continue
+        if st not in states:
+            why = "its state is no longer watched"
+        elif sid is None:
+            why = "every stored session is prior" if st in current else None
+        elif (st, sid) not in prior:
+            why = "its session is gone from LegiScan's list"
+        elif prior[(st, sid)]:
+            why = "its session went prior"
+        else:
+            why = None
+        label = st if sid is None else f"{st}/{sid}"
+        if why is None:
+            if r["stranded_at"] is not None:
+                conn.execute("UPDATE state_deferred SET stranded_at = NULL WHERE bill_id = ?",
+                             (bid,))
+            continue
+        if r["stranded_at"] is None:
+            conn.execute("UPDATE state_deferred SET stranded_at = ? WHERE bill_id = ?",
+                         (stamp, bid))
+            stamped.append(f"{bid} ({label}: {why})")
+        else:
+            forget_bill(conn, bid)
+            dropped.append(f"{bid} ({label}: {why})")
+    return stamped, dropped, moved
+
+
+def order_targets(targets: "list[Target]") -> "list[Target]":
+    """Targets owing bills first, by their oldest row; the rest in plan order. An empty
+    queue leaves the plan exactly as it was. Pure, so a test can stand in today's order."""
+    owed = sorted((t for t in targets if t.queued),
+                  key=lambda t: (t.queued[0].seq, t.queued[0].bill_id))
+    return owed + [t for t in targets if not t.queued]
+
+
+def held_head(targets: "list[Target]", free: int, present: "set | None" = None) -> list:
+    """The bill_ids the budget is held for: the oldest `free` owed bills of `targets`, the
+    targets still to run with the running one first. Of the running target's own, only
+    those its master list still lists as changed election bills (`present`) are held. Pure,
+    so a test can stand in today's order with an empty head."""
+    rows = []
+    for j, t in enumerate(targets):
+        for q in t.queued:
+            if j == 0 and present is not None and q.bill_id not in present:
+                continue
+            rows.append((q.seq, q.bill_id))
+    rows.sort()
+    return [b for _, b in rows[:max(free, 0)]]
+
+
+def bill_error_text(exc: BaseException) -> str:
+    """A failed getBill's text for its queue row: a status=ERROR alert, else what
+    _failure_text says. The caller scrubs it."""
+    if isinstance(exc, LegiScanError):
+        return f"status=ERROR {exc.alert_message}"
+    return _failure_text(exc)
+
+
 # --- state_bills dimension --------------------------------------------------
 
 def upsert_state_bill(conn, bill: dict, raw: dict, state: str) -> None:
@@ -336,6 +505,13 @@ class UsageMeter:
         self.ok_replies = 0
         self.first_failure: str | None = None
         self.deferred_bills = 0
+        # The getBill queue's account for the DEFERRED line (ruled 2026-12-22): the oldest
+        # first_queued_at among this run's deferrals, each failed getBill as (bill_id,
+        # label, failures since first owed, its text), and the owed sessions this slot
+        # doesn't poll, as "label (n)".
+        self.deferred_oldest: str | None = None
+        self.failed_bills: list[tuple] = []
+        self.queue_waiting: list[str] = []
 
     def stopped(self) -> bool:
         """Has LegiScan said to stop calling it this run: the allowance is spent, or the
@@ -744,6 +920,7 @@ class Target:
     session_id: int | None
     why: str
     done_marker: str | None = None   # what masterlist_hash becomes if fully processed
+    queued: "tuple[Owed, ...]" = ()  # its rows in the getBill queue, oldest place first
 
     @property
     def label(self) -> str:
@@ -1000,29 +1177,51 @@ def poll_day(now: datetime) -> bool:
 
 
 def plan_targets(conn, states: list[str], now: datetime,
-                 fingerprint: str = "") -> tuple[list[Target], list[str]]:
+                 fingerprint: str = "", queue: "list | None" = None
+                 ) -> tuple[list[Target], list[str]]:
     """This run's master lists, and a line for everything deliberately not polled.
 
     Per watched state, over its NON-PRIOR sessions only:
       active    -> polled when poll_day(now) (Tue-Sat), one master list per session,
                    so a special session beside the regular one is its own target;
-      adjourned -> polled only when its done-marker (masterlist_hash) is stale: the
+      adjourned -> polled when its done-marker (masterlist_hash) is stale: the
                    dataset_hash has moved since the last master list fully
                    processed for it, or the election filter has (filter_fingerprint);
+                   and on every state run while it owes queued bills, until they're
+                   paid (ruled 2026-12-22): a session marked done that deferred later
+                   and then adjourned with its dataset_hash unmoved would strand them;
       no stored sessions at all -> the first-run default: active, by `state=`.
+    Each target carries its rows of the getBill queue (`queue`, read_queue's rows, read
+    here when not passed), and targets owing bills run first (order_targets).
     """
     targets: list[Target] = []
     notes: list[str] = []
     weekday = poll_day(now)
+    if queue is None:
+        queue = read_queue(conn)
+    owed: dict[tuple, list[Owed]] = {}
+    for q in queue:
+        owed.setdefault((q["state"], q["session_id"]), []).append(
+            Owed(q["seq"], q["bill_id"], q["errors"], q["first_queued_at"]))
+
+    def mine(st, sid) -> tuple:
+        return tuple(owed.get((st, sid), ()))
+
+    def waiting(st, sid) -> str:
+        n = len(owed.get((st, sid), ()))
+        return f" ({n} owed)" if n else ""
+
     for st in states:
         rows = conn.execute(
             "SELECT session_id, sine_die, prefile, prior, dataset_hash, masterlist_hash "
             "FROM state_sessions WHERE state = ? ORDER BY session_id", (st,)).fetchall()
         if not rows:
             if weekday:
-                targets.append(Target(st, None, "no measured sessions: active by default, state="))
+                targets.append(Target(st, None, "no measured sessions: active by default, state=",
+                                      queued=mine(st, None)))
             else:
-                notes.append(f"{st}: no measured sessions, active by default; Sun/Mon slot, skip")
+                notes.append(f"{st}: no measured sessions, active by default; Sun/Mon slot, "
+                             f"skip{waiting(st, None)}")
             continue
         current = [r for r in rows if r["prior"] == 0]
         if not current:
@@ -1033,18 +1232,38 @@ def plan_targets(conn, states: list[str], now: datetime,
             marker = done_marker(r["dataset_hash"], fingerprint)
             if session_active(r["sine_die"], r["prefile"], r["prior"]):
                 if weekday:
-                    targets.append(Target(st, sid, "active", marker))
+                    targets.append(Target(st, sid, "active", marker, mine(st, sid)))
                 else:
-                    notes.append(f"{st}/{sid}: active; Sun/Mon slot, skip")
+                    notes.append(f"{st}/{sid}: active; Sun/Mon slot, skip{waiting(st, sid)}")
             elif r["masterlist_hash"] != marker:
                 stored = r["masterlist_hash"] or ""
                 why = ("adjourned, dataset_hash moved"
                        if stored.split("|")[0] != (r["dataset_hash"] or "")
                        else "adjourned, election filter changed")
-                targets.append(Target(st, sid, why, marker))
+                targets.append(Target(st, sid, why, marker, mine(st, sid)))
+            elif mine(st, sid):
+                targets.append(Target(st, sid, f"adjourned, {len(mine(st, sid))} owed",
+                                      marker, mine(st, sid)))
             else:
                 notes.append(f"{st}/{sid}: adjourned, dataset_hash unmoved; zero calls")
-    return targets, notes
+    planned_rows = sum(len(t.queued) for t in targets)
+    if queue:
+        notes.append(f"getBill queue: {len(queue)} owed, {planned_rows} on this run's master "
+                     f"lists, {len(queue) - planned_rows} waiting on sessions not polled "
+                     f"this slot")
+    return order_targets(targets), notes
+
+
+def owed_waiting(queue: list, targets: "list[Target]") -> list[str]:
+    """The owed sessions this slot doesn't poll, as "label (n)", for the DEFERRED line."""
+    planned = {(t.state, t.session_id) for t in targets}
+    counts: dict[tuple, int] = {}
+    for q in queue:
+        key = (q["state"], q["session_id"])
+        if key not in planned:
+            counts[key] = counts.get(key, 0) + 1
+    return [f"{st if sid is None else f'{st}/{sid}'} ({n})"
+            for (st, sid), n in sorted(counts.items(), key=lambda kv: (kv[0][0], kv[0][1] or 0))]
 
 
 _URL_STATE = re.compile(r"legiscan\.com/([A-Za-z]{2})/", re.IGNORECASE)
@@ -1080,10 +1299,14 @@ def collect(conn, base: str, key: str, states: list[str], terms: list[str],
     `masterlist_hash` set to the dataset_hash it was planned at, in the same
     commit, which is what lets an adjourned session go quiet until its hash moves.
 
-    Per-state try/except so one bad state doesn't sink the run; Per-state try/except so one bad state doesn't sink the run;
-    per-bill try/except on getBill so one bad bill doesn't skip the rest of its
-    state. `budget` caps getBill calls across the whole run -- an unfetched bill's
-    hash is left unstored so the next run resumes it.
+    Per-state try/except so one bad state doesn't sink the run; per-bill try/except on
+    getBill so one bad bill doesn't skip the rest of its state. `budget` caps getBill
+    calls across the whole run, and serves the getBill queue first: at each target's
+    start it is held for the oldest owed bills of the targets still to run (held_head),
+    and a changed bill outside that hold takes only what is left. An unfetched bill's hash
+    is left unstored, and the bill takes its place in line (defer_bill); a failed getBill
+    keeps it there (fail_bill); a fetch, or a master list read to its end that no longer
+    owes it, takes it out, in the target's own commit.
 
     `meter` counts every LegiScan attempt (one is made if none is passed), and its
     pending count rides in each state's commit, so the ledger shares the data's
@@ -1110,11 +1333,16 @@ def collect(conn, base: str, key: str, states: list[str], terms: list[str],
     state_ids = state_ids or {}
     results: dict[str, dict] = {}
     getbill_used = 0
-    for t in targets:
+    stamp = _now().isoformat()
+    secrets = (key, *run_signals.env_secrets())
+    # Per discarded target: its label, the queue writes its batch made, and the queued bills
+    # it fetched. They're put back after the loop (see below).
+    put_back: list[tuple[str, list, list]] = []
+    for i, t in enumerate(targets):
         state = t.state
         counts = {"election_bills": 0, "changed": 0, "getbills": 0,
                   "new_items": 0, "errors": 0, "error_msg": None, "skipped": None,
-                  "deferred": 0, "why": t.why}
+                  "deferred": 0, "queued": 0, "pruned": 0, "why": t.why}
         try:
             if t.session_id is None:
                 master, block = get_masterlist(base, key, state, throttle, meter), {}
@@ -1167,7 +1395,24 @@ def collect(conn, base: str, key: str, states: list[str], terms: list[str],
         # stream raises and takes down the run this handler exists to keep alive.
         capped_here = False
         recorded = False
+        mine = {q.bill_id: q for q in t.queued}
+        fetched_owed: list = []
+        queue_writes: list = []        # (writer, args), replayed should the batch be discarded
         try:
+            # THE HOLD (ruled 2026-12-22). Of this target's own rows, only bills its list
+            # still holds as changed election bills can be paid here; read off the list
+            # already paid for, so the hold spends no request.
+            present = set()
+            for raw in master:
+                bid = raw.get("bill_id")
+                if bid in mine and bid not in present and election_match(raw, terms, excludes):
+                    ch = raw.get("change_hash")
+                    if ch is None or seen_hash(conn, bid) != ch:
+                        present.add(bid)
+            head = held_head(targets[i:], budget - getbill_used, present)
+            reserved = set(head) & present
+            held = len(head)
+            touched = set()
             for raw in master:
                 if not election_match(raw, terms, excludes):
                     continue
@@ -1180,11 +1425,22 @@ def collect(conn, base: str, key: str, states: list[str], terms: list[str],
                 if change_hash is not None and seen_hash(conn, bill_id) == change_hash:
                     continue
                 counts["changed"] += 1
-                if getbill_used >= budget:
-                    # budget exhausted; leave hash unstored, resume next run. Counted so
-                    # the deferral prints a line (R6): it used to be a silent continue.
+                touched.add(bill_id)
+                if bill_id in reserved:
+                    # Held for since the target began: it takes its slot of the hold.
+                    reserved.discard(bill_id)
+                    held -= 1
+                elif getbill_used + held >= budget:
+                    # The budget left is held for older bills, or spent. The hash stays
+                    # unstored and the bill takes its place in line, or keeps it. Counted
+                    # so the deferral prints a line (R6).
                     counts["deferred"] += 1
                     meter.deferred_bills += 1
+                    defer_bill(conn, bill_id, state, t.session_id, budget, stamp)
+                    queue_writes.append((defer_bill, (bill_id, state, t.session_id, budget, stamp)))
+                    since = mine[bill_id].first_queued_at if bill_id in mine else stamp
+                    if meter.deferred_oldest is None or since < meter.deferred_oldest:
+                        meter.deferred_oldest = since
                     continue
                 # Charged BEFORE the call, succeed or fail. The budget is the monthly
                 # spend guard now, and a failed getBill spends up to MAX_RETRIES queries:
@@ -1202,8 +1458,20 @@ def collect(conn, base: str, key: str, states: list[str], terms: list[str],
                         # bills this state already fetched are good and stay.
                         capped_here = True
                         break
+                    # Its failure is counted on its row, which keeps its place in line,
+                    # or takes one: a bill failing every run is named, not only charged.
+                    err = run_signals.scrub(bill_error_text(exc), secrets, escape=True)
+                    fail_bill(conn, bill_id, state, t.session_id, err, stamp)
+                    queue_writes.append((fail_bill, (bill_id, state, t.session_id, err, stamp)))
+                    meter.failed_bills.append(
+                        (bill_id, t.label, mine[bill_id].errors + 1 if bill_id in mine else 1,
+                         err))
                     continue
                 counts["getbills"] += 1
+                if bill_id in mine:
+                    # Before its writes: a write that fails on it still sends it back.
+                    counts["queued"] += 1
+                    fetched_owed.append(bill_id)
                 norm = {
                     "bill_id": bill_id,
                     "state": bill.get("state") or state,
@@ -1222,6 +1490,15 @@ def collect(conn, base: str, key: str, states: list[str], terms: list[str],
                 new_hash = change_hash or bill.get("change_hash")
                 if new_hash:
                     remember_hash(conn, bill_id, new_hash)
+                # By bill_id, whatever target queued it: a `state=` row's bill is fetched
+                # under its session once the state is measured.
+                forget_bill(conn, bill_id)
+            if not capped_here:
+                # The list was read to its end: a row it no longer owes leaves the line,
+                # its bill filtered out, gone from the list or back at its stored hash.
+                for bid in sorted(set(mine) - touched):
+                    forget_bill(conn, bid)
+                    counts["pruned"] += 1
             # The cache-hit proxy: an answered master list that moved no stored hash.
             meter.masterlist(unchanged=counts["changed"] == 0)
             recorded = True
@@ -1251,6 +1528,14 @@ def collect(conn, base: str, key: str, states: list[str], terms: list[str],
             # the next commit that succeeds.
             counts["new_items"] = 0
             counts["error_msg"] = f"batch discarded after a write failure: {exc}"
+            # The discard took this target's queue writes with its data, and put its fetched
+            # rows back at their places, at the head of the line. After the loop the writes
+            # are made again and the fetched rows go to the back, behind this run's own
+            # deferrals too, or a target that discards every run would lead every run and
+            # its failures and deferrals would never be counted.
+            if queue_writes or fetched_owed:
+                put_back.append((t.label, queue_writes, fetched_owed))
+            counts["queued"] = counts["pruned"] = 0
 
         results[t.label] = counts
         if meter.stopped():
@@ -1268,7 +1553,43 @@ def collect(conn, base: str, key: str, states: list[str], terms: list[str],
                                "run; no request made")
             results[t.label] = {"election_bills": 0, "changed": 0, "getbills": 0,
                                 "new_items": 0, "errors": 0, "error_msg": None,
-                                "deferred": 0, "why": t.why, "skipped": why_skipped}
+                                "deferred": 0, "queued": 0, "pruned": 0, "why": t.why,
+                                "skipped": why_skipped}
+
+    # A discarded target's queue writes made again, and its fetched queued bills sent to the
+    # back of the line, in a commit of their own (ruled 2026-12-22), guarded like a target's
+    # batch: its failure costs these alone. The writes first, in run order, then the moves,
+    # so the moved bills go behind everything this run queued. A COMMIT that landed though
+    # its reply was lost made the writes already, and counts them twice here, the same
+    # over-count UsageMeter accepts for the ledger.
+    if put_back:
+        failure = None
+        try:
+            for _, writes, _ in put_back:
+                for writer, args in writes:
+                    writer(conn, *args)
+            for _, _, fetched in put_back:
+                for bid in fetched:
+                    send_back(conn, bid, stamp)
+            conn.commit()
+        except Exception as exc:
+            failure = exc
+            try:
+                db.recover(conn)
+            except Exception:
+                pass
+        for label, writes, fetched in put_back:
+            if failure is not None:
+                results[label]["error_msg"] += (f"; putting back its {len(writes)} queue "
+                                                f"write(s) and sending its {len(fetched)} fetched "
+                                                f"queued bill(s) to the back failed too: {failure}")
+                continue
+            parts = []
+            if writes:
+                parts.append(f"{len(writes)} queue write(s) made again")
+            if fetched:
+                parts.append(f"{len(fetched)} fetched queued bill(s) sent to the back of the line")
+            results[label]["error_msg"] += "; " + ", ".join(parts)
 
     # Whatever no state commit carried: failed masterlists after the last good
     # state, a discarded last state, or a run in which nothing committed at all.
@@ -1357,17 +1678,38 @@ def main() -> int:
         if not meter.stopped() and not outage:
             national = refresh_sessions(conn, base, key, state_ids, THROTTLE, meter)
             outage = national == "outage"
+        stranded: list[str] = []
         if meter.stopped() or outage:
             targets, notes = [], []
         else:
+            # The getBill queue's rows no polled session can pay are stamped, or dropped
+            # a run after their stamp (ruled 2026-12-22), before the plan reads the rest.
+            # In a commit of its own, guarded like a target's batch: a dead stream here
+            # costs the stamps alone, and the plan's reads start on nothing pending.
+            try:
+                stamped, dropped, moved = strand_rows(conn, states, now.isoformat())
+                conn.commit()
+                stranded = stamped + [f"{d}, dropped" for d in dropped]
+                for m in moved:
+                    print(f"  getBill queue: moved {m}")
+            except Exception as exc:
+                stranded = []
+                db.recover(conn)
+                print(f"  WARN getBill queue: the stranded rows were not read or stamped "
+                      f"this run -- {run_signals.safe(exc)}", file=sys.stderr)
+            queue = read_queue(conn)
             targets, notes = plan_targets(conn, states, now,
-                                          filter_fingerprint(terms, excludes))
+                                          filter_fingerprint(terms, excludes), queue=queue)
+            meter.queue_waiting = owed_waiting(queue, targets)
         # plan_targets READS state_sessions after the last commit; end that read too,
         # or collect() starts on a pending connection and loses the stale-stream
         # reopen (the review finding test_main_ends_the_ledger_read_* pins).
         conn.commit()
         for note in notes:
             print(f"  {note}")
+        if stranded:
+            print(f"  getBill queue: stranded, no polled session can pay them: "
+                  f"{'; '.join(stranded)}")
 
         plan = run_budget(used, cron_ceiling, len(targets), max_getbill, now,
                           spent=meter.run_total)
@@ -1422,7 +1764,12 @@ def main() -> int:
             total += c["new_items"]
             extra = f", {c['errors']} bill error(s)" if c["errors"] else ""
             if c.get("deferred"):
-                extra += f", {c['deferred']} deferred (getBill budget spent)"
+                extra += (f", {c['deferred']} deferred (getBill budget spent or held for "
+                          f"older bills)")
+            if c.get("queued"):
+                extra += f", {c['queued']} from the queue"
+            if c.get("pruned"):
+                extra += f", {c['pruned']} pruned from the queue"
             print(f"  {label:<10} {c['election_bills']:>3} election bills, "
                   f"{c['changed']:>3} changed, {c['getbills']:>3} getBill  "
                   f"+{c['new_items']} items{extra}  [{c.get('why', '')}]")
@@ -1476,8 +1823,22 @@ def signal_outcome(sig: "run_signals.RunSignals", meter: UsageMeter, key: str) -
         sig.note(run_signals.CUT, "LegiScan signalled its allowance is spent; remaining "
                                   "sessions skipped (its body is printed verbatim above)")
     if meter.deferred_bills:
-        sig.note(run_signals.DEFERRED, f"{meter.deferred_bills} changed bill(s) deferred, "
-                                       f"getBill budget spent; they resume next state run")
+        # Queued, oldest first, for their session's next poll (ruled 2026-12-22). This
+        # line read "they resume next state run" until then, which a bill at the tail of
+        # a churning list disproved: deferred on 5 of 5 runs at f70b655.
+        oldest = (meter.deferred_oldest or "")[:16]
+        sig.note(run_signals.DEFERRED,
+                 f"{meter.deferred_bills} changed bill(s) deferred, the getBill budget spent or "
+                 f"held for older bills; queued oldest first for their session's next poll, "
+                 f"the oldest of them owed since {oldest}Z"
+                 + (f"; owed and not polled this slot: {', '.join(meter.queue_waiting)}"
+                    if meter.queue_waiting else ""))
+    for bill_id, label, n, err in meter.failed_bills:
+        # Every bill holding a failure, by name (ruled 2026-12-22): it keeps its place and
+        # costs a getBill a run, which used to show in the run's count alone.
+        sig.note(run_signals.DEFERRED,
+                 f"getBill failed for bill {bill_id} ({label}), {n} failure(s) since it was "
+                 f"first owed, the last {err[:160]}; it keeps its place in line")
     sig.reached(meter.ok_replies)
 
 

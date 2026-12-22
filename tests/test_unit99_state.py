@@ -463,11 +463,12 @@ def test_a_getbill_budget_of_0_prints_deferred_with_the_count_and_stores_no_hash
     assert rc == 0
     assert "getBill budget 0" in out
     assert fake.ops("getBill") == []
-    assert _signals(out) == ["DEFERRED state: 2 changed bill(s) deferred, getBill budget "
-                             "spent; they resume next state run"]
-    assert "2 deferred (getBill budget spent)" in out
+    assert _signals(out) == ["DEFERRED state: 2 changed bill(s) deferred, the getBill budget "
+                             "spent or held for older bills; queued oldest first for their "
+                             "session's next poll, the oldest of them owed since 2026-10-16T10:30Z"]
+    assert "2 deferred (getBill budget spent or held for older bills)" in out
     for bill_id in (1700001, 1700002):
-        assert state.seen_hash(run.conn, bill_id) is None       # resumes next run
+        assert state.seen_hash(run.conn, bill_id) is None       # still changed next run
     rows = _rows(run.conn)
     assert set(rows) == {"deferred", "ok"}                       # quiet, and reached
     assert rows["deferred"].startswith("2 changed bill(s) deferred")

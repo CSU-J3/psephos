@@ -46,8 +46,9 @@ RID = "unit99-fixture-run"
 NOW = datetime(2026, 9, 28, 12, 0, tzinfo=UTC)
 STARTED = "2026-09-28T11:30:00+00:00"
 DURING = "2026-09-28T11:40:00+00:00"
-GETBILL_DEFERRAL = ("12 changed bill(s) deferred, getBill budget spent; they resume next "
-                    "state run")
+GETBILL_DEFERRAL = ("12 changed bill(s) deferred, the getBill budget spent or held for older "
+                    "bills; queued oldest first for their session's next poll, the oldest "
+                    "of them owed since 2026-09-27T10:00Z")
 
 
 @pytest.fixture

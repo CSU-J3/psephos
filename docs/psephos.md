@@ -104,9 +104,9 @@ Query the Federal Register API for documents from the configured agencies matchi
 LegiScan, subject-filtered for elections. **Once a day, on the 06:17Z slot, by session** (handoff 98b, 2026-09-24).
 
 - **Sessions:** one national `getSessionList` classifies each watched state's non-prior sessions as active (`sine_die = 0` or `prefile = 1`) or adjourned. `state_id`s are measured once by a `getSessionList&state=XX` bootstrap and never hard-coded.
-- **Master lists:** one `getMasterList&id=SESSION_ID` per active session on Tue–Sat (previous ET day Mon–Fri). An adjourned session gets one only when its `dataset_hash` moved. Polling by session covers a special session beside the regular one. A URL tripwire refuses a session whose bill URLs name another state.
+- **Master lists:** one `getMasterList&id=SESSION_ID` per active session on Tue–Sat (previous ET day Mon–Fri). An adjourned session gets one when its `dataset_hash` moved, and on every state run while it owes queued bills, until they're paid (ruled 2026-12-22). Polling by session covers a special session beside the regular one. A URL tripwire refuses a session whose bill URLs name another state.
 - **Bills:** `getBill` only on election bills whose `change_hash` moved.
-- **Budget:** a prorated monthly budget from the `legiscan_usage` ledger bounds the work, and anything unfetched resumes next run.
+- **Budget:** a prorated monthly budget from the `legiscan_usage` ledger bounds the work. A changed bill it leaves, or whose `getBill` fails, takes its place in the `state_deferred` queue, and each run serves the oldest owed bills first (ruled 2026-12-22).
 - **Why:** it is a waste cut, not a compliance fix. The manual rates `getMasterList` at 1 hour and calls daily sufficient; the old 6-hourly poll was inside both, but most requests found nothing new.
 
 State items reference a first-class `state_bills` dimension via `items.state_bill_id`, exported as per-bill timelines in `data/state_bills.json` (5b-a). State-level vehicle detection (5b-b) is closed as a free-tier limitation — see the limitations section.

@@ -879,6 +879,25 @@
 # returns the Court's own No. 26-5243 (Ayala v. United States), so a lower-court number is no
 # instrument. The sentence gains the year, "since Sep 25, 2026" (Corey, 2026-12-11).
 # THE RECHECK, 2027-02-01 (Corey, 2026-12-11), the first business day after the Jan 29 replies.
+#
+# READ 2026-12-22, on the audit's flag of 94394 (Corey's ruling of that day). On Dec 18 the
+# plaintiffs moved [2209273] (row 94367) to dismiss the appeal as moot, vacate the Jun 22
+# judgment and remand for their other claims, with a remand under Rule 60(b) as the
+# alternative. They abandoned the Social Security Act, Privacy Act and APA claims they won
+# on, the only claims on appeal. Texas opposes, and the federal appellants said they "will
+# file a written response". The same day the plaintiffs moved, unopposed [2209274] (row
+# 94368), to hold briefing in abeyance, and the Clerk's one-page order of Dec 21 [2209591]
+# suspended the Oct 7 briefing schedule pending further order. 94394's verdict is noise. The
+# sentence stands as written: the Supreme Court's stay holds while the motion is pending,
+# and the order on the motion is read against the falsifier when the audit flags it. The
+# order is held twice. 94394 holds the short form, "Order Filed (CLERK)", and 94396 the
+# docket's own text, "CLERK'S ORDER [2209591] filed considering motion to suspend briefing
+# schedule [2209274-2], suspending briefing schedule [26-5243, 26-5301]". The audit's test
+# met the short form alone and flagged it unreadable: its twin was held, but under the same
+# document number written without its leading zero (01208920395 against 1208920395), so the
+# twin rule never paired them. Read through its twin, the test trims it as a briefing order.
+# Read off the RECAP text on CourtListener (docket entries 489750574, 489750673 and
+# 490022925), 2026-12-22.
 - id: dhs-save-system-stayed
   claim: "the D.D.C. order of Jun 22, 2026 (1:25-cv-03501 ECF 112) vacating DHS's modified SAVE system -- which added Social Security records, including natural-born citizens' records, and bulk searches -- and the DHS and SSA notices behind it, is stayed by the Supreme Court pending the D.C. Circuit appeal (26-5243, consolidated with 26-5301) and the disposition of any timely certiorari petition (DHS v. League of Women Voters, No. 26A308, per curiam, Sep 25, 2026)"
   kind: authored
@@ -891,10 +910,11 @@
   record_instruments: [73544809, 71499795]
   record_read:
     - docket: "73544809"
-      read_on: 2026-12-11
-      through_entry_id: 94027
-      through_entry_at: 2026-11-23
-      verdicts: {}
+      read_on: 2026-12-22
+      through_entry_id: 94396
+      through_entry_at: 2026-12-21
+      verdicts:
+        94394: noise
     - docket: "71499795"
       read_on: 2026-12-11
       through_entry_id: 93225

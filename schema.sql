@@ -407,6 +407,41 @@ CREATE TABLE IF NOT EXISTS state_sessions (
     PRIMARY KEY (state, session_id)
 );
 
+-- The state getBill queue (unit 99's 1a, ruled 2026-12-22): one row per election bill
+-- the change-hash gate passed and the run's getBill budget left, or whose getBill failed.
+-- The budget serves the oldest rows of the targets still to run first, by `seq`, so a
+-- bill deferred today is fetched before one deferred tomorrow (collectors/state.py,
+-- held_head). A row leaves in its state's own commit when its bill is fetched, and when
+-- a master list read to its end no longer owes it. It holds no hash: state_seen alone
+-- does, so a deferred bill still reads as changed and a term broadening still
+-- self-stamps. Never exported; no _MIGRATIONS entry, being a new table with no index.
+--   seq         its place in line: MAX+1 when it takes one, kept through a re-deferral, a
+--               hash move and a failed getBill; only a batch discarded after its fetch
+--               sends it to the back.
+--   ahead       the rows in line when it took that place.
+--   deferrals   state runs that reached it and deferred it since it took its place.
+--   budget_min  the smallest getBill budget among the runs that deferred it once it was
+--               already in line; NULL before one. The Verdict's rotation bound is
+--               deferrals > 1 + floor(ahead / budget_min) (tools/collect_verdict.py).
+--   errors      failed getBills since it was first owed; last_error the last one's
+--               text, scrubbed and on one line.
+--   stranded_at the state run that found its session prior, gone or no longer watched.
+--               That run's Verdict reads red, and the next state run deletes the row.
+CREATE TABLE IF NOT EXISTS state_deferred (
+    bill_id         INTEGER PRIMARY KEY,
+    state           TEXT NOT NULL,
+    session_id      INTEGER,
+    seq             INTEGER NOT NULL,
+    ahead           INTEGER NOT NULL,
+    deferrals       INTEGER NOT NULL,
+    budget_min      INTEGER,
+    errors          INTEGER NOT NULL DEFAULT 0,
+    last_error      TEXT,
+    first_queued_at TEXT NOT NULL,
+    last_seen_at    TEXT NOT NULL,
+    stranded_at     TEXT
+);
+
 -- Two-stage dedup bookkeeping for the news layer.
 -- Stage 1: canonical URL. Stage 2: content-hash plus normalized-title similarity.
 CREATE TABLE IF NOT EXISTS dedup_seen (
