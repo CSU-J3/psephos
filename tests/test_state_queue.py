@@ -12,7 +12,11 @@ What is pinned here:
     failed list pruning nothing;
   - a discarded batch's fetched rows sent to the back of the line after the run;
   - an adjourned session owing bills polled every state run until paid (ruled 2026-12-22);
-  - a row no polled session can pay stamped once and dropped on the next state run.
+  - a row no polled session can pay stamped once and dropped on the next state run;
+  - the Verdict's bound, deferrals > 1 + floor(ahead / budget_min): red on the old order,
+    quiet under the queue and through the storms, and a stranded row red once;
+  - a standing failure's reds naming each failing row ahead of them with its count and
+    last error, ten to a list with the full count (ruled, Corey, 2026-12-22).
 
 Offline: temp SQLite, `common.http_get` faked, `state._now` pinned. main() runs read a
 state block this file writes, never config/sources.yaml (the 2026-12-15 invariant).
@@ -37,6 +41,7 @@ import config  # noqa: E402
 import db  # noqa: E402
 import run_signals  # noqa: E402
 from collectors import state  # noqa: E402
+from tools import collect_verdict as cv  # noqa: E402
 
 BASE = "https://api.legiscan.com/"
 KEY = "FIXTUREKEY-0123456789abcdef"
@@ -248,14 +253,16 @@ def test_a_tail_bill_is_fetched_on_the_next_run_despite_head_churn(run):
                      9001: _ml("OH", [401])}, sessions)
         run(fake, day, budget=2)
         orders.append(fake.ops("getBill"))
+        assert cv.state_queue_findings(run.conn, day.isoformat()) == []
     assert orders == [[101, 102], [401, 101], [101, 102], [101, 102], [101, 102]]
     assert state.seen_hash(run.conn, 401) == "401-fixed"
     assert _queue(run.conn) == {}
 
 
-def test_todays_order_starves_the_tail(run, monkeypatch):
+def test_todays_order_starves_the_tail_and_the_check_reads_red(run, monkeypatch):
     """The replay R9 can't run on history, which holds no deferral in 91 state runs: with
-    the hold and the order stood in by today's, the code defers OH's bill every run."""
+    the hold and the order stood in by today's, the code defers OH's bill every run, and the
+    check reads it red from its second deferral. Accepted as R9 (Corey, 2026-12-22)."""
     monkeypatch.setattr(state, "held_head", lambda *a, **k: [])
     monkeypatch.setattr(state, "order_targets", lambda targets: list(targets))
     sessions = {"TX": [_session("TX", 9000)], "OH": [_session("OH", 9001)]}
@@ -264,6 +271,14 @@ def test_todays_order_starves_the_tail(run, monkeypatch):
                      9001: _ml("OH", [401])}, sessions)
         run(fake, day, budget=2)
         assert fake.ops("getBill") == [101, 102]
+        got = cv.state_queue_findings(run.conn, day.isoformat())
+        if n == 1:
+            assert got == []                                 # one deferral: its allowance
+        else:
+            assert got == [("state", "rotation",
+                            "1 queued bill(s) passed over past their rotation, deferrals > 1 + "
+                            f"floor(ahead / budget_min): 401 (OH/9001) deferred {n} times "
+                            "against 1, 0 ahead at a budget of 2")]
     row = _queue(run.conn)[401]
     assert (row["seq"], row["ahead"], row["deferrals"], row["budget_min"]) == (1, 0, 5, 2)
     assert state.seen_hash(run.conn, 401) is None
@@ -353,6 +368,7 @@ def test_a_storm_drains_first_in_first_out(monkeypatch, clock, n, budgets, fetch
         got.append(len(order))
         line = _line(_queue(conn))
         assert [x[0] for x in line] == ids[start:]
+        assert cv.state_queue_findings(conn, POLL_DAYS[0].isoformat()) == []
     assert got == fetched and _queue(conn) == {}
 
 
@@ -827,12 +843,19 @@ def test_a_session_gone_prior_strands_then_drops_its_rows(run):
     _, out, _ = run(Legi(lists, gone), POLL_DAYS[1], budget=5, states=("OH",))
     row = _queue(run.conn)[401]
     assert row["stranded_at"] == POLL_DAYS[1].isoformat()
+    # Red on the run that stamped it, whose start precedes the stamp; quiet on the next.
+    started = utc(2026, 12, 30, 11, 50).isoformat()
+    assert cv.state_queue_findings(run.conn, started) == [
+        ("state", "stranded", "1 owed bill(s) stranded, no session this project polls can pay "
+                              "them, and the next state run drops them: 401 (OH/9001)")]
+    assert cv.state_queue_findings(run.conn, utc(2026, 12, 30, 18, 0).isoformat()) == []
     assert ("getBill queue: stranded, no polled session can pay them: 401 (OH/9001: its "
             "session went prior)") in out
     assert "getBill queue: 1 owed" not in out                   # read after the strand pass
     assert state.read_queue(run.conn) == []                     # owed nowhere
     _, out, _ = run(Legi(lists, gone), POLL_DAYS[2], budget=5, states=("OH",))
     assert _queue(run.conn) == {}
+    assert cv.state_queue_findings(run.conn, started) == []
     assert "401 (OH/9001: its session went prior), dropped" in out
 
 
@@ -909,3 +932,199 @@ def test_schema_declares_state_deferred_with_the_columns_its_writers_name():
     assert conn.execute("SELECT COUNT(*) FROM sqlite_master WHERE tbl_name = 'state_deferred' "
                         "AND type = 'index' AND name NOT LIKE 'sqlite_autoindex%'"
                         ).fetchone()[0] == 0
+
+
+# --- the Verdict's bound -------------------------------------------------------------
+
+
+def _row(conn, bill_id, ahead, deferrals, budget_min, stranded_at=None, sid=2190, errors=0,
+         last_error=None):
+    conn.execute(
+        "INSERT INTO state_deferred (bill_id, state, session_id, seq, ahead, deferrals, "
+        "budget_min, errors, last_error, first_queued_at, last_seen_at, stranded_at) VALUES "
+        "(?, 'OH', ?, ?, ?, ?, ?, ?, ?, 'x', 'x', ?)",
+        (bill_id, sid, bill_id, ahead, deferrals, budget_min, errors, last_error, stranded_at))
+
+
+@pytest.mark.parametrize("ahead, deferrals, budget_min, red", [
+    (0, 1, None, False),        # one deferral, before any re-deferral
+    (0, 2, 2, True),            # the probe's tail bill on its second deferral
+    (1, 2, 2, True),            # floor(1 / 2) = 0: one ahead buys no extra run
+    (2, 2, 2, False),           # floor(2 / 2) = 1
+    (300, 3, 243, True),        # floor, not ceil: 1 + 1 = 2 < 3
+    (600, 3, 243, False),       # 1 + 2 = 3
+    (756, 4, 243, False),       # the 1,000-bill storm's last rows
+    (0, 9, 0, False),           # a budget of 0 is proration, never a rotation
+])
+def test_the_bound_reads_red_past_it_and_quiet_within(ahead, deferrals, budget_min, red):
+    conn = _conn()
+    _row(conn, 7, ahead, deferrals, budget_min)
+    conn.commit()
+    got = cv.state_queue_findings(conn, "2026-12-30T00:00:00+00:00")
+    assert [f[:2] for f in got] == ([("state", "rotation")] if red else [])
+
+
+def test_a_standing_failure_reds_the_bills_behind_it_and_the_red_names_it(monkeypatch, clock):
+    """The review's case (2026-12-22): a budget of 243 and an 800-bill backlog, bill 10000's
+    getBill failing every run. Ruling 1 keeps it at the head of the line, so the line drains
+    242 bills a run against a bound worked at 243, and bill 10727 reads red on run 3. Those
+    reds land as built, and the red names the failing row ahead of it with its count and
+    last error off state_deferred (ruled, Corey, 2026-12-22)."""
+    conn = _conn()
+    ids = list(range(10_000, 10_800))
+    fail = lambda bid: NOT_FOUND if bid == 10_000 else None  # noqa: E731
+    lists = {1: _ml("TX", ids)}
+    got = []
+    for day in POLL_DAYS[:3]:
+        clock(day)
+        _, order = _collect(monkeypatch, conn, [("TX", 1)], lists, budget=243, getbill=fail)
+        assert len(order) == 243 and order[0] == 10_000
+        got.append(cv.state_queue_findings(conn, day.isoformat()))
+    assert got[:2] == [[], []]
+    err = run_signals.scrub(f"status=ERROR Bill not found\n{KEY}", (KEY,), escape=True)
+    assert KEY not in err and "\n" not in err
+    assert got[2] == [("state", "rotation",
+                       "1 queued bill(s) passed over past their rotation, deferrals > 1 + "
+                       "floor(ahead / budget_min), with 1 row(s) holding a failed getBill "
+                       "ahead of the last of them in line: 10000 (TX/1), 3 failure(s), the "
+                       f'last "{err}"; the bills passed over: 10727 (TX/1) deferred 3 times '
+                       "against 2, 485 ahead at a budget of 243")]
+    assert cv.scrubbed(got[2]) == got[2]                     # the log and the issue, whole
+    row = _queue(conn)[10_000]
+    assert (row["seq"], row["deferrals"], row["errors"]) == (1, 0, 3)
+
+
+def test_the_rotation_red_names_ten_of_each_list_with_its_full_count():
+    """Twelve failing rows ahead of twelve red bills: each list names its first ten in line
+    and its count. A failing row behind every red bill, or stranded, slows none of them and
+    goes unnamed."""
+    conn = _conn()
+    for b in range(1, 13):
+        _row(conn, b, 0, 0, None, errors=b, last_error=f"HTTP 500 down {b} " + "x" * 150)
+    _row(conn, 13, 0, 0, None, stranded_at="2026-12-29T00:00:00+00:00", errors=4,
+         last_error="stranded")
+    for b in range(20, 32):
+        _row(conn, b, 0, 2, 2)
+    _row(conn, 40, 0, 0, None, errors=1, last_error="behind")
+    conn.commit()
+    fails = "; ".join(f'{b} (OH/2190), {b} failure(s), the last '
+                      f'"{(f"HTTP 500 down {b} " + "x" * 150)[:160]}"' for b in range(1, 11))
+    reds = "; ".join(f"{b} (OH/2190) deferred 2 times against 1, 0 ahead at a budget of 2"
+                     for b in range(20, 30))
+    got = cv.state_queue_findings(conn, "2026-12-30T00:00:00+00:00")
+    assert got == [
+        ("state", "rotation",
+         "12 queued bill(s) passed over past their rotation, deferrals > 1 + floor(ahead / "
+         "budget_min), with 12 row(s) holding a failed getBill ahead of the last of them in "
+         f"line: the first 10 of 12, {fails}; the bills passed over: the first 10 of 12, "
+         f"{reds}")]
+    # Both lists reach the log and the issue whole, past the 300 characters other
+    # findings keep (the review of the ruling's change, 2026-12-22).
+    assert len(got[0][2]) > 2000 and cv.scrubbed(got) == got
+    assert f"| state | rotation | {got[0][2]} |" in cv.body(got, "rid", "slot", "url")
+
+
+def test_a_list_of_ten_names_all_ten_and_a_long_error_is_cut():
+    conn = _conn()
+    _row(conn, 1, 0, 0, None, errors=2, last_error="x" * 300)
+    for b in range(20, 30):
+        _row(conn, b, 0, 2, 2)
+    conn.commit()
+    [(_, _, text)] = cv.state_queue_findings(conn, "2026-12-30T00:00:00+00:00")
+    reds = "; ".join(f"{b} (OH/2190) deferred 2 times against 1, 0 ahead at a budget of 2"
+                     for b in range(20, 30))
+    assert text == ("10 queued bill(s) passed over past their rotation, deferrals > 1 + "
+                    "floor(ahead / budget_min), with 1 row(s) holding a failed getBill ahead "
+                    "of the last of them in line: 1 (OH/2190), 2 failure(s), the last "
+                    f'"{"x" * 160}"; the bills passed over: {reds}')
+
+
+def test_the_last_error_is_quoted_with_its_own_quotes_turned_single():
+    conn = _conn()
+    _row(conn, 1, 0, 0, None, errors=1, last_error='HTTP 500 {"status": "ERROR"}')
+    _row(conn, 2, 0, 2, 2)
+    conn.commit()
+    [(_, _, text)] = cv.state_queue_findings(conn, "2026-12-30T00:00:00+00:00")
+    assert "the last \"HTTP 500 {'status': 'ERROR'}\"; the bills passed over: 2 " in text
+
+
+def test_a_key_across_the_errors_cut_reaches_neither_the_log_nor_the_issue(monkeypatch):
+    """A stored error from a writer whose env lacked a credential the Verdict step carries:
+    the check scrubs before it cuts at 160, so no prefix of the key is left for scrubbed()
+    and the issue step's scrub to miss (the second review of the ruling's change)."""
+    import scrub
+    secret = "PLANTEDKEY-" + "q" * 32
+    for name in scrub.CREDENTIAL_ENV:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("LEGISCAN_API_KEY", secret)
+    conn = _conn()
+    _row(conn, 1, 0, 0, None, errors=1, last_error="y" * 140 + secret)
+    _row(conn, 2, 0, 2, 2)
+    conn.commit()
+    got = cv.state_queue_findings(conn, "2026-12-30T00:00:00+00:00")
+    issue = scrub.scrub_body(cv.body(got, "rid", "slot", "url"))
+    for text in (got[0][2], cv.scrubbed(got)[0][2], issue):
+        assert secret[:12] not in text and "PLANTEDKEY" not in text
+    assert f'the last "{("y" * 140 + "[redacted]")[:160]}"' in got[0][2]
+
+
+def test_every_other_finding_still_prints_at_300():
+    long = "x" * 1000
+    got = cv.scrubbed([("state", "stranded", long), ("litigation", "rotation", long),
+                       ("state", run_signals.DEFERRED, long)])
+    assert [len(ev) for _, _, ev in got] == [300, 300, 300]
+    assert len(cv.scrubbed([("state", "rotation", long * 5)])[0][2]) == cv.QUEUE_EVIDENCE_MAX
+
+
+def test_a_failing_row_among_the_red_bills_is_named_for_those_behind_it():
+    """Bill 25 sits behind red bill 20 and ahead of red bill 30, so it can slow 30 and is
+    named, as ahead of the last of them in line."""
+    conn = _conn()
+    _row(conn, 20, 0, 2, 2)
+    _row(conn, 25, 0, 0, None, errors=1, last_error="HTTP 502")
+    _row(conn, 30, 0, 2, 2)
+    conn.commit()
+    red = "(OH/2190) deferred 2 times against 1, 0 ahead at a budget of 2"
+    assert cv.state_queue_findings(conn, "2026-12-30T00:00:00+00:00") == [
+        ("state", "rotation", "2 queued bill(s) passed over past their rotation, deferrals > "
+         "1 + floor(ahead / budget_min), with 1 row(s) holding a failed getBill ahead of "
+         'the last of them in line: 25 (OH/2190), 1 failure(s), the last "HTTP 502"; the '
+         f"bills passed over: 20 {red}; 30 {red}")]
+
+
+def test_a_red_row_holding_a_failure_is_no_cause_of_its_own_red():
+    conn = _conn()
+    _row(conn, 5, 0, 2, 2, errors=1, last_error="HTTP 500")
+    conn.commit()
+    assert cv.state_queue_findings(conn, "2026-12-30T00:00:00+00:00") == [
+        ("state", "rotation", "1 queued bill(s) passed over past their rotation, deferrals > "
+         "1 + floor(ahead / budget_min): 5 (OH/2190) deferred 2 times against 1, 0 ahead at a "
+         "budget of 2")]
+
+
+def test_a_stranded_row_is_no_rotation_and_reds_only_on_its_own_run():
+    conn = _conn()
+    _row(conn, 7, 0, 9, 2, stranded_at="2026-12-30T12:00:00+00:00")
+    conn.commit()
+    assert [f[:2] for f in cv.state_queue_findings(conn, "2026-12-30T11:00:00Z")] == [
+        ("state", "stranded")]
+    assert [f[:2] for f in cv.state_queue_findings(conn, "2026-12-30T12:00:00+00:00")] == [
+        ("state", "stranded")]                                  # stamped at the run's start
+    assert cv.state_queue_findings(conn, "2026-12-30T12:00:01+00:00") == []
+
+
+def test_the_state_checks_tolerate_a_database_without_the_table():
+    import sqlite3
+    assert cv.state_queue_findings(sqlite3.connect(":memory:"), "2026-12-30T00:00:00+00:00") == []
+
+
+def test_the_verdict_orders_the_queue_reds_last():
+    conn = _conn()
+    _row(conn, 7, 0, 2, 2)
+    _row(conn, 8, 0, 1, None, stranded_at="2026-12-30T12:00:00+00:00")
+    conn.commit()
+    got = cv.verdict(conn, "rid", cv.STATE_SLOT, "2026-12-30T11:00:00+00:00", "success",
+                     now=utc(2026, 12, 30, 13, 0))
+    assert [f[:2] for f in got if f[0] == "state"][-2:] == [("state", "rotation"),
+                                                            ("state", "stranded")]
+    assert [f[1] for f in got][-2:] == ["rotation", "stranded"]

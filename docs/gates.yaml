@@ -896,6 +896,10 @@
 # met the short form alone and flagged it unreadable: its twin was held, but under the same
 # document number written without its leading zero (01208920395 against 1208920395), so the
 # twin rule never paired them. Read through its twin, the test trims it as a briefing order.
+# 94394's noise stands under the later-row rule (Corey, 2026-12-22): the earlier row of a
+# twin takes its content's verdict, and 94396 would carry the duplicate. The leading-zero
+# split stays evidence for the test's revision at the period's end, the test pinned until
+# then.
 # Read off the RECAP text on CourtListener (docket entries 489750574, 489750673 and
 # 490022925), 2026-12-22.
 - id: dhs-save-system-stayed

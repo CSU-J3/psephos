@@ -19,7 +19,9 @@ since 2026-12-20) and the receipts, and exits 1 -- turning the run red -- when a
     `cases.status_checked_at` counted from its refresh's due time (2026-12-17), state its
     latest `ok` row -- or tracker_uw's last good parse, its newest `ok` row, is 24 hours old
     (Corey, 2026-12-20);
-  * a planned deferral outlived its channel's rotation (R6);
+  * a planned deferral outlived its channel's rotation (R6): a pending docket's status
+    refresh, or a queued state bill passed over past its bound (2026-12-22), or a queued
+    state bill its session can no longer pay, on the run that found it so;
   * an earlier step of the job failed (R10: every red collect run comments), named, with
     the parts of the collectors step that failed or another step's last line where the
     step kept it (Corey, 2026-10-05, after a Turso drop in litigation was reported as "an
@@ -134,20 +136,40 @@ STATE_EXCUSED_CLASS = run_signals.DEFERRED
 # History (data/cases.json, 122 snapshot commits since 2026-08-10): the oldest pending
 # check reached 24.5h once, under the old 24h gate, and 19.9h since the 20h gate.
 REFRESH_ROTATION_HOURS = 24
-# State's getBill deferral and litigation's walk deferral print a DEFERRED line and are
-# not checked here: neither queue has a rotation (both take items in list order, not
-# oldest-deferred first), so "more runs than its rotation allows" has no figure. RULED
-# 2026-09-28 (1a, docs/status.md, Unit 99): the walk stays with coverage_audit section 6,
-# and state's getBill queue goes oldest-deferred-first as its own unit before January
-# 2027, after which this check gets a figure. A channel-level stand-in went red daily
-# through a proration storm, which R6 names as planned.
+# State's getBill queue has a rotation since 2026-12-22 (1a, docs/status.md, Unit 99 and
+# the queue's entry): the budget serves the oldest owed bills first (collectors/state.py,
+# held_head). Its figure falls out of that order. A bill deferred again sat outside the
+# budget's hold when its run began, so at least that run's budget of older rows stood ahead
+# of it, and every later arrival lines up behind it. A bill that took its place with
+# `ahead` rows in line is therefore passed over at most floor(ahead / budget_min) more
+# times, budget_min the smallest budget of those re-deferrals. The check reds a row past
+# 1 + floor(ahead / budget_min) deferrals, class `rotation`. No fixed count of runs: a
+# channel-level stand-in went red daily through a proration storm, which R6 names as
+# planned. The bound holds on runs where every owed target lists, commits and isn't cut,
+# and where no failing getBill ahead of the bill keeps its place. A discarded batch or a cut
+# run can push a bill one deferral past it. A getBill failing every run keeps its place
+# (ruling 1) and takes a slot of every run's hold, so the line drains a bill a run slower
+# than the bound assumes and the bills behind it read red, more than one deferral past it
+# at a small budget. Those reds land as built (Corey, 2026-12-22): the red comes when the
+# failure costs something, and it carries its cause. It names first each row in line ahead
+# of the last of the bills it reds that holds a failed getBill, with its count and last error
+# off state_deferred, and each list in it names its first ten with the full count. ACCEPTED on
+# the offline replay as its R9 (Corey, 2026-12-22): red on the old order, quiet under the
+# queue and through 600- and 1,000-bill storms. History holds no deferral in 91 state runs,
+# so "silent across history" holds trivially. A row its session can no longer pay reds
+# once, class `stranded`, on the run that stamped it. Litigation's walk deferral stays with
+# coverage_audit section 6 (1a).
+# Its two lists of ten don't fit the 300 characters every other finding keeps when it
+# prints, so the rotation red prints and posts to this length, room for both lists whole
+# with each failing row's last error at 160 characters.
+QUEUE_EVIDENCE_MAX = 4000
 
 # The commit step's marker (collect.yml, "Commit data changes"); read from RUNNER_TEMP.
 DATA_COMMIT_MARKER = "data-commit-not-pushed"
 
 FINDING_ORDER = ("job", "commit", run_signals.FAILED, "unrecorded", run_signals.MISSING,
                  run_signals.CREDENTIAL, run_signals.NO_OK, run_signals.CUT, "receipt stale",
-                 "rotation")
+                 "rotation", "stranded")
 
 
 def normalize(raw: str) -> str:
@@ -329,6 +351,63 @@ def rotation_findings(conn, now: datetime) -> list[tuple[str, str, str]]:
     return out
 
 
+def _first_ten(items: list[str]) -> str:
+    """A list in a finding: its first ten, with the full count once it holds more."""
+    shown = "; ".join(items[:10])
+    return shown if len(items) <= 10 else f"the first 10 of {len(items)}, {shown}"
+
+
+def _scrubbed_cut(text: str | None, secrets) -> str:
+    """A stored error's first 160 characters, every credential replaced before the cut."""
+    return run_signals.scrub(text or "", secrets, escape=True)[:160]
+
+
+def state_queue_findings(conn, started_at: str) -> list[tuple[str, str, str]]:
+    """The getBill queue's two reds (ruled 2026-12-22): a row passed over past its
+    rotation's bound, and a row stranded by the state run of this collect run. The rotation
+    red names first each row in line ahead of the last of the bills it reds that holds a
+    failed getBill, with its count and last error (ruled, Corey, 2026-12-22), the error
+    scrubbed of this step's credentials before its cut, so the cut can leave no key's prefix
+    for scrubbed() to miss. Quiet on a database without the table, which the first collect
+    run after its push creates."""
+    if conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' "
+                    "AND name = 'state_deferred'").fetchone() is None:
+        return []
+    rows = conn.execute(
+        "SELECT bill_id, state, session_id, seq, ahead, deferrals, budget_min, errors, "
+        "last_error, stranded_at FROM state_deferred ORDER BY seq, bill_id").fetchall()
+    past, failing, stranded, last_seq = [], [], [], None
+    secrets = run_signals.env_secrets()
+    for (bill_id, st, sid, seq, ahead, deferrals, budget_min, errors, last_error,
+         stranded_at) in rows:
+        label = st if sid is None else f"{st}/{sid}"
+        if stranded_at is not None:
+            if normalize(stranded_at) >= started_at:
+                stranded.append(f"{bill_id} ({label})")
+            continue
+        if errors:
+            failing.append((seq, f"{bill_id} ({label}), {errors} failure(s), the last "
+                                 f"{run_signals.quote(_scrubbed_cut(last_error, secrets))}"))
+        if budget_min and deferrals > 1 + ahead // budget_min:
+            past.append(f"{bill_id} ({label}) deferred {deferrals} times against "
+                        f"{1 + ahead // budget_min}, {ahead} ahead at a budget of {budget_min}")
+            last_seq = seq
+    out = []
+    if past:
+        ahead_of = [text for seq, text in failing if seq < last_seq]
+        cause = (f", with {len(ahead_of)} row(s) holding a failed getBill ahead of the last "
+                 f"of them in line: {_first_ten(ahead_of)}; the bills passed over"
+                 if ahead_of else "")
+        out.append(("state", "rotation",
+                    f"{len(past)} queued bill(s) passed over past their rotation, deferrals "
+                    f"> 1 + floor(ahead / budget_min){cause}: {_first_ten(past)}"))
+    if stranded:
+        out.append(("state", "stranded",
+                    f"{len(stranded)} owed bill(s) stranded, no session this project polls can "
+                    f"pay them, and the next state run drops them: " + ", ".join(stranded)))
+    return out
+
+
 def data_commit_finding(runner_temp: str | None) -> list[tuple[str, str, str]]:
     """The commit step's marker, as a finding: its own line, never folded into a generic
     failed step. Its text begins "data commit not pushed"."""
@@ -431,6 +510,7 @@ def verdict(conn, rid: str, slot: str, started_at: str, job_status: str,
     # The heartbeat keys `runs` on GitHub's run id without the attempt.
     findings += receipt_findings(conn, started_at, slot, now, this_run=rid.split(".", 1)[0])
     findings += rotation_findings(conn, now)
+    findings += state_queue_findings(conn, started_at)
     order = {c: i for i, c in enumerate(FINDING_ORDER)}
     return sorted(findings, key=lambda f: (order.get(f[1], 99), f[0]))
 
@@ -442,7 +522,9 @@ def scrubbed(findings) -> list[tuple[str, str, str]]:
     mask. The rows were scrubbed when the collectors wrote them; this holds for a row any
     other writer left, and for the verdict's own findings."""
     secrets = run_signals.env_secrets()
-    return [(ch, cls, run_signals.scrub(ev or "", secrets)) for ch, cls, ev in findings]
+    return [(ch, cls, run_signals.scrub(
+        ev or "", secrets, limit=QUEUE_EVIDENCE_MAX if (ch, cls) == ("state", "rotation")
+        else run_signals.EVIDENCE_MAX)) for ch, cls, ev in findings]
 
 
 def body(findings, rid: str, slot: str, run_url: str) -> str:

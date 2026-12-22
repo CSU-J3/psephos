@@ -127,23 +127,24 @@ def secret(name: str) -> str:
         return ""
 
 
-def scrub(text: str, secrets=(), escape: bool = False) -> str:
+def scrub(text: str, secrets=(), escape: bool = False, limit: int = EVIDENCE_MAX) -> str:
     """Evidence fit to print: every URL's query string dropped, every non-empty secret
     value replaced, with `escape` every control and format character escaped
-    (`escape_controls`), whitespace collapsed, truncated -- in that order. Queries first,
-    because a redacted URL is no longer a URL: replacing the Turso URL first left its
-    `?authToken=` behind for the query rule to miss (the ruling-2a test found it). The
-    escape after the replacement, so it splits no value before the value is found, and
+    (`escape_controls`), whitespace collapsed, truncated to `limit` -- in that order.
+    Queries first, because a redacted URL is no longer a URL: replacing the Turso URL first
+    left its `?authToken=` behind for the query rule to miss (the ruling-2a test found it).
+    The escape after the replacement, so it splits no value before the value is found, and
     before the collapse, which turns a newline into a space. Truncation last, so it can
     leave no key's prefix behind. Replacement, not a check: a Python str.replace puts no
     value on any command line, which is the secret-audit rule's reason for doing it
-    in-process."""
+    in-process. `limit` is EVIDENCE_MAX everywhere but the Verdict's print of the getBill
+    queue's rotation red (tools/collect_verdict.py, QUEUE_EVIDENCE_MAX)."""
     out = _replace_all(strip_queries(str(text or "")), secrets)
     if escape:
         out = escape_controls(out)
     out = re.sub(r"\s+", " ", out).strip()
-    if len(out) > EVIDENCE_MAX:
-        out = out[: EVIDENCE_MAX - 3] + "..."
+    if len(out) > limit:
+        out = out[: limit - 3] + "..."
     return out
 
 

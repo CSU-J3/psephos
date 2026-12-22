@@ -843,14 +843,26 @@ def _state_run(conn, rid, day, deferral):
 
 
 def test_a_proration_storm_of_getbill_deferrals_stays_quiet(live):
-    """R6 names proration a planned deferral, never loud. The getBill queue has no
-    rotation to measure a starving bill against (it takes bills in master-list order), so
-    the verdict does not guess one: a channel-level stand-in went red daily through a
-    storm like this, which is a queue draining as designed. Recorded for a ruling."""
+    """R6 names proration a planned deferral, never loud. The getBill queue's figure is per
+    bill, deferrals > 1 + floor(ahead / budget_min) (ruled 2026-12-22), and a queue draining
+    oldest first stays inside it: eight days of deferrals, 1,000 bills at 243 a run, and no
+    fixed count of runs, since a channel-level stand-in went red daily through a storm like
+    this one."""
     for i, day in enumerate(range(20, 28)):
         _state_run(live, f"s{i}", day, GETBILL_DEFERRAL)
+    # The storm's rows as the queue leaves them after four runs: the last 28 of 1,000 bills.
+    # Bill i took its place behind the i - 243 deferred before it, so 729 to 756 ahead, and
+    # each was deferred on all four runs against 1 + floor(ahead / 243) = 4: the bound is
+    # exact on a storm, and quiet.
+    for b in range(28):
+        live.execute(
+            "INSERT INTO state_deferred (bill_id, state, session_id, seq, ahead, deferrals, "
+            "budget_min, errors, first_queued_at, last_seen_at) VALUES "
+            "(?, 'TX', 2278, ?, ?, 4, 243, 0, '2026-09-20T10:00:00+00:00', "
+            "'2026-09-23T10:00:00+00:00')", (5000 + b, 730 + b, 729 + b))
     live.commit()
     assert cv.rotation_findings(live, NOW) == []
+    assert cv.state_queue_findings(live, STARTED) == []
     assert not hasattr(cv, "STATE_DEFER_RUNS_MAX")
 
 
