@@ -30640,8 +30640,8 @@
   {
     "bill_number": "HB503",
     "is_vehicle": false,
-    "last_action": "Signed By The Governor",
-    "last_action_at": "2026-12-16T00:00:00",
+    "last_action": "Effective ",
+    "last_action_at": "2027-03-17T00:00:00",
     "session": "136th General Assembly",
     "state": "OH",
     "state_bill_id": "2045954",
@@ -30756,6 +30756,16 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/OH/bill/HB503/2025",
         "title": "OH HB503: Signed By The Governor"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 194794,
+        "kind": "item",
+        "occurred_at": "2027-03-17T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/OH/bill/HB503/2025",
+        "title": "OH HB503: Effective "
       }
     ],
     "title": "Regards voter approval of municipal income tax reciprocity credit",
@@ -33390,8 +33400,8 @@
   {
     "bill_number": "SB0693",
     "is_vehicle": false,
-    "last_action": "Ordered Enrolled",
-    "last_action_at": "2026-12-16T00:00:00",
+    "last_action": "Presented To Governor 12/21/2026 8:38 Am",
+    "last_action_at": "2026-12-22T00:00:00",
     "session": "103rd Legislature",
     "state": "MI",
     "state_bill_id": "2051132",
@@ -33616,6 +33626,16 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
         "title": "MI SB0693: Ordered Enrolled"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 194756,
+        "kind": "item",
+        "occurred_at": "2026-12-22T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
+        "title": "MI SB0693: Presented To Governor 12/21/2026 8:38 Am"
       }
     ],
     "title": "Elections: scheduling; reference to August primary election in 1851 PA 156; revise to May primary election. Amends sec. 16c of 1851 PA 156 (MCL 46.16c). TIE BAR WITH: SB 0691'25",
@@ -33624,8 +33644,8 @@
   {
     "bill_number": "SB0691",
     "is_vehicle": false,
-    "last_action": "Ordered Enrolled",
-    "last_action_at": "2026-12-16T00:00:00",
+    "last_action": "Presented To Governor 12/21/2026 8:34 Am",
+    "last_action_at": "2026-12-22T00:00:00",
     "session": "103rd Legislature",
     "state": "MI",
     "state_bill_id": "2051152",
@@ -33950,6 +33970,16 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
         "title": "MI SB0691: Ordered Enrolled"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 194733,
+        "kind": "item",
+        "occurred_at": "2026-12-22T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Presented To Governor 12/21/2026 8:34 Am"
       }
     ],
     "title": "Elections: scheduling; August primary election date; eliminate, move primary election date to May, and add the February regular election date. Amends (See bill).",
@@ -33958,8 +33988,8 @@
   {
     "bill_number": "SB0694",
     "is_vehicle": false,
-    "last_action": "Ordered Enrolled",
-    "last_action_at": "2026-12-16T00:00:00",
+    "last_action": "Presented To Governor 12/21/2026 8:40 Am",
+    "last_action_at": "2026-12-22T00:00:00",
     "session": "103rd Legislature",
     "state": "MI",
     "state_bill_id": "2051213",
@@ -34194,6 +34224,16 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
         "title": "MI SB0694: Ordered Enrolled"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 194780,
+        "kind": "item",
+        "occurred_at": "2026-12-22T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
+        "title": "MI SB0694: Presented To Governor 12/21/2026 8:40 Am"
       }
     ],
     "title": "Elections: scheduling; reference to August primary election in the revised judicature act of 1961; revise to May primary election. Amends secs. 550, 550a, 805, 8175 & 8176 of 1961 PA 236 (MCL 600.550 et seq.). TIE BAR WITH: SB 0691'25",
@@ -48268,7 +48308,7 @@
         "title": "MI SB1263: Referred To Committee On Elections And Ethics"
       }
     ],
-    "title": "Elections: voting equipment; standards for electronic voting systems; modify, and modify maintenance of electronic voting system source codes.",
+    "title": "Elections: voting equipment; standards for electronic voting systems; modify, and modify maintenance of electronic voting system source codes. Amends secs. 795, 795a & 797c of 1954 PA 116 (MCL 168.795 et seq.).",
     "url": "https://legiscan.com/MI/bill/SB1263/2025"
   },
   {
@@ -48438,5 +48478,53 @@
     ],
     "title": "Relating to electronic voter registration.",
     "url": "https://legiscan.com/TX/bill/HB1558/2027"
+  },
+  {
+    "bill_number": "HB1587",
+    "is_vehicle": false,
+    "last_action": "Filed",
+    "last_action_at": "2026-12-21T00:00:00",
+    "session": "90th Legislature Regular Session",
+    "state": "TX",
+    "state_bill_id": "2170899",
+    "status": "1",
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 194699,
+        "kind": "item",
+        "occurred_at": "2026-12-21T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/TX/bill/HB1587/2027",
+        "title": "TX HB1587: Filed"
+      }
+    ],
+    "title": "Relating to electronic voter registration.",
+    "url": "https://legiscan.com/TX/bill/HB1587/2027"
+  },
+  {
+    "bill_number": "HB1589",
+    "is_vehicle": false,
+    "last_action": "Filed",
+    "last_action_at": "2026-12-21T00:00:00",
+    "session": "90th Legislature Regular Session",
+    "state": "TX",
+    "state_bill_id": "2170927",
+    "status": "1",
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 194700,
+        "kind": "item",
+        "occurred_at": "2026-12-21T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/TX/bill/HB1589/2027",
+        "title": "TX HB1589: Filed"
+      }
+    ],
+    "title": "Relating to nonpartisan primary elections; authorizing a fee.",
+    "url": "https://legiscan.com/TX/bill/HB1589/2027"
   }
 ]
