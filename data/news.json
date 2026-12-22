@@ -16618,5 +16618,25 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/republican-lawyers-drafted-georgia-ruling-overturning-democrats-win-a-judge-disciplined-for-misconduct-signed-it",
     "title": "Republican lawyers drafted Georgia ruling overturning Democrat’s win. A judge disciplined for misconduct signed it"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 195267,
+    "kind": "item",
+    "occurred_at": "2026-12-22T21:39:36+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/top-georgia-election-denier-brought-lawsuit-that-overturned-democratic-win",
+    "title": "Top Georgia election denier brought lawsuit that overturned Democratic win"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 195266,
+    "kind": "item",
+    "occurred_at": "2026-12-22T21:46:00+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/trumps-stages-of-election-grief-from-acceptance-to-denial",
+    "title": "Trump’s stages of election grief: From acceptance to denial"
   }
 ]

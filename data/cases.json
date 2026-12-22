@@ -26613,7 +26613,7 @@
     "date_terminated": null,
     "defendant": "DHS",
     "docket_number": "26-5243",
-    "entry_count": 50,
+    "entry_count": 51,
     "entry_moves": [
       {
         "entries": [
@@ -26651,7 +26651,7 @@
       }
     ],
     "filed_at": "2026-06-29T00:00:00",
-    "latest_entry_at": "2026-12-21T00:00:00",
+    "latest_entry_at": "2026-12-22T00:00:00",
     "plaintiff": "League of Women Voters",
     "source_url": "https://www.courtlistener.com/docket/73544809/league-of-women-voters-v-dhs/",
     "state": null,
@@ -26858,6 +26858,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73544809/01208920395/league-of-women-voters-v-dhs/",
         "title": "League of Women Voters v. U.S. Department of Homeland Security (D.C. Cir.): CLERK'S ORDER [2209591] filed considering motion to suspend briefing schedule [2209274-2], suspending briefing schedule [26-5243, 26-5301]"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 195036,
+        "kind": "item",
+        "occurred_at": "2026-12-22T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73544809/1208920759/league-of-women-voters-v-dhs/",
+        "title": "League of Women Voters v. U.S. Department of Homeland Security (D.C. Cir.): CONSENT UNOPPOSED MOTION [2209801] to extend time to file response to 01/15/2027 filed by Frank Bisignano and DHS in 26-5243, 26-5301 [Service Date: 12/22/2026 ] Length Certificati"
       }
     ]
   },
