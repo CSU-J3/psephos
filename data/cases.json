@@ -26613,7 +26613,7 @@
     "date_terminated": null,
     "defendant": "DHS",
     "docket_number": "26-5243",
-    "entry_count": 49,
+    "entry_count": 50,
     "entry_moves": [
       {
         "entries": [
@@ -26651,7 +26651,7 @@
       }
     ],
     "filed_at": "2026-06-29T00:00:00",
-    "latest_entry_at": "2026-12-18T00:00:00",
+    "latest_entry_at": "2026-12-21T00:00:00",
     "plaintiff": "League of Women Voters",
     "source_url": "https://www.courtlistener.com/docket/73544809/league-of-women-voters-v-dhs/",
     "state": null,
@@ -26848,6 +26848,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73544809/1208919842/league-of-women-voters-v-dhs/",
         "title": "League of Women Voters v. U.S. Department of Homeland Security (D.C. Cir.): CONSENT MOTION [2209274] to suspend briefing schedule filed by League of Women Voters, League of Women Voters of Louisiana, League of Women Voters of Louisiana Education Fund, Leag"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 193994,
+        "kind": "item",
+        "occurred_at": "2026-12-21T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73544809/01208920395/league-of-women-voters-v-dhs/",
+        "title": "League of Women Voters v. U.S. Department of Homeland Security (D.C. Cir.): Order Filed (CLERK)"
       }
     ]
   },
@@ -27716,7 +27726,7 @@
     "date_terminated": null,
     "defendant": "Jared DeMarinis",
     "docket_number": "26-1878",
-    "entry_count": 139,
+    "entry_count": 140,
     "entry_moves": [
       {
         "entries": [

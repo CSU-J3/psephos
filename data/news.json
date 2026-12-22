@@ -16558,5 +16558,25 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/trump-hires-another-key-jan-6-rally-promoter-for-senior-white-house-role",
     "title": "Trump hires another key Jan. 6 rally promoter for senior White House role"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 194224,
+    "kind": "item",
+    "occurred_at": "2026-12-21T22:14:14+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/michigan/2026/12/21/antrim-county-clerk-victoria-bishop-recall-rejected-font-size",
+    "title": "Recall petition against Antrim County Clerk Victoria Bishop rejected due to font size issue"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 194225,
+    "kind": "item",
+    "occurred_at": "2026-12-21T22:44:24+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/intelligence-report-trump-touted-found-midterms-were-secure-top-senator-says",
+    "title": "Intelligence report Trump touted found midterms were secure, top senator says"
   }
 ]
