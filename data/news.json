@@ -16588,5 +16588,35 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/trump-doj-fails-to-erase-its-defeat-in-alaska-election-interference-case",
     "title": "Trump DOJ fails to erase its defeat in Alaska election interference case"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 195032,
+    "kind": "item",
+    "occurred_at": "2026-12-22T16:17:14+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/georgia-judge-disqualifies-democrat-who-won-state-house-race-hands-seat-to-republican",
+    "title": "Georgia judge disqualifies Democrat who won state House race, hands seat to Republican"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 195031,
+    "kind": "item",
+    "occurred_at": "2026-12-22T16:41:18+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/supreme-court-reform-bill-with-term-limits-for-justices-introduced-by-elissa-slotkin",
+    "title": "Supreme Court reform bill, with term limits for justices, introduced by Elissa Slotkin"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 195030,
+    "kind": "item",
+    "occurred_at": "2026-12-22T19:00:42+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/republican-lawyers-drafted-georgia-ruling-overturning-democrats-win-a-judge-disciplined-for-misconduct-signed-it",
+    "title": "Republican lawyers drafted Georgia ruling overturning Democrat’s win. A judge disciplined for misconduct signed it"
   }
 ]
