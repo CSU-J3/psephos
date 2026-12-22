@@ -124,7 +124,8 @@ def test_a_planted_litigation_exception_runs_every_other_channel_and_ends_red_na
     temp = tmp_path / "runner-temp"
     temp.mkdir()
     env = {**os.environ, "RUNNER_TEMP": temp.as_posix(), "REAL_PYTHON": Path(sys.executable).as_posix(),
-           "COURTLISTENER_TOKEN": PLANTED, "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}"}
+           "COURTLISTENER_TOKEN": PLANTED, "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}",
+           "GITHUB_WORKSPACE": REPO.as_posix()}   # the step sources .github/stop-commands.sh from it
     r = subprocess.run([_bash(), "--noprofile", "--norc", "-e", "-c", _named("Run collectors")["run"]],
                        env=env, capture_output=True, text=True, timeout=120)
     out = r.stdout
@@ -138,7 +139,11 @@ def test_a_planted_litigation_exception_runs_every_other_channel_and_ends_red_na
     assert (out.index("collectors.tracker_uw: ran") < out.index("Traceback (most recent call last):")
             < out.index("collectors.executive: ran") < out.index("collectors.news: ran")
             < out.index("collectors.state: ran"))
-    assert out.rstrip().endswith("collectors: every part ran; these exited non-zero:\nlitigation 1")
+    # Inside the stop-commands wrap (Corey, 2026-12-21): its token first, resumed last.
+    first, *body, last = out.rstrip().split("\n")
+    token = first.removeprefix("::stop-commands::")
+    assert re.fullmatch(r"[0-9a-f]{32}", token) and last == f"::{token}::", (first, last)
+    assert "\n".join(body).endswith("collectors: every part ran; these exited non-zero:\nlitigation 1")
     assert cv.last_line((temp / "channel-litigation.log").read_text(encoding="utf-8")) == f"{RAISED} token={PLANTED}"
     assert cv.channel_crashes(str(temp)) == [("litigation", 1, f"{RAISED} token={PLANTED}")]
 
@@ -196,7 +201,8 @@ def test_a_schema_statement_the_database_refuses_ends_the_run_red_naming_it(
                 "PLANTED_SCHEMA": planted.as_posix(),
                 "TURSO_DATABASE_URL": f"file:{(tmp_path / 'turso.db').as_posix()}",
                 "TURSO_AUTH_TOKEN": "not-a-real-token",
-                "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}"})
+                "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}",
+                "GITHUB_WORKSPACE": REPO.as_posix()})   # the step sources .github/stop-commands.sh from it
     r = subprocess.run([_bash(), "--noprofile", "--norc", "-e", "-c", _named("Run collectors")["run"]],
                        env=env, cwd=REPO, capture_output=True, text=True, timeout=120)
 

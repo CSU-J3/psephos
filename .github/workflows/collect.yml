@@ -265,6 +265,7 @@ jobs:
         # commit run after a red step too (ruling A, at the export step below).
         # tests/test_collect_failed_step.py plants a litigation exception in this exact script.
         run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
           set -o pipefail
           : > "$RUNNER_TEMP/channels"
           part() {
@@ -301,6 +302,7 @@ jobs:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
         # Its output is kept at $RUNNER_TEMP/export.log too, for the Verdict's line.
         run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
           set -o pipefail
           python -m export.snapshots 2>&1 | tee "$RUNNER_TEMP/export.log"   # reads Turso; writes data/*.json for the view and for diffs
 
@@ -335,6 +337,7 @@ jobs:
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
         run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
           git config user.name "psephos-bot"
           git config user.email "actions@users.noreply.github.com"
           stage() {
@@ -459,7 +462,9 @@ jobs:
           CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
           COURTLISTENER_TOKEN: ${{ secrets.COURTLISTENER_TOKEN }}
           LEGISCAN_API_KEY: ${{ secrets.LEGISCAN_API_KEY }}
-        run: python -m tools.collect_verdict
+        run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
+          python -m tools.collect_verdict
 
       # THE STANDING ISSUE (unit 99, R8 and R10), BEFORE the heartbeat, which stays the
       # run's last step (tests/test_heartbeat.py): this step never changes the job's
@@ -491,6 +496,7 @@ jobs:
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
         run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
           body="$RUNNER_TEMP/collect-verdict.md"
           if [ ! -s "$body" ]; then
             {
@@ -547,4 +553,6 @@ jobs:
           JOB_STATUS: ${{ job.status }}
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
-        run: python -m scripts.write_heartbeat
+        run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
+          python -m scripts.write_heartbeat

@@ -213,7 +213,8 @@ def test_after_a_planted_collector_failure_the_snapshot_and_its_clock_still_adva
     temp.mkdir()
     script = next(s for s in _steps() if s.get("name") == "Run collectors")["run"]
     env = {**os.environ, "RUNNER_TEMP": temp.as_posix(), "REAL_PYTHON": Path(sys.executable).as_posix(),
-           "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}"}
+           "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}",
+           "GITHUB_WORKSPACE": REPO.as_posix()}   # the step sources .github/stop-commands.sh from it
     r = subprocess.run([_bash(), "--noprofile", "--norc", "-e", "-c", script],
                        env=env, capture_output=True, text=True, timeout=120)
     assert r.returncode == 1 and "collectors.executive: ran" in r.stdout, r.stdout + r.stderr

@@ -15,7 +15,9 @@ says what to do about it.
 
 HOW IT RUNS a step: its `run:` text, verbatim, under `bash -e`, in the job's working
 directory -- the shell ci.yml's steps get on ubuntu-latest (the step log reads
-`shell: /usr/bin/bash -e {0}`). Not cmd.exe: under cmd a multi-line `run: |` block runs its
+`shell: /usr/bin/bash -e {0}`) -- with GITHUB_WORKSPACE set to the repo, as the runner sets
+it: every step sources `.github/stop-commands.sh` from there first (Corey, 2026-12-21), and
+locally its two lines print to the terminal and stop nothing. Not cmd.exe: under cmd a multi-line `run: |` block runs its
 first line only and reports success (adversarial review, 2026-09-26). On Windows the bash
 is Git's; the command refuses rather than fall back to another shell. The two jobs are
 independent, as in CI: a failing step ends its own job and the other job still runs. The
@@ -47,6 +49,7 @@ WHAT IT SAYS ABOUT THAT, as warnings that never change the exit code (ruled 2026
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -100,23 +103,26 @@ _SETUP_WARNED = (
 _CHECKOUT = "checks the commit out on a fresh runner; locally the working tree is what runs"
 _INSTALL = "provisions a fresh runner; would rewrite the developer's environment mid-session"
 
+# The line each ci.yml step that runs psephos's code opens with (Corey, 2026-12-21).
+STOP = 'source "$GITHUB_WORKSPACE/.github/stop-commands.sh"\n'
+
 # Every step of ci.yml's python and web jobs, in ci.yml's order.
 MIRROR: tuple[Entry, ...] = (
     Setup("python", "actions/checkout@v4", (), _CHECKOUT),
     Setup("python", "actions/setup-python@v5", (("python-version", "3.12"),), _SETUP_WARNED),
     Skip("python", "Install dependencies",
          "python -m pip install --upgrade pip\npip install -r requirements-dev.txt", _INSTALL),
-    Step("python", "pytest", "python -m pytest -q", "."),
+    Step("python", "pytest", STOP + "python -m pytest -q", "."),
     Setup("web", "actions/checkout@v4", (), _CHECKOUT),
     Setup("web", "pnpm/action-setup@v4", (("package_json_file", "web/package.json"),), _SETUP),
     Setup("web", "actions/setup-node@v4",
           (("cache", "pnpm"), ("cache-dependency-path", "web/pnpm-lock.yaml"), ("node-version", "22")),
           _SETUP_WARNED),
     Skip("web", "Install dependencies", "pnpm install --frozen-lockfile", _INSTALL),
-    Step("web", "vitest", "pnpm test", "web"),
-    Step("web", "tsc", "npx tsc --noEmit", "web"),
-    Step("web", "assert-casts", "node scripts/assert-casts.mjs", "web"),
-    Step("web", "assert-gates (expiry)", "node scripts/assert-gates.mjs --expiry-only", "web"),
+    Step("web", "vitest", STOP + "pnpm test", "web"),
+    Step("web", "tsc", STOP + "npx tsc --noEmit", "web"),
+    Step("web", "assert-casts", STOP + "node scripts/assert-casts.mjs", "web"),
+    Step("web", "assert-gates (expiry)", STOP + "node scripts/assert-gates.mjs --expiry-only", "web"),
 )
 
 STEPS: tuple[Step, ...] = tuple(e for e in MIRROR if isinstance(e, Step))
@@ -159,7 +165,9 @@ def bash() -> str:
 def execute(step: Step, shell: str | None = None) -> int:
     print(f"\n=== {step.job} :: {step.name}   ({step.cwd}) $ {step.run}", flush=True)
     t0 = time.monotonic()
-    code = subprocess.run([shell or bash(), "-e", "-c", step.run], cwd=ROOT / step.cwd).returncode
+    env = {**os.environ, "GITHUB_WORKSPACE": ROOT.as_posix()}
+    code = subprocess.run([shell or bash(), "-e", "-c", step.run], cwd=ROOT / step.cwd,
+                          env=env).returncode
     print(f"=== {step.name}: exit {code} in {time.monotonic() - t0:.1f}s", flush=True)
     return code
 

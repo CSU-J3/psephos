@@ -118,6 +118,7 @@ jobs:
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_READ_TOKEN }}
         run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
           set -o pipefail
           # 2>&1 so the TRACEBACK reaches audit.out and therefore the issue body.
           # The first scheduled run (2026-09-08) died at db.connect() and delivered
@@ -141,6 +142,7 @@ jobs:
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_READ_TOKEN }}
         run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
           {
             echo "cc @CSU-J3"
             echo
@@ -218,6 +220,7 @@ jobs:
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_READ_TOKEN }}
         run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
           set -o pipefail
           # The workflow's own bot opened the issue and wrote the markers; anyone else's
           # issue or comment is not read, so an invisible marker in a stranger's comment
@@ -268,6 +271,7 @@ jobs:
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_READ_TOKEN }}
         run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
           {
             echo "cc @CSU-J3"
             echo

@@ -126,6 +126,7 @@ def _race(w, rel: str, text: str | None, branch: str = "main") -> None:
 
 def _run_step(w, cwd: Path | None = None) -> subprocess.CompletedProcess:
     env = {**os.environ, "SLOT": "17 0 * * *", "RUNNER_TEMP": str(w["rt"]),
+           "GITHUB_WORKSPACE": REPO.as_posix(),   # the step sources .github/stop-commands.sh from it
            # Split into words by the step (read -a), so a quote would be a literal character
            # of the path. pytest's tmp paths hold no spaces.
            "DATA_EXPORT": f'bash {w["stub"].as_posix()}', "EXPORT_CALLS": str(w["calls"]),

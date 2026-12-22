@@ -43,7 +43,9 @@ jobs:
       # Turso, so this job needs no secrets. If a test ever fails here for want of a
       # credential, that test is reaching something it should be stubbing.
       - name: pytest
-        run: python -m pytest -q
+        run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
+          python -m pytest -q
 
   web:
     runs-on: ubuntu-latest
@@ -75,12 +77,16 @@ jobs:
       # Logic only -- lib/**/*.test.ts, no jsdom, no component rendering. See
       # web/vitest.config.ts for why the line is drawn there.
       - name: vitest
-        run: pnpm test
+        run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
+          pnpm test
 
       # Typecheck too: the read layer has no runtime test of its components, so tsc is
       # the only thing standing behind the pages themselves.
       - name: tsc
-        run: npx tsc --noEmit
+        run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
+          npx tsc --noEmit
 
       # And a check on what tsc CANNOT say, which is the point of it sitting here.
       # `x as unknown as T` compiles by definition -- it is the construct for telling
@@ -95,7 +101,9 @@ jobs:
       # over lib/components/app/scripts reads 6 matches against 0 actual casts, and
       # half of those matches are in the checker's own header.
       - name: assert-casts
-        run: node scripts/assert-casts.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
+          node scripts/assert-casts.mjs
 
       # The expiry, held and coverage halves of the gate register, checks 3, 4 and 5.
       # Checks 1 and 2 of assert-gates join against a rendered DOM and need playwright
@@ -122,7 +130,9 @@ jobs:
       # It reads data/generated_at.json, written by the export each cron, NEVER the
       # runner's clock -- so the comparison is against when the record last moved.
       - name: assert-gates (expiry)
-        run: node scripts/assert-gates.mjs --expiry-only
+        run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
+          node scripts/assert-gates.mjs --expiry-only
 
   # Lints every workflow, including the expressions nothing else reads. A malformed
   # `${{ }}` in collect.yml's run-name renders EMPTY at run time rather than failing,

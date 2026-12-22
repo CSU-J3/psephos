@@ -146,7 +146,9 @@ jobs:
         env:
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_READ_TOKEN }}
-        run: pnpm build
+        run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
+          pnpm build
 
       # NOT CACHED, and the measurement is why. With `--only-shell` the browser install
       # is 7.0s and 275 MB where the full chromium install is 14.2s and 707 MB (local
@@ -220,6 +222,7 @@ jobs:
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_READ_TOKEN }}
         run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
           nohup pnpm start > "$RUNNER_TEMP/server.log" 2>&1 &
           echo "server pid $!"
 
@@ -261,6 +264,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
           set +e
           node scripts/assert-gates.mjs "$ORIGIN" 2>&1 | tee "$RUNNER_TEMP/gates.out"
           rc=${PIPESTATUS[0]}
@@ -273,6 +277,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
           set +e
           node scripts/assert-encodings.mjs "$ORIGIN" 2>&1 | tee "$RUNNER_TEMP/encodings.out"
           rc=${PIPESTATUS[0]}
@@ -285,6 +290,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
           set +e
           node scripts/assert-layout.mjs "$ORIGIN/" 2>&1 | tee "$RUNNER_TEMP/layout.out"
           rc=${PIPESTATUS[0]}
@@ -303,6 +309,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
           set +e
           node scripts/assert-attribution.mjs "$ORIGIN" 2>&1 | tee "$RUNNER_TEMP/attribution.out"
           rc=${PIPESTATUS[0]}
@@ -322,6 +329,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
           set +e
           node scripts/assert-dated.mjs "$ORIGIN" 2>&1 | tee "$RUNNER_TEMP/dated.out"
           rc=${PIPESTATUS[0]}
@@ -355,6 +363,7 @@ jobs:
           ATTRIBUTION_RC: ${{ steps.attribution.outputs.rc }}
           DATED_RC: ${{ steps.dated.outputs.rc }}
         run: |
+          source "$GITHUB_WORKSPACE/.github/stop-commands.sh"
           # A step failing BEFORE the preflight -- install, build, browser, boot --
           # leaves PREFLIGHT as `skipped` and folds into the same state as a preflight
           # that ran and failed: nothing rendered, no check ran. Three states, not four.
