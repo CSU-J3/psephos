@@ -16648,5 +16648,25 @@
     "source_id": "votebeat",
     "source_url": "https://www.votebeat.org/michigan/2026/12/23/jocelyn-benson-secretary-of-state-retrospective",
     "title": "Gov.-elect Jocelyn Benson leaves behind a secretary of state’s office that is much different than she found it"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 196040,
+    "kind": "item",
+    "occurred_at": "2026-12-23T16:18:32+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/republicans-still-fighting-for-restrictive-mail-voting-law-that-iowa-court-rejected",
+    "title": "Republicans still fighting for restrictive mail voting law that Iowa court rejected"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 196041,
+    "kind": "item",
+    "occurred_at": "2026-12-23T18:04:53+00:00",
+    "source_id": "bolts",
+    "source_url": "https://boltsmag.org/mississippi-felony-disenfranchisement-laws-shut-out-thousands-from-historic-scott-colom-midterm-election",
+    "title": "Even in Historic Election, Jim Crow-Era Voting Rules Shut Out Thousands of Mississippians For Life"
   }
 ]
