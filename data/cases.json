@@ -24737,7 +24737,7 @@
     "date_terminated": "2026-10-09T00:00:00",
     "defendant": "U.S. Department of Justice",
     "docket_number": "1:26-cv-01352",
-    "entry_count": 99,
+    "entry_count": 100,
     "entry_moves": [
       {
         "entries": [
@@ -24775,7 +24775,7 @@
       }
     ],
     "filed_at": "2026-04-21T00:00:00",
-    "latest_entry_at": "2026-12-16T00:00:00",
+    "latest_entry_at": "2026-12-23T00:00:00",
     "plaintiff": "Common Cause",
     "source_url": "https://www.courtlistener.com/docket/73218916/common-cause-v-us-department-of-justice/",
     "state": null,
@@ -27179,7 +27179,7 @@
     "date_terminated": null,
     "defendant": "Secretary Commonwealth of Pennsylvania",
     "docket_number": "26-2684",
-    "entry_count": 95,
+    "entry_count": 96,
     "entry_moves": [
       {
         "entries": [
@@ -27217,7 +27217,7 @@
       }
     ],
     "filed_at": "2026-07-07T00:00:00",
-    "latest_entry_at": "2026-12-17T00:00:00",
+    "latest_entry_at": "2026-12-23T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/73582123/united-states-v-secretary-commonwealth-of-pennsylvania/",
     "state": "Pennsylvania",
@@ -27434,6 +27434,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73582123/united-states-v-secretary-commonwealth-of-pennsylvania/",
         "title": "United States v. Pennsylvania: HARD COPY RECEIVED from Appellant USA - Reply Brief. Copies: 7. (PAR)"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 196089,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73582123/86/united-states-v-secretary-commonwealth-of-pennsylvania/",
+        "title": "United States v. Pennsylvania: ECF FILER: Motion filed by Appellant USA filed by Attorney David N. Goldman, Esq. for Appellant USA to withdraw as counsel. Certificate of Service dated 12/23/2026. Service made by"
       }
     ]
   },
@@ -27806,7 +27816,7 @@
     "date_terminated": null,
     "defendant": "Jared DeMarinis",
     "docket_number": "26-1878",
-    "entry_count": 143,
+    "entry_count": 146,
     "entry_moves": [
       {
         "entries": [
@@ -28144,6 +28154,26 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73608654/130/united-states-v-jared-demarinis/",
         "title": "United States v. Maryland: NOTICE ISSUED to US and Common Cause, Jared DeMarinis, Maryland/DC Alliance for Retired Americans, Out for Justice, Inc., Myriam Paul, Luis Sims and Carl Snowden requesting respons"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 196076,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73608654/136/united-states-v-jared-demarinis/",
+        "title": "United States v. Maryland: MOTION by US David N. Goldman to withdraw/relieve/substitute counsel.Attorney or client motion? Attorney.. If under L.R. 46(d), was client advised of right to file response within "
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 196077,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73608654/137/united-states-v-jared-demarinis/",
+        "title": "United States v. Maryland: RESPONSE/ANSWER by Maryland/DC Alliance for Retired Americans to notice requesting response [130], Motion for leave to file [129]. [1002121241] [26-1878] Uzoma Nkwonta"
       }
     ]
   },
@@ -31216,7 +31246,7 @@
     "date_terminated": null,
     "defendant": "Kris Warner",
     "docket_number": "26-2262",
-    "entry_count": 36,
+    "entry_count": 37,
     "entry_moves": [
       {
         "entries": [
@@ -31237,7 +31267,7 @@
       }
     ],
     "filed_at": null,
-    "latest_entry_at": "2026-12-14T00:00:00",
+    "latest_entry_at": "2026-12-23T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/74793201/united-states-v-kris-warner/",
     "state": "West Virginia",
@@ -31294,6 +31324,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/74793201/34/united-states-v-kris-warner/",
         "title": "United States v. West Virginia: BRIEF by US. Type of Brief: REPLY. . Do any cases pending in this court or the Supreme Court of the United States raise similar issues? YES. Response: U.S. v. DeMarinis (No. 26-187"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 196095,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74793201/42/united-states-v-kris-warner/",
+        "title": "United States v. West Virginia: Order filed"
       }
     ]
   },
@@ -31425,9 +31465,9 @@
     "date_terminated": null,
     "defendant": "Donald Trump",
     "docket_number": "26-5388",
-    "entry_count": 11,
+    "entry_count": 13,
     "filed_at": "2026-11-18T00:00:00",
-    "latest_entry_at": "2026-12-18T00:00:00",
+    "latest_entry_at": "2026-12-23T00:00:00",
     "plaintiff": "DSCC",
     "source_url": "https://www.courtlistener.com/docket/75137677/dscc-v-donald-trump/",
     "state": null,
@@ -31464,6 +31504,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/75137677/01208909317/dscc-v-donald-trump/",
         "title": "DSCC v. Trump (D.C. Cir.): CLERK'S ORDER [2203963] filed directing party to file initial submissions: APPELLANT docketing statement due 12/18/2026. APPELLANT certificate as to parties due 12/18/2026. APPELLA"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 196059,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/75137677/01208921260/dscc-v-donald-trump/",
+        "title": "DSCC v. Trump (D.C. Cir.): MOTION [2210036] to dismiss case voluntarily filed by State of Missouri, State of Alabama, State of Florida, State of Indiana, State of Kansas, State of Louisiana, State of Montana"
       }
     ]
   }

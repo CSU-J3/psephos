@@ -16668,5 +16668,35 @@
     "source_id": "bolts",
     "source_url": "https://boltsmag.org/mississippi-felony-disenfranchisement-laws-shut-out-thousands-from-historic-scott-colom-midterm-election",
     "title": "Even in Historic Election, Jim Crow-Era Voting Rules Shut Out Thousands of Mississippians For Life"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 196281,
+    "kind": "item",
+    "occurred_at": "2026-12-23T21:27:27+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/denny-hoskins-strikes-out-again-as-he-botches-missouri-election-certificates-then-botches-the-apology",
+    "title": "Denny Hoskins strikes out again as he botches Missouri election certificates — then botches the apology"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 196280,
+    "kind": "item",
+    "occurred_at": "2026-12-23T22:04:30+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/doj-to-ask-texas-for-private-voter-data-despite-nationwide-crusade-blocked-by-judge",
+    "title": "DOJ to ask Texas for private voter data despite nationwide crusade blocked by judge"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 196279,
+    "kind": "item",
+    "occurred_at": "2026-12-23T22:20:15+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/this-was-a-win-texas-democrat-says-shes-mulling-a-challenge-after-ballots-rejected-in-recount",
+    "title": "‘This was a win’: Texas Democrat says she’s mulling a challenge after ballots rejected in recount"
   }
 ]
