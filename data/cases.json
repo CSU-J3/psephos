@@ -26613,7 +26613,7 @@
     "date_terminated": null,
     "defendant": "DHS",
     "docket_number": "26-5243",
-    "entry_count": 51,
+    "entry_count": 52,
     "entry_moves": [
       {
         "entries": [
@@ -26868,6 +26868,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73544809/1208920759/league-of-women-voters-v-dhs/",
         "title": "League of Women Voters v. U.S. Department of Homeland Security (D.C. Cir.): CONSENT UNOPPOSED MOTION [2209801] to extend time to file response to 01/15/2027 filed by Frank Bisignano and DHS in 26-5243, 26-5301 [Service Date: 12/22/2026 ] Length Certificati"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 195271,
+        "kind": "item",
+        "occurred_at": "2026-12-22T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73544809/1208920894/league-of-women-voters-v-dhs/",
+        "title": "League of Women Voters v. U.S. Department of Homeland Security (D.C. Cir.): CLERK'S ORDER [2209860] filed granting appellants' unopposed motion to extend time [2209801-2]; directing response to motion to dismiss case as moot, vacate, and remand [2209273-2]"
       }
     ]
   },
@@ -29362,7 +29372,7 @@
     "date_terminated": null,
     "defendant": "Steve Simon",
     "docket_number": "26-2679",
-    "entry_count": 115,
+    "entry_count": 116,
     "entry_moves": [
       {
         "entries": [
@@ -29388,7 +29398,7 @@
       }
     ],
     "filed_at": "2026-08-21T00:00:00",
-    "latest_entry_at": "2026-12-16T00:00:00",
+    "latest_entry_at": "2026-12-22T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/74687843/united-states-v-steve-simon/",
     "state": "Minnesota",
@@ -29505,6 +29515,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/74687843/united-states-v-steve-simon/",
         "title": "United States v. Minnesota: Please note that this case has been screened for oral argument. The exact date of your oral argument has not been determined at this time. You will be receiving a calendar approxim"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 195304,
+        "kind": "item",
+        "occurred_at": "2026-12-22T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74687843/805683959/united-states-v-steve-simon/",
+        "title": "United States v. Minnesota: MOTION to withdraw as retained counsel, filed by Attorney David N. Goldman for Appellant United States of America w/service 12/22/2026. [5719158] [26-2679] (DNG)"
       }
     ]
   },
@@ -31352,7 +31372,7 @@
     "source_url": "https://www.courtlistener.com/docket/75137677/dscc-v-donald-trump/",
     "state": null,
     "status": "pending",
-    "status_checked_at": "2026-12-22T06:54:17.545523+00:00",
+    "status_checked_at": "2026-12-23T06:16:37.331431+00:00",
     "superseded_by": null,
     "timeline": [
       {
