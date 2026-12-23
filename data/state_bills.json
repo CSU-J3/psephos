@@ -33644,8 +33644,8 @@
   {
     "bill_number": "SB0691",
     "is_vehicle": false,
-    "last_action": "Presented To Governor 12/21/2026 8:34 Am",
-    "last_action_at": "2026-12-22T00:00:00",
+    "last_action": "Passed Roll Call #406 Yeas 91 Nays 10 Excused 0 Not Voting 9",
+    "last_action_at": "2026-12-16T00:00:00",
     "session": "103rd Legislature",
     "state": "MI",
     "state_bill_id": "2051152",
@@ -33970,6 +33970,16 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
         "title": "MI SB0691: Ordered Enrolled"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 195785,
+        "kind": "item",
+        "occurred_at": "2026-12-16T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Passed Roll Call #406 Yeas 91 Nays 10 Excused 0 Not Voting 9"
       },
       {
         "channel": "state",
@@ -48526,5 +48536,53 @@
     ],
     "title": "Relating to nonpartisan primary elections; authorizing a fee.",
     "url": "https://legiscan.com/TX/bill/HB1589/2027"
+  },
+  {
+    "bill_number": "SJR11",
+    "is_vehicle": false,
+    "last_action": "Offered",
+    "last_action_at": "2026-12-22T00:00:00",
+    "session": "136th General Assembly",
+    "state": "OH",
+    "state_bill_id": "2171112",
+    "status": "1",
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 195786,
+        "kind": "item",
+        "occurred_at": "2026-12-22T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/OH/bill/SJR11/2025",
+        "title": "OH SJR11: Offered"
+      }
+    ],
+    "title": "CA: Increase GA membership; revise redistricting standards",
+    "url": "https://legiscan.com/OH/bill/SJR11/2025"
+  },
+  {
+    "bill_number": "HB1621",
+    "is_vehicle": false,
+    "last_action": "Filed",
+    "last_action_at": "2026-12-22T00:00:00",
+    "session": "90th Legislature Regular Session",
+    "state": "TX",
+    "state_bill_id": "2171177",
+    "status": "1",
+    "timeline": [
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 195753,
+        "kind": "item",
+        "occurred_at": "2026-12-22T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/TX/bill/HB1621/2027",
+        "title": "TX HB1621: Filed"
+      }
+    ],
+    "title": "Relating to the voting system used for early voting by mail.",
+    "url": "https://legiscan.com/TX/bill/HB1621/2027"
   }
 ]

@@ -16638,5 +16638,15 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/trumps-stages-of-election-grief-from-acceptance-to-denial",
     "title": "Trump’s stages of election grief: From acceptance to denial"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 195752,
+    "kind": "item",
+    "occurred_at": "2026-12-23T10:00:00+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/michigan/2026/12/23/jocelyn-benson-secretary-of-state-retrospective",
+    "title": "Gov.-elect Jocelyn Benson leaves behind a secretary of state’s office that is much different than she found it"
   }
 ]
