@@ -169,15 +169,19 @@ def test_a_schema_statement_the_database_refuses_still_leaves_the_runs_row(tmp_p
     failure on data, on the Turso branch through a `file:` URL libsql opens locally."""
     import sqlite3
 
+    from hrana_fake import in_wal_mode, rollback_journal
+
     pytest.importorskip("libsql")
     path = tmp_path / "turso.db"
     db.init_db(str(path))
+    rollback_journal(path)     # out of the local branch's WAL: libsql opens it below too
     with sqlite3.connect(path) as c:
         c.execute("DROP INDEX uq_bill_actions_undated")
         c.execute("INSERT INTO bills (bill_id, congress, bill_type, number) "
                   "VALUES ('s1383-119', 119, 's', 1383)")
         c.executemany("INSERT INTO bill_actions (bill_id, action_at, action_text) "
                       "VALUES (?, NULL, ?)", [("s1383-119", "Hearing.")] * 2)
+    assert not in_wal_mode(path)       # libsql meets no WAL file (tests/hrana_fake.py)
     writer = _writer()
     monkeypatch.setattr(writer.config, "load_env", lambda *a, **k: None)
     monkeypatch.delenv(db.REQUIRE_REMOTE_ENV, raising=False)

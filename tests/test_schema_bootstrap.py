@@ -35,7 +35,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 import db  # noqa: E402
-from hrana_fake import _Hrana  # noqa: E402
+from hrana_fake import WalFileRefused, _Hrana, rollback_journal  # noqa: E402
 
 libsql = pytest.importorskip("libsql")
 _REAL_CONNECT = libsql.connect     # captured before any test patches db.libsql.connect
@@ -99,8 +99,11 @@ def _broken_view(tmp_path: Path) -> tuple[Path, int, int]:
 
 
 def _built(tmp_path: Path, name: str) -> Path:
+    """A database the local branch builds, in rollback-journal mode: schema.sql's PRAGMA
+    leaves it in WAL, which the pipeline fake refuses (tests/hrana_fake.py)."""
     path = tmp_path / name
     db.init_db(str(path))
+    rollback_journal(path)
     return path
 
 
@@ -166,6 +169,40 @@ class _Pipeline:
 
     def steps(self, n: int = 0) -> list[str]:
         return [s["stmt"]["sql"] for s in self.server.posts[n][1]["requests"][0]["batch"]["steps"]]
+
+
+# --------------------------------------------------------------------------- #
+# The fake's WAL refusal (Corey, 2026-12-22)
+# --------------------------------------------------------------------------- #
+EMPTY_BATCH = {"requests": [{"type": "batch", "batch": {"steps": []}}, {"type": "close"}]}
+
+
+def test_the_pipeline_fake_refuses_a_file_in_wal_mode_until_it_is_rollback_journal(tmp_path):
+    """The local branch leaves its file in WAL. The fake refuses it on connecting, naming
+    howtocorrupt's section 2.3, and takes it once the helper has put it in rollback-journal
+    mode: ci 51196490102's disk I/O error on Linux fails on the workstation too."""
+    path = tmp_path / "wal.db"
+    db.init_db(str(path))
+    server = _Hrana(str(path))
+    with pytest.raises(WalFileRefused, match=r"WAL mode.*howtocorrupt\.html, section 2\.3.*"
+                                             r"rollback_journal"):
+        server.post("u", json=EMPTY_BATCH)
+    rollback_journal(path)
+    assert server.post("u", json=EMPTY_BATCH).status_code == 200
+    new = tmp_path / "new.db"                    # a file the pipeline makes from nothing
+    assert _Hrana(str(new)).post("u", json=EMPTY_BATCH).status_code == 200 and new.exists()
+
+
+def test_a_wal_fixture_reaches_pytest_as_the_refusal_through_init_db(tmp_path, monkeypatch):
+    """No handler in db.py folds the refusal into a SchemaError a test's pytest.raises could
+    match: it reaches pytest as itself, and the batch is never run."""
+    path = tmp_path / "wal.db"
+    db.init_db(str(path))
+    pipe = _Pipeline(monkeypatch, path)
+    with pytest.raises(WalFileRefused):
+        db.init_db()
+    assert len(pipe.server.posts) == 1 and pipe.slept == []
+    assert all(raw.closed for raw in pipe.opened)          # the migrations' libsql, closed
 
 
 # --------------------------------------------------------------------------- #

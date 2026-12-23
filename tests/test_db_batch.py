@@ -27,7 +27,7 @@ os.chdir(REPO)
 
 import db  # noqa: E402
 from collectors import legislation as leg  # noqa: E402
-from hrana_fake import _Hrana  # noqa: E402  (Turso's pipeline, played by SQLite)
+from hrana_fake import _Hrana, rollback_journal  # noqa: E402  (Turso's pipeline, played by SQLite)
 
 URL = "libsql://psephos-fixture-host.turso.io"
 HOST = "psephos-fixture-host.turso.io"
@@ -412,7 +412,10 @@ TABLES = {
 
 
 def _fresh(path) -> None:
+    """A database the local branch builds, in rollback-journal mode: schema.sql's PRAGMA
+    leaves it in WAL, which the pipeline fake refuses (tests/hrana_fake.py)."""
     db.init_db(str(path))
+    rollback_journal(path)
     conn = db.connect(str(path))
     leg.register_source(conn, "https://api.congress.gov/v3", "A", "1")
     conn.commit()
