@@ -902,6 +902,16 @@
 # then.
 # Read off the RECAP text on CourtListener (docket entries 489750574, 489750673 and
 # 490022925), 2026-12-22.
+#
+# READ 2026-12-23, on the audit's flag of 94406 (Corey's ruling of that day). The Clerk's order
+# of Dec 22 [2209860] (row 94406) granted the federal appellants' unopposed motion [2209801]
+# (row 94405) to extend their response to the motion to dismiss as moot, vacate and remand
+# [2209273] to Jan 15, 2027. 94406's verdict is noise. The sentence stands, and the recheck of
+# 2027-02-01 with it, the response now due before it. No twin of 94406 is held at the reading.
+# A twin under the other form of its document number (01208920894 against 1208920894) takes
+# the later-row rule and carries the duplicate, since every row held after the reading is the
+# later row. Read off the held rows 94405 and 94406 (CourtListener docket entries 490159359 and
+# 490165126), 2026-12-23.
 - id: dhs-save-system-stayed
   claim: "the D.D.C. order of Jun 22, 2026 (1:25-cv-03501 ECF 112) vacating DHS's modified SAVE system -- which added Social Security records, including natural-born citizens' records, and bulk searches -- and the DHS and SSA notices behind it, is stayed by the Supreme Court pending the D.C. Circuit appeal (26-5243, consolidated with 26-5301) and the disposition of any timely certiorari petition (DHS v. League of Women Voters, No. 26A308, per curiam, Sep 25, 2026)"
   kind: authored
@@ -914,11 +924,12 @@
   record_instruments: [73544809, 71499795]
   record_read:
     - docket: "73544809"
-      read_on: 2026-12-22
-      through_entry_id: 94396
-      through_entry_at: 2026-12-21
+      read_on: 2026-12-23
+      through_entry_id: 94406
+      through_entry_at: 2026-12-22
       verdicts:
         94394: noise
+        94406: noise
     - docket: "71499795"
       read_on: 2026-12-11
       through_entry_id: 93225
