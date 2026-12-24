@@ -16718,5 +16718,15 @@
     "source_id": "votebeat",
     "source_url": "https://www.votebeat.org/texas/2026/12/23/trump-department-justice-request-texas-voter-roll-2026-election",
     "title": "U.S. Department of Justice to investigate Texas’ 2026 voter registration failures"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 196757,
+    "kind": "item",
+    "occurred_at": "2026-12-24T12:00:00+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/editors-choice-stories-were-proud-of",
+    "title": "Editors’ choice: stories we’re proud of"
   }
 ]
