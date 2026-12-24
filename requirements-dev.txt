@@ -6,5 +6,13 @@
 # requirements.txt and then ran `python -m pytest`, which was not there. Locally it had
 # always been present in the environment, so seven weeks of "165 tests pass" never
 # needed it declared. The first thing CI verified was that this file had to exist.
+#
+# Pinned exact at the version ci ran on 4c24cd7, as requirements.txt is (Corey, 2026-12-21).
+# pygments is the dependency that moved on its own, from 2.21.0 to 2.21.1 between ci
+# 50937928296 and ci 51196490102, with no requirement file touched.
 -r requirements.txt
-pytest>=8.0
+pytest==9.2.0
+iniconfig==2.3.1                # via pytest
+packaging==26.4                 # via pytest
+pluggy==1.7.0                   # via pytest
+pygments==2.21.0                # via pytest

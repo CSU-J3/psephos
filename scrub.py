@@ -8,8 +8,9 @@ tools/scrub_issue_body.py on the file it is about to hand to `gh --body-file`
 (tests/test_issue_body_scrub.py fails any workflow step that posts without it). The
 channel_runs evidence uses the same primitives, through run_signals.
 
-STANDARD LIBRARY ONLY, and that is load-bearing: the dom-checks lane has no setup-python
-and no project dependencies, and runs this on the runner's own python3.
+STANDARD LIBRARY ONLY, and that is load-bearing: the dom-checks lane installs no project
+dependencies, and every lane's issue step runs after a failed setup or install too, on
+whatever python3 is first on PATH, the image's own among them.
 
 What it does, in this order:
   1. drops every URL's query string and fragment -- the key rides there on Congress.gov

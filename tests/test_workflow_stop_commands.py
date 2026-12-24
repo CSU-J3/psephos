@@ -27,7 +27,7 @@ STOP = 'source "$GITHUB_WORKSPACE/.github/stop-commands.sh"'
 # What a run step may do with no stop around it: provision the runner. Each is a whole
 # command line, so a psephos call can't ride on one.
 TOOLCHAIN = [re.compile(p) for p in (
-    r"python3? -m pip install( --upgrade pip| -r requirements(-dev)?\.txt)",
+    r"python3? -m pip install( pip==[0-9][0-9.]*| -r requirements(-dev)?\.txt)",
     r"pip install -r requirements(-dev)?\.txt",
     r"pnpm install --frozen-lockfile",
     r'npm --prefix "\$RUNNER_TEMP/pw" install "playwright-core@\$\{PLAYWRIGHT_VERSION\}"',
@@ -86,7 +86,7 @@ def test_the_rule_tells_psephos_from_the_toolchain():
                 "npx vitest run", "node ./scripts/assert-gates.mjs", "node web/scripts/x.mjs",
                 "npm test", "python3 -c 'import db'", "bash scripts/x.sh"):
         assert needs_stop(cmd), cmd
-    for cmd in ("python -m pip install --upgrade pip", "pip install -r requirements.txt",
+    for cmd in ("python -m pip install pip==26.3.1", "pip install -r requirements.txt",
                 "pip install -r requirements-dev.txt", "pnpm install --frozen-lockfile",
                 'node "$RUNNER_TEMP/pw/node_modules/playwright-core/cli.js" install --only-shell chromium',
                 'curl -fsS --retry 30 -o /dev/null "${ORIGIN}${route}"',
@@ -96,6 +96,9 @@ def test_the_rule_tells_psephos_from_the_toolchain():
         assert not needs_stop(cmd), cmd
     # A toolchain line is set aside whole, never as a prefix a call could follow.
     assert needs_stop("pnpm install --frozen-lockfile && pnpm build")
+    assert needs_stop("python -m pip install pip==26.3.1 && python -m tools.x")
+    # pip's pin is the one pip line set aside: the floating upgrade it replaced calls python.
+    assert needs_stop("python -m pip install --upgrade pip")
 
 
 def test_every_run_step_that_calls_psephos_opens_inside_the_stop():

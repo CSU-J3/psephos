@@ -1,16 +1,29 @@
-requests>=2.32
-feedparser>=6.0
-PyYAML>=6.0
-python-dateutil>=2.9
-rapidfuzz>=3.9
-beautifulsoup4>=4.12    # UW tracker HTML parse (collectors/tracker_uw.py); stdlib html.parser backend, no lxml/binary dep
-tzdata>=2024.1          # zoneinfo's America/New_York for the state collector's ET weekday gate (handoff 98b).
-                        # Linux runners have a system zone database and Windows does not; without this the
-                        # DST tests pass in CI and fail on the workstation. No hard-coded UTC offsets instead.
-# Pinned EXACTLY, not a floating range: the persistence layer in db.py depends on
-# this client's row/cursor API surface (tuple rows wrapped for name access,
-# lastrowid, rowcount, executescript). The API can move between releases, and this
-# is the one dependency whose drift would silently break the cron. Bump only with
-# a re-run of the db spike. (Note: the package is `libsql`, not `libsql-experimental`,
-# which has no prebuilt wheel for this platform.)
+# Every package the cron installs, pinned exact at the version ci ran on 4c24cd7 (ci 50871727639,
+# 2026-12-21), its dependencies included and each marked with the package that pulls it in
+# (Corey, 2026-12-21: the runners and the workstation run the same versions). A dependency left
+# floating moves on its own: pygments moved between two ci runs with no requirement file
+# touched. tests/test_pins.py holds every line exact, and this file closed by itself over what
+# each package declares, since the cron installs it alone. A bump is its own ruling and its
+# own shown diff.
+requests==2.34.2
+certifi==2026.11.20             # via requests
+charset-normalizer==3.5.3       # via requests
+idna==3.22                      # via requests
+urllib3==2.8.1                  # via requests
+feedparser==6.0.14
+feedparser-sgmllib==2.2.0       # via feedparser
+PyYAML==6.0.5
+python-dateutil==4.0.0
+rapidfuzz==4.0.1
+beautifulsoup4==4.15.0          # UW tracker HTML parse (collectors/tracker_uw.py); stdlib html.parser backend, no lxml/binary dep
+soupsieve==4.1.6                # via beautifulsoup4
+typing-extensions==4.16.0       # via beautifulsoup4
+tzdata==2026.6                  # zoneinfo's America/New_York for the state collector's ET weekday gate (handoff 98b).
+                                # Linux runners have a system zone database and Windows does not; without this the
+                                # DST tests pass in CI and fail on the workstation. No hard-coded UTC offsets instead.
+# libsql moves only with a re-run of the db spike: the persistence layer in db.py depends on
+# this client's row/cursor API surface (tuple rows wrapped for name access, lastrowid,
+# rowcount, executescript), the API can move between releases, and its drift would silently
+# break the cron. (The package is `libsql`, not `libsql-experimental`, which has no prebuilt
+# wheel for this platform.)
 libsql==0.1.11

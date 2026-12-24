@@ -39,9 +39,9 @@ tree, not a copy of CI's runner.
 
 WHAT IT SAYS ABOUT THAT, as warnings that never change the exit code (ruled 2026-09-26):
   - when the local node or python differs from the version ci.yml pins, compared at the
-    pin's own precision -- node-version "22" names a major, python-version "3.12" a
-    minor -- read through the same bash the steps run in, so it is the node and python
-    the steps will actually get;
+    pin's own precision -- node-version "22" names a major, python-version "3.12.16" an
+    exact patch (Corey, 2026-12-21) -- read through the same bash the steps run in, so it
+    is the node and python the steps will actually get;
   - when web/.next/types exists. web/tsconfig.json includes `.next/types/**/*.ts`, gitignored
     build output that declares globals (PageProps, LayoutProps); local tsc reads it and
     CI's fresh checkout has none, so a page leaning on it passes here and fails there.
@@ -109,9 +109,9 @@ STOP = 'source "$GITHUB_WORKSPACE/.github/stop-commands.sh"\n'
 # Every step of ci.yml's python and web jobs, in ci.yml's order.
 MIRROR: tuple[Entry, ...] = (
     Setup("python", "actions/checkout@v4", (), _CHECKOUT),
-    Setup("python", "actions/setup-python@v5", (("python-version", "3.12"),), _SETUP_WARNED),
+    Setup("python", "actions/setup-python@v5", (("python-version", "3.12.16"),), _SETUP_WARNED),
     Skip("python", "Install dependencies",
-         "python -m pip install --upgrade pip\npip install -r requirements-dev.txt", _INSTALL),
+         "python -m pip install pip==26.3.1\npip install -r requirements-dev.txt", _INSTALL),
     Step("python", "pytest", STOP + "python -m pytest -q", "."),
     Setup("web", "actions/checkout@v4", (), _CHECKOUT),
     Setup("web", "pnpm/action-setup@v4", (("package_json_file", "web/package.json"),), _SETUP),

@@ -110,6 +110,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The lane's one Python call is the issue step's scrub. It runs on this patch, the one
+      # every workflow sets up (Corey, 2026-12-21, held by tests/test_pins.py), and installs
+      # no project package: scrub.py and tools/scrub_issue_body.py stay standard library only.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
+
       # package_json_file resolves from the REPO ROOT, not from defaults.working-
       # directory -- `defaults.run` applies to `run` steps only, never to an action's
       # inputs. Same trap ci.yml records from its own first run.
@@ -500,7 +507,8 @@ jobs:
           # run log, not in what a step sends to the Issues API. tools/scrub_issue_body.py
           # runs scrub.py -- the one scrub every lane uses -- over the body with this step's
           # credentials from its env: each value replaced, every URL's query string dropped.
-          # By path, not `-m`, so it runs from any working directory on the runner's python3.
+          # By path, not `-m`, so it runs from any working directory, on the python3 first on
+          # PATH: setup-python's 3.12.16, or the image's own after a failed setup.
           # tests/test_issue_body_scrub.py fails a posting step that skips it.
           python3 "$GITHUB_WORKSPACE/tools/scrub_issue_body.py" "$RUNNER_TEMP/issue-body.md"
 

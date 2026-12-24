@@ -11,9 +11,9 @@ traceback, a check's capture, a server log -- where a libsql error can name the 
 URL. The scrub is scrub.py's, the one the channel_runs evidence uses.
 tests/test_issue_body_scrub.py fails any workflow step that posts without it.
 
-Invoked by PATH, not `-m`: the dom-checks lane runs its steps from web/ and has no
-setup-python, so this finds the repo from its own location and imports only the standard
-library and scrub.py. A missing file exits 1, and the step's `bash -e` stops it before
+Invoked by PATH, not `-m`: the dom-checks lane runs its steps from web/ and installs no
+project package, and every issue step runs after a failed setup or install too, so this
+finds the repo from its own location and imports only the standard library and scrub.py. A missing file exits 1, and the step's `bash -e` stops it before
 `gh` runs: a body that was not scrubbed is never posted. It prints the file and how many
 credential values it scrubbed against, never a value.
 """

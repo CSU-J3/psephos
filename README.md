@@ -33,9 +33,14 @@ psephos/
 
 ## Quickstart
 
+The venv runs CPython 3.12.16, the patch every workflow sets up, and ci's two install lines
+(tests/test_pins.py holds both). python.org ships no Windows installer for 3.12.16, and
+python-build-standalone's builds carry one.
+
 ```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+/path/to/python3.12.16 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python -m pip install pip==26.3.1
+pip install -r requirements-dev.txt                 # requirements.txt and the test runner, every package pinned
 cp .env.example .env                                # fill in CONGRESS_API_KEY, COURTLISTENER_TOKEN
 mkdir -p data && sqlite3 data/psephos.db < schema.sql
 python -m collectors.legislation

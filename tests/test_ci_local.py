@@ -144,8 +144,10 @@ def test_the_pins_it_warns_against_are_ci_ymls():
         ("node", "22", "v25.5.0\n", True),  # this machine, 2026-09-26
         ("node", "22", "v22.11.0\n", False),  # the pin names a major: any 22.x matches
         ("python", "3.12", "Python 3.12.7\n", False),
-        ("python", "3.12", "Python 3.13.1\n", True),  # the pin names a minor
+        ("python", "3.12", "Python 3.13.1\n", True),  # a "3.12" pin names a minor
         ("python", "3.12", "Python 3.1.2\n", True),
+        ("python", "3.12.16", "Python 3.12.10\n", True),  # the exact patch ci.yml pins, 2026-12-23
+        ("python", "3.12.16", "Python 3.12.16\n", False),
         ("node", "22", "", True),  # unreadable: said, not guessed
     ],
 )
