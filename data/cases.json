@@ -19607,7 +19607,7 @@
     "date_terminated": null,
     "defendant": "Weber, et al.",
     "docket_number": "26-1232",
-    "entry_count": 123,
+    "entry_count": 125,
     "entry_moves": [
       {
         "kind": "merge",
@@ -19620,7 +19620,7 @@
       }
     ],
     "filed_at": "2026-03-03T00:00:00",
-    "latest_entry_at": "2026-12-17T00:00:00",
+    "latest_entry_at": "2026-12-23T00:00:00",
     "plaintiff": "United States of America",
     "source_url": "https://www.courtlistener.com/docket/72356732/united-states-of-america-v-weber-et-al/",
     "state": "California",
@@ -19817,6 +19817,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/72356732/123/united-states-of-america-v-weber-et-al/",
         "title": "United States v. California: MOTION to Withdraw as Counsel filed by Andrew Braniff for Appellant United States of America. [Entered: 12/17/2026 11:05 AM]"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 196779,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/72356732/124/united-states-of-america-v-weber-et-al/",
+        "title": "United States v. California: TEXT CLERK ORDER. The motion to withdraw Jesus A. Osete as counsel (Dkt. 123) is granted. [Entered: 12/23/2026 08:50 AM]"
       }
     ]
   },
@@ -19828,9 +19838,9 @@
     "date_terminated": null,
     "defendant": "State of Oregon, et al.",
     "docket_number": "26-1231",
-    "entry_count": 84,
+    "entry_count": 86,
     "filed_at": "2026-03-03T00:00:00",
-    "latest_entry_at": "2026-12-17T00:00:00",
+    "latest_entry_at": "2026-12-23T00:00:00",
     "plaintiff": "United States of America",
     "source_url": "https://www.courtlistener.com/docket/72356772/united-states-of-america-v-state-of-oregon-et-al/",
     "state": "Oregon",
@@ -20007,6 +20017,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/72356772/84/united-states-of-america-v-state-of-oregon-et-al/",
         "title": "United States v. Oregon: MOTION to Withdraw as Counsel filed by Andrew Braniff for Appellant United States of America. [Entered: 12/17/2026 11:08 AM]"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 196802,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/72356772/85/united-states-of-america-v-state-of-oregon-et-al/",
+        "title": "United States v. Oregon: TEXT CLERK ORDER. The motion to withdraw Jesus A. Osete as counsel (Dkt. 84) is granted. [Entered: 12/23/2026 08:50 AM]"
       }
     ]
   },
