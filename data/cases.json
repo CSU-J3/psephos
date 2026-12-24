@@ -31546,5 +31546,55 @@
         "title": "DSCC v. Trump (D.C. Cir.): MOTION [2210036] to dismiss case voluntarily filed by State of Missouri, State of Alabama, State of Florida, State of Indiana, State of Kansas, State of Louisiana, State of Montana"
       }
     ]
+  },
+  {
+    "caption": "United States v. Henderson",
+    "case_id": "75571547",
+    "category": "voter-data",
+    "court": "Tenth Circuit",
+    "date_terminated": null,
+    "defendant": "Henderson",
+    "docket_number": "26-4170",
+    "entry_count": 9,
+    "filed_at": "2026-12-22T00:00:00",
+    "latest_entry_at": "2026-12-23T00:00:00",
+    "plaintiff": "United States",
+    "source_url": "https://www.courtlistener.com/docket/75571547/united-states-v-henderson/",
+    "state": "Utah",
+    "status": "pending",
+    "status_checked_at": "2026-12-24T22:52:40.613294+00:00",
+    "superseded_by": null,
+    "timeline": [
+      {
+        "channel": "litigation",
+        "grade": "B2",
+        "id": 197040,
+        "kind": "item",
+        "occurred_at": "2026-12-22T00:00:00",
+        "source_id": "seed-cases",
+        "source_url": "https://www.courtlistener.com/docket/75571547/united-states-v-henderson/",
+        "title": "United States v. Utah — voter-data"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 197041,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/75571547/6/united-states-v-henderson/",
+        "title": "United States v. Utah: [11349201] Acknowledgment of transcript order filed by The United States of America. Transcript ordered: No. Served on: 12/23/2026. Manner of Service: email. [26-4170] JTT [Entered"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 197042,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/75571547/8/united-states-v-henderson/",
+        "title": "United States v. Utah: [11349367] Minute order filed - Notice due that record is complete by 12/28/2026 for Gary P. Serdar, Clerk of Court (oclk). (Text Only - No Attachment) [26-4170] [Entered: 12/23/20"
+      }
+    ]
   }
 ]
