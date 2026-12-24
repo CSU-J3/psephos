@@ -24737,7 +24737,7 @@
     "date_terminated": "2026-10-09T00:00:00",
     "defendant": "U.S. Department of Justice",
     "docket_number": "1:26-cv-01352",
-    "entry_count": 100,
+    "entry_count": 101,
     "entry_moves": [
       {
         "entries": [
@@ -25242,6 +25242,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73218916/61/common-cause-v-us-department-of-justice/",
         "title": "Common Cause v. U.S. Department of Justice: MEMORANDUM OPINION re the 57 Motion for Stay Pending Appeal. See the attached document for details. Signed by Judge Sparkle L. Sooknanan on 11/2/2026. (lcsls3) (Entered: 11/02/2026"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 196286,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73218916/common-cause-v-us-department-of-justice/",
+        "title": "Common Cause v. U.S. Department of Justice: .Order AND ~Util - Set/Reset Deadlines"
       }
     ]
   },
@@ -31472,7 +31482,7 @@
     "source_url": "https://www.courtlistener.com/docket/75137677/dscc-v-donald-trump/",
     "state": null,
     "status": "pending",
-    "status_checked_at": "2026-12-23T06:16:37.331431+00:00",
+    "status_checked_at": "2026-12-24T06:21:56.068498+00:00",
     "superseded_by": null,
     "timeline": [
       {

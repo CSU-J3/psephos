@@ -16698,5 +16698,25 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/this-was-a-win-texas-democrat-says-shes-mulling-a-challenge-after-ballots-rejected-in-recount",
     "title": "‘This was a win’: Texas Democrat says she’s mulling a challenge after ballots rejected in recount"
+  },
+  {
+    "channel": "news",
+    "grade": "C3",
+    "id": 196519,
+    "kind": "item",
+    "occurred_at": "2026-12-23T23:38:00+00:00",
+    "source_id": "google-news",
+    "source_url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOM2xhd2tvdk5HLXlmdDRoYjB4aWtybWtra0ZjaEw0c01qZ2lWa04zU1drSWtabjg4MGFCdmZtbHdSOFVSVUp6ODJlMHhzLXRNaGdDaDVWOVdyZ1RmZ0xKMHBHRGc0WEt1Y21xdEVYQlR1bWxXYWdEa2hHMkgtbWwzYm8xSW9nWTUwamZ4c1VJVTRIZGZFMHdmX01PbXJ2eEN3UXcyRHRLNlMzZw?oc=5",
+    "title": "Trump administration to investigate 2026 election in Texas - Votebeat"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 196517,
+    "kind": "item",
+    "occurred_at": "2026-12-23T23:38:16+00:00",
+    "source_id": "votebeat",
+    "source_url": "https://www.votebeat.org/texas/2026/12/23/trump-department-justice-request-texas-voter-roll-2026-election",
+    "title": "U.S. Department of Justice to investigate Texas’ 2026 voter registration failures"
   }
 ]
