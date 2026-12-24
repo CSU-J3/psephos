@@ -14,23 +14,45 @@ five kinds of drift it passed: a new `uses:` step, a step- or workflow-level wor
 directory, `if:`/`env:`/`shell:`/matrix keys, and work added under a skipped step's name.
 """
 
+import importlib.metadata as md
+import os
+import sqlite3
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 import yaml
 
+from tools import ci_local
 from tools.ci_local import (
     CI_ONLY_JOBS,
     MIRROR,
+    PROBE,
+    ROOT,
+    RUNNER_SQLITE,
     STEPS,
     Setup,
     Skip,
     Step,
+    bash,
+    canonical,
     execute,
+    installed_warnings,
+    limits,
     next_types_warning,
+    package_warnings,
+    parse_installed,
+    parse_probe,
     pinned,
+    read_pins,
     report,
+    require_venv,
+    requirements_file,
     run_steps,
+    sqlite_warning,
+    step_env,
+    venv_scripts,
     version_warning,
 )
 
@@ -136,6 +158,166 @@ def test_the_pins_it_warns_against_are_ci_ymls():
     python = next(s for s in jobs["python"]["steps"] if s.get("uses", "").startswith("actions/setup-python"))
     assert pinned("node") == str(node["with"]["node-version"])
     assert pinned("python") == str(python["with"]["python-version"])
+    # pip's pin and the requirement file, off the python job's install line (2026-12-23).
+    install = next(s for s in jobs["python"]["steps"] if s.get("name") == "Install dependencies")
+    lines = install["run"].strip().splitlines()
+    assert f"python -m pip install pip=={pinned('pip')}" in lines
+    assert f"pip install -r {requirements_file().relative_to(ROOT).as_posix()}" in lines
+
+
+# The steps run on the repo's .venv, and nowhere else (Corey, 2026-12-23).
+def test_without_a_venv_it_refuses(tmp_path):
+    venv = tmp_path / ".venv"
+    scripts = venv / ("Scripts" if os.name == "nt" else "bin")
+    assert venv_scripts(venv) == scripts
+    with pytest.raises(SystemExit, match="no venv at"):
+        require_venv(venv)
+    scripts.mkdir(parents=True)
+    with pytest.raises(SystemExit, match="no venv at"):  # the directory, with no python in it
+        require_venv(venv)
+    (scripts / ("python.exe" if os.name == "nt" else "python")).write_text("", encoding="utf-8")
+    assert require_venv(venv) == scripts
+
+
+def _stub_venv(scripts: Path, sqlite: str, distributions: list) -> Path:
+    """A scripts directory whose `python` answers --version with 0.0.1, PROBE with the given
+    reading, and anything else with `venv-python`: a .venv the tests can tell from any other."""
+    import json
+    scripts.mkdir(parents=True)
+    stub = scripts / "python"
+    probe = json.dumps({"sqlite": sqlite, "distributions": distributions})
+    stub.write_text(
+        "#!/bin/sh\n"
+        'case "$1" in\n'
+        '  --version) echo "Python 0.0.1" ;;\n'
+        f"  -) cat >/dev/null; echo '{probe}' ;;\n"
+        "  *) echo venv-python ;;\n"
+        "esac\n", encoding="utf-8", newline="\n")
+    stub.chmod(0o755)
+    return scripts
+
+
+def test_the_steps_find_the_venvs_python_first(tmp_path):
+    scripts = _stub_venv(tmp_path / "scripts", RUNNER_SQLITE, [])
+    env = step_env(scripts)
+    assert env["PATH"].split(os.pathsep)[0] == str(scripts)
+    assert env["GITHUB_WORKSPACE"] == ROOT.as_posix()
+    assert execute(Step("t", "which", 'test "$(python -c 1)" = venv-python', "."), env=env) == 0
+    assert execute(Step("t", "which", 'test "$(python -c 1)" = venv-python', ".")) != 0
+
+
+def test_the_version_reads_go_through_the_steps_env(tmp_path):
+    other = RUNNER_SQLITE + ".9"
+    first = next(iter(read_pins(requirements_file()).values()))
+    scripts = _stub_venv(tmp_path / "scripts", other, [[first["name"], "0.0.1"]])
+    warnings = limits(bash(), step_env(scripts))
+    name = first["name"]
+    assert f"WARNING: local {name} is 0.0.1; {first['file']} pins {name} {first['version']}." in warnings
+    assert sqlite_warning(other) in warnings
+    assert f"WARNING: pip is not installed locally; ci.yml pins pip {pinned('pip')}." in warnings
+    assert [w for w in warnings if w.startswith("WARNING: local python is 0.0.1; ci.yml pins python")]
+
+
+def test_main_runs_the_steps_and_its_reads_on_the_venv(tmp_path, monkeypatch, capsys):
+    scripts = _stub_venv(tmp_path / "scripts", RUNNER_SQLITE + ".9", [])
+    monkeypatch.setattr(ci_local, "require_venv", lambda: scripts)
+    monkeypatch.setattr(ci_local, "STEPS",
+                        (Step("python", "pytest", 'test "$(python -c 1)" = venv-python', "."),))
+    assert ci_local.main() == 0
+    out = capsys.readouterr().out
+    assert "SQLite is " + RUNNER_SQLITE + ".9" in out
+    assert "local python is 0.0.1" in out
+
+
+def test_main_refuses_before_any_step_without_a_venv(tmp_path, monkeypatch):
+    ran = []
+    monkeypatch.setattr(ci_local, "VENV", tmp_path / ".venv")
+    monkeypatch.setattr(ci_local, "run_steps", lambda *a: ran.append(a) or [])
+    with pytest.raises(SystemExit, match="no venv at"):
+        ci_local.main()
+    assert ran == []
+
+
+# What the steps' python holds, named against the pins (Corey, 2026-12-23).
+def _pins(*rows):
+    return {canonical(n): {"name": n, "version": v, "file": f, "via": None} for n, v, f in rows}
+
+
+def test_a_package_off_its_pin_is_named():
+    pins = _pins(("rapidfuzz", "4.0.1", "requirements.txt"),
+                 ("charset-normalizer", "3.5.3", "requirements.txt"),
+                 ("soupsieve", "4.1.6", "requirements.txt"),
+                 ("feedparser-sgmllib", "2.2.0", "requirements.txt"),
+                 ("pytest", "9.2.0", "requirements-dev.txt"))
+    installed = parse_installed([("RapidFuzz", "4.0.1"), ("charset_normalizer", "3.5.3"),
+                                 ("soupsieve", "2.8.3"), ("pytest", "9.2.0"), ("lxml", "6.0.0"),
+                                 ("colorama", "0.4.6"), ("pip", "26.0.1")])
+    assert package_warnings(pins, installed, "26.3.1") == [
+        "WARNING: local soupsieve is 2.8.3; requirements.txt pins soupsieve 4.1.6.",
+        "WARNING: feedparser-sgmllib is not installed locally; requirements.txt pins feedparser-sgmllib 2.2.0.",
+        "WARNING: local pip is 26.0.1; ci.yml pins pip 26.3.1.",
+    ]
+    installed.update({"soupsieve": "4.1.6", "feedparser-sgmllib": "2.2.0", "pip": "26.3.1"})
+    assert package_warnings(pins, installed, "26.3.1") == []
+    assert package_warnings({}, {}, "26.3.1") == [
+        "WARNING: pip is not installed locally; ci.yml pins pip 26.3.1."]
+    assert package_warnings({}, {}, None) == []
+
+
+def test_the_pins_follow_the_include(tmp_path):
+    (tmp_path / "base.txt").write_text("beautifulsoup4==4.15.0    # UW tracker\n", encoding="utf-8")
+    (tmp_path / "dev.txt").write_text("# the runner\n-r base.txt\n\npytest==9.2.0  # via x\n",
+                                      encoding="utf-8")
+    pins = read_pins(tmp_path / "dev.txt")
+    assert {k: (p["version"], p["file"], p["via"]) for k, p in pins.items()} == {
+        "beautifulsoup4": ("4.15.0", "base.txt", None), "pytest": ("9.2.0", "dev.txt", "x")}
+
+
+def test_the_installed_read_keeps_the_first_copy():
+    assert parse_installed([("Pygments", "2.21.0"), ("pygments", "2.21.1"), ("pip", "26.3.1"),
+                            (None, "1.0")]) == {"pygments": "2.21.0", "pip": "26.3.1"}
+
+
+def test_the_probe_reads_the_python_it_runs_on():
+    out = subprocess.run([sys.executable, "-"], input=PROBE, cwd=ROOT, capture_output=True,
+                         text=True).stdout
+    probe = parse_probe(out)
+    assert probe["sqlite"] == sqlite3.sqlite_version
+    installed = parse_installed(probe["distributions"])
+    assert installed["pytest"] == md.version("pytest")
+    assert installed["pip"] == md.version("pip")
+    for garbled in ("", "Python 3.12.10", '{"sqlite": "3.46.1"}', '{"sqlite": "3", "distributions": [1]}'):
+        assert parse_probe(garbled) is None, garbled
+
+
+def test_a_sqlite_off_the_runners_is_named():
+    other = RUNNER_SQLITE + ".9"
+    assert sqlite_warning(RUNNER_SQLITE) is None
+    warning = sqlite_warning(other)
+    assert warning.startswith("WARNING:") and other in warning and RUNNER_SQLITE + " " in warning
+    assert "unread" in sqlite_warning(None)
+
+
+def test_the_live_pins_are_compared_against_what_the_probe_reads():
+    pins = read_pins(requirements_file())
+    rows = [(p["name"], p["version"]) for p in pins.values()] + [("pip", pinned("pip"))]
+    assert installed_warnings({"sqlite": RUNNER_SQLITE, "distributions": rows}) == []
+    # Every pin the python job's file reaches, and pip, named when none is installed.
+    assert len(installed_warnings({"sqlite": RUNNER_SQLITE, "distributions": []})) == len(pins) + 1
+    named = installed_warnings({"sqlite": RUNNER_SQLITE + ".9", "distributions": rows[1:]})
+    assert len(named) == 2 and named[0].startswith(f"WARNING: {rows[0][0]} is not installed")
+    assert installed_warnings(None)[0].startswith("WARNING: could not read")
+
+
+def test_a_pin_it_cannot_read_is_warned_and_pip_still_compared(tmp_path):
+    (tmp_path / "r.txt").write_text("pytest>=9\n", encoding="utf-8")
+    probe = {"sqlite": RUNNER_SQLITE + ".9", "distributions": [("pip", "26.0.1")]}
+    warnings = installed_warnings(probe, tmp_path / "r.txt")
+    assert len(warnings) == 3
+    assert warnings[0].startswith("WARNING: could not read the pins (r.txt: 'pytest>=9' is no exact pin)")
+    assert warnings[1] == f"WARNING: local pip is 26.0.1; ci.yml pins pip {pinned('pip')}."
+    assert warnings[2] == sqlite_warning(RUNNER_SQLITE + ".9")
+    assert installed_warnings(probe, tmp_path / "missing.txt")[0].startswith("WARNING: could not read the pins")
 
 
 @pytest.mark.parametrize(

@@ -35,7 +35,8 @@ psephos/
 
 The venv runs CPython 3.12.16, the patch every workflow sets up, and ci's two install lines
 (tests/test_pins.py holds both). python.org ships no Windows installer for 3.12.16, and
-python-build-standalone's builds carry one.
+python-build-standalone's builds carry one. `python -m tools.ci_local`, the pre-push command,
+runs ci.yml's steps on this `.venv` and refuses to run without one.
 
 ```bash
 /path/to/python3.12.16 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate

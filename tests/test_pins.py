@@ -9,8 +9,9 @@ pinned package's own metadata, as installed, with markers evaluated as the runne
 On ci the run itself is the measurement: the CPython it set up, every package at its pin, and
 the stdlib's SQLite. A CPython build carries its own SQLite apart from its patch number, and
 tests/hrana_fake.py and every local-branch test run on the stdlib's copy (Corey, 2026-12-23).
-RUNNER_SQLITE records the runner's: the toolcache's CPython links the image's libsqlite3, and
-the image ubuntu26/20261214.36 lists sqlite3 3.46.1 (libsqlite3-dev 3.46.1-9ubuntu0.5).
+RUNNER_SQLITE, in tools/ci_local.py with its provenance, records the runner's, and ci_local
+names a workstation SQLite that differs from it. The pins are read by ci_local's read_pins,
+the one reader of the requirement files, which names what the workstation holds off them.
 """
 from __future__ import annotations
 
@@ -25,62 +26,22 @@ import pytest
 import yaml
 from packaging.requirements import Requirement
 
+from tools.ci_local import RUNNER_SQLITE, canonical, read_pins, requirement_lines
+
 REPO = Path(__file__).resolve().parent.parent
 WORKFLOW_DIR = REPO / ".github" / "workflows"
 RULED = ("audit.yml", "ci.yml", "collect.yml", "dom-checks.yml")
 PIP_LANES = ("audit.yml", "ci.yml", "collect.yml")
 
-RUNNER_SQLITE = "3.46.1"
-
 ON_CI = os.environ.get("GITHUB_ACTIONS") == "true"
 on_ci = pytest.mark.skipif(not ON_CI, reason="the runner's own install is read on ci only")
 
-_PIN = re.compile(r"(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)==(?P<version>[0-9][0-9A-Za-z.]*)")
-_VIA = re.compile(r"#\s*via\s+(?P<parent>[A-Za-z0-9][A-Za-z0-9._-]*)")
 # A call to an interpreter or its tools in a run line: python, python3, python3.12, pip, pip3,
 # pytest, bare or quoted or after a path. `set -o pipefail` isn't one.
 _PYTHON_CALL = re.compile(r"""(?:^|[\s;&|(="'`/])(?:python[0-9.]*|pip[0-9.]*|pytest)(?=[\s"'`)]|$)""")
 # An install line, read with its whitespace collapsed.
 _PIP_INSTALL = re.compile(r"\bpip[0-9.]*\s+install\b")
 SETUP_KEYS = {"uses", "with", "id", "name"}
-
-
-def canonical(name: str) -> str:
-    """A distribution name in PEP 503 form: freeze writes RapidFuzz, metadata rapidfuzz."""
-    return re.sub(r"[-_.]+", "-", name).lower()
-
-
-def requirement_lines(path: Path) -> list[tuple[str, str]]:
-    """(requirement text, its trailing comment) for each line that isn't blank or a comment."""
-    out = []
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        text, _, comment = raw.partition("#")
-        if text.strip():
-            out.append((text.strip(), comment.strip()))
-    return out
-
-
-def read_pins(path: Path) -> dict[str, dict]:
-    """Every pin `path` reaches, its `-r` includes followed: canonical name -> {name, version,
-    via, file}. A line that isn't `name==version` raises, naming it."""
-    pins: dict[str, dict] = {}
-    for text, comment in requirement_lines(path):
-        if text.startswith("-r "):
-            for key, pin in read_pins(path.parent / text[3:].strip()).items():
-                if key in pins:
-                    raise ValueError(f"{key} is pinned twice ({pins[key]['file']}, {pin['file']})")
-                pins[key] = pin
-            continue
-        m = _PIN.fullmatch(text)
-        if m is None:
-            raise ValueError(f"{path.name}: {text!r} is no exact pin")
-        key = canonical(m["name"])
-        if key in pins:
-            raise ValueError(f"{key} is pinned twice ({pins[key]['file']}, {path.name})")
-        via = _VIA.search("#" + comment) if comment else None
-        pins[key] = {"name": m["name"], "version": m["version"], "file": path.name,
-                     "via": canonical(via["parent"]) if via else None}
-    return pins
 
 
 # The runner's Linux, for the markers in each package's Requires-Dist. A package's own extras
@@ -336,4 +297,4 @@ def _pip_pin() -> set[str]:
 def test_ci_runs_the_recorded_sqlite():
     assert sqlite3.sqlite_version == RUNNER_SQLITE, (
         f"the runner's stdlib SQLite is {sqlite3.sqlite_version}; RUNNER_SQLITE records "
-        f"{RUNNER_SQLITE}. Record the runner's, with the image that ran it")
+        f"{RUNNER_SQLITE}. Record the runner's in tools/ci_local.py, with the image that ran it")
