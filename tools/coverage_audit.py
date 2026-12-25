@@ -191,14 +191,24 @@ ACKS_PATH = "docs/audit-acks.yaml"
 
 ACK_REQUIRED = ("case_id", "docket_number", "court", "blocked_because",
                 "unblocked_when", "acknowledged_on", "review_by")
-ACK_OPTIONAL = ("successor", "note")
+ACK_OPTIONAL = ("successor", "note", "successor_court", "successor_docket")
 
-# The CLOSED VOCABULARY for `unblocked_when`, as predicates over a `cases` row. A
-# condition nothing can evaluate is a comment, so prose is not accepted here. Every
-# predicate reads a column main() already SELECTs, so the register costs no extra query.
+# The CLOSED VOCABULARY for `unblocked_when`, as predicates over a `cases` row, its entry
+# and `held`, the dockets `cases` holds (held_dockets). A condition nothing can evaluate
+# is a comment, so prose is not accepted here. Every predicate reads a column main()
+# already SELECTs, so the register costs no extra query.
 ACK_CONDITIONS = {
-    "source_terminated": lambda r: (r["status"] or "").strip().lower() == "terminated",
+    "source_terminated": lambda r, a, held: (r["status"] or "").strip().lower() == "terminated",
+    # Corey, 2026-12-24, on Utah's 72334921: a pair to a circuit docket CourtListener does
+    # not serve has no correct action, and the bind that writes the successor's row is
+    # the event that makes it doable.
+    "successor_held": lambda r, a, held: (a["successor_court"], a["successor_docket"]) in held,
 }
+
+# The fields a condition reads off its entry. Each is required on an entry carrying that
+# condition and refused on every other, so a successor named beside source_terminated
+# can't sit in the register reading like a condition that is evaluated.
+ACK_CONDITION_FIELDS = {"successor_held": ("successor_court", "successor_docket")}
 
 
 def load_acks(path=None) -> list[dict]:
@@ -238,20 +248,73 @@ def load_acks(path=None) -> list[dict]:
                 f"{at}: unblocked_when {e['unblocked_when']!r} is not in the closed "
                 f"vocabulary {sorted(ACK_CONDITIONS)} -- an unrecognised value is "
                 f"refused rather than treated as never-firing")
+        need = ACK_CONDITION_FIELDS.get(e["unblocked_when"], ())
+        for f in sorted({f for fs in ACK_CONDITION_FIELDS.values() for f in fs}):
+            if f in need and f not in e:
+                raise ValueError(f"{at}: unblocked_when {e['unblocked_when']} requires {f}")
+            if f in e and f not in need:
+                raise ValueError(
+                    f"{at}: {f} is read by "
+                    f"{sorted(c for c, fs in ACK_CONDITION_FIELDS.items() if f in fs)} "
+                    f"alone, and this entry's unblocked_when is {e['unblocked_when']}")
+        # A successor no row can ever match would make an entry only review_by can lapse,
+        # so both fields are checked for a value the condition can meet.
+        if "successor_court" in e and not (isinstance(e["successor_court"], str)
+                                           and e["successor_court"] in COURT_IDS.values()):
+            raise ValueError(
+                f"{at}: successor_court {e['successor_court']!r} is no CourtListener court "
+                f"id COURT_IDS maps a court to")
+        if "successor_docket" in e and not (isinstance(e["successor_docket"], str)
+                                            and e["successor_docket"].strip()):
+            raise ValueError(
+                f"{at}: successor_docket must be a non-empty string, got "
+                f"{e['successor_docket']!r}")
         for f in ("acknowledged_on", "review_by"):
             if not isinstance(e[f], datetime.date):
                 raise ValueError(f"{at}: {f} must be a YAML date, got {e[f]!r}")
-        out.append(dict(e, case_id=str(e["case_id"])))
+        entry = dict(e, case_id=str(e["case_id"]))
+        if "successor_docket" in entry:
+            entry["successor_docket"] = entry["successor_docket"].strip()
+        out.append(entry)
     return out
 
 
-def ack_lapse(row, ack, today) -> str | None:
+def held_dockets(rows) -> dict[tuple[str, str], str]:
+    """(CourtListener court id, docket number) -> case_id for every `cases` row a
+    CourtListener bind wrote whose court classifies through COURT_IDS. `successor_held`
+    reads it.
+
+    A BOUND ROW ONLY. collect_case's B2-only branch writes a row under a slugified
+    case_id, carrying the seed's court and docket, for a seed with no court_id, and
+    CourtListener serves nothing for it. Counting that row would lapse an entry whose
+    block is CourtListener holding no docket, on a pair that still has no correct action.
+    The test is the collector's own for a bound row: the case_id is CourtListener's docket
+    id, all digits (collect_case and refresh_status read it the same way).
+
+    `cases.court` holds the seed's court NAME ("Tenth Circuit"), which upsert_case writes
+    on the bind, and an entry names the court by the id resolve_docket binds on ("ca10").
+    COURT_IDS is the one map between the two. A row whose court doesn't classify, such as
+    a config seed's "D.D.C.", is left out, so a successor seeded under that spelling never
+    fires the condition, and review_by brings its entry back.
+    """
+    out: dict[tuple[str, str], str] = {}
+    for r in rows:
+        if not str(r["case_id"]).isdigit():
+            continue
+        court_id = COURT_IDS.get((r["court"] or "").strip())
+        docket = (r["docket_number"] or "").strip()
+        if court_id and docket:
+            out.setdefault((court_id, docket), str(r["case_id"]))
+    return out
+
+
+def ack_lapse(row, ack, today, held) -> str | None:
     """Why this acknowledgement does not apply to this row, or None if it holds.
 
     THREE WAYS TO LAPSE, checked in this order because they mean different things.
 
     The CORROBORATOR check runs first, and it is the one P0 added. `court` and
-    `docket_number` are written straight off the seed (collectors/litigation.py:334), so
+    `docket_number` are written straight off the seed (collectors/litigation.py's upsert_case), so
     they FREEZE when a row stops being seeded and survive the un-seed that fires section
     1. What they do not survive is a RE-SEED under a different spelling, which rewrites
     both -- and an entry keyed on the old pair would then stop applying SILENTLY, since
@@ -267,15 +330,23 @@ def ack_lapse(row, ack, today) -> str | None:
             or str(row["court"]) != str(ack["court"])):
         return (f"the row moved -- acknowledgement carries "
                 f"{ack['docket_number']} / {ack['court']}")
-    if ACK_CONDITIONS[ack["unblocked_when"]](row):
-        return f"condition fired -- {ack['unblocked_when']}"
+    if ACK_CONDITIONS[ack["unblocked_when"]](row, ack, held):
+        why = f"condition fired -- {ack['unblocked_when']}"
+        if ack["unblocked_when"] == "successor_held":
+            key = (ack["successor_court"], ack["successor_docket"])
+            why += f", {key[0]} {key[1]} held as {held[key]}"
+        return why
     if ack["review_by"] < today:
         return f"expired -- review_by {ack['review_by']}"
     return None
 
 
-def partition_alarm(alarm, acks, today):
+def partition_alarm(alarm, acks, today, held):
     """Split section 1's firing rows three ways. ONLY the first counts.
+
+    `held` is held_dockets() over every `cases` row, which successor_held reads. It has
+    no default, so a caller can't leave it out and hold a successor_held entry blocked
+    past its bind.
 
     Returns (counted, blocked, lapsed). `counted` is every firing row an acknowledgement
     does not hold: the unacknowledged ones AND the lapsed ones, so a lapsed entry is back
@@ -295,7 +366,7 @@ def partition_alarm(alarm, acks, today):
         if ack is None:
             counted.append(r)
             continue
-        why = ack_lapse(r, ack, today)
+        why = ack_lapse(r, ack, today, held)
         if why:
             counted.append(r)
             lapsed.append((r, ack, why))
@@ -555,7 +626,8 @@ def main(argv=None) -> int:
         silence = collect_silence_hours(newest, datetime.now(timezone.utc))
         dead = lane_dead(silence)
         acks = load_acks()
-        counted, blocked, lapsed = partition_alarm(alarm, acks, date.today())
+        counted, blocked, lapsed = partition_alarm(alarm, acks, date.today(),
+                                                   held_dockets(rows))
         dangling = dangling_acks(alarm, acks)
 
         print(f"coverage_audit: {len(rows)} cases, {len(seeded)} seed keys "
@@ -582,7 +654,10 @@ def main(argv=None) -> int:
         for r, a in blocked:
             print(f"        BLOCKED {r['case_id']:<9} {str(r['docket_number']):<16} "
                   f"{r['court']}  {r['caption'][:40]}")
-            print(f"                 unblocks when: {a['unblocked_when']}   "
+            cond = a["unblocked_when"]
+            if cond in ACK_CONDITION_FIELDS:
+                cond += " (" + " ".join(a[f] for f in ACK_CONDITION_FIELDS[cond]) + ")"
+            print(f"                 unblocks when: {cond}   "
                   f"acknowledged {a['acknowledged_on']}, review by {a['review_by']}")
             # WRAPPED, NOT TRUNCATED. The reason is the whole content of an
             # acknowledgement -- a reader deciding whether it still holds needs all of

@@ -6,7 +6,10 @@
 # was already held and polling, and `backfill_supersession`'s verify() refused it because
 # CourtListener still reported the source pending. Nothing a person could do on 2026-09-18
 # would clear it. The entry was deleted 2026-12-15, when the pair applied (PAIRS in
-# scripts/backfill_supersession.py), and the register holds none since.
+# scripts/backfill_supersession.py), and the register holds none since. Utah's 72334921
+# was ruled for one on 2026-12-24, blocked on its Tenth Circuit successor under
+# `successor_held` (below). CourtListener created that docket the same day and collect
+# 51680973955 bound it as 75571547, so the entry never landed.
 # THIS REGISTER IS NOT FOR ALARMS NOBODY HAS GOTTEN TO -- an unlinked
 # pair a person simply has not run the backfill for belongs in the count, red, until they
 # run it.
@@ -27,7 +30,7 @@
 #      whole point of the date. It is a backstop, not a schedule.
 # A third, from P0: the corroborators stop matching the row. See below.
 #
-# WHY `case_id` IS THE KEY AND THE OTHER TWO ARE NOT. collectors/litigation.py:334 writes
+# WHY `case_id` IS THE KEY AND THE OTHER TWO ARE NOT. collectors/litigation.py's upsert_case writes
 # `court` and `docket_number` STRAIGHT OFF THE SEED, never off the docket. So while a row
 # is seeded the pair is exact by construction -- and the moment it stops being seeded,
 # which is the event section 1 fires on, nothing writes those columns again and they FREEZE.
@@ -41,16 +44,30 @@
 # apply and does not silently drop: it LAPSES THE ENTRY LOUDLY, printing that the row
 # moved. A silent failure is converted into a visible one.
 #
-# FIELDS. All required except `successor` and `note`. The loader rejects an unknown field,
-# a missing one, and an unrecognised `unblocked_when`.
+# FIELDS. All required except `successor`, `note`, `successor_court` and
+# `successor_docket`. The last two are required on an entry whose `unblocked_when` is
+# `successor_held` and refused on every other. The loader rejects an unknown field, a
+# missing one, and an unrecognised `unblocked_when`.
 #
 #   case_id          the match key. Stable: primary key, only ever rewritten by the
 #                    one-time scripts/rekey_slug_cases, which has no work left.
 #   docket_number    checked corroborator, never matched on.
 #   court            checked corroborator, never matched on.
 #   blocked_because  prose, for a human. Why no correct action exists.
-#   unblocked_when   CLOSED VOCABULARY, evaluated against the row. Not prose, because a
-#                    condition nothing can evaluate is a comment.
+#   unblocked_when   CLOSED VOCABULARY, evaluated against the row, its entry and the
+#                    dockets `cases` holds. Not prose, because a condition nothing can
+#                    evaluate is a comment. Two values:
+#                      source_terminated  the row's own `status` reads terminated.
+#                      successor_held     `cases` holds a row on successor_court and
+#                                         successor_docket, the row the litigation
+#                                         poll writes on the successor's bind (Corey,
+#                                         2026-12-24). A B2-only slug row on them is
+#                                         no bind and doesn't count.
+#   successor_court  with successor_held alone: the successor's CourtListener court id,
+#                    one COURT_IDS maps a court name to, since `cases.court` holds the
+#                    name ("Tenth Circuit") and the id ("ca10") is what binds.
+#   successor_docket with successor_held alone: the successor's docket number, as the
+#                    seed and `cases` carry it. Quoted, so YAML reads it as a string.
 #   successor        optional; the case_id this row should eventually link to.
 #   note             optional; anything a later reader needs to not re-derive.
 #   acknowledged_on  when a person ruled this blocked.

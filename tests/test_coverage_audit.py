@@ -77,7 +77,7 @@ def _blocked_row(**over):
 def test_baseline_an_acknowledged_row_leaves_the_count_and_still_prints():
     """THE GREEN BASELINE every mutation below is measured against."""
     alarm = [_blocked_row()]
-    counted, blocked, lapsed = ca.partition_alarm(alarm, [_ack()], TODAY)
+    counted, blocked, lapsed = ca.partition_alarm(alarm, [_ack()], TODAY, {})
     assert (len(counted), len(blocked), len(lapsed)) == (0, 1, 0)
     # It is out of the COUNT and out of nothing else -- the row is still in hand, with
     # its entry, for section 1 to print. An acknowledgement, not a suppression.
@@ -89,7 +89,7 @@ def test_mutation_one_a_fired_condition_does_not_suppress():
     """The designed happy path: the source terminates, the pair becomes assertable, and
     the alarm must go back to demanding the work."""
     alarm = [_blocked_row(status="terminated")]
-    counted, blocked, lapsed = ca.partition_alarm(alarm, [_ack()], TODAY)
+    counted, blocked, lapsed = ca.partition_alarm(alarm, [_ack()], TODAY, {})
     assert (len(counted), len(blocked), len(lapsed)) == (1, 0, 1)
     assert "condition fired" in lapsed[0][2]
     # And a lapsed row is in the count main() prints and exits on, which is the whole
@@ -103,11 +103,11 @@ def test_mutation_two_an_expired_entry_does_not_suppress():
     reason RESURFACES rather than being filed away."""
     alarm = [_blocked_row()]
     expired = _ack(review_by=TODAY - timedelta(days=1))
-    counted, blocked, lapsed = ca.partition_alarm(alarm, [expired], TODAY)
+    counted, blocked, lapsed = ca.partition_alarm(alarm, [expired], TODAY, {})
     assert (len(counted), len(blocked), len(lapsed)) == (1, 0, 1)
     assert "expired" in lapsed[0][2]
     # The boundary: review_by == today is NOT past due, matching assert-gates' `<`.
-    assert ca.partition_alarm(alarm, [_ack(review_by=TODAY)], TODAY)[1]
+    assert ca.partition_alarm(alarm, [_ack(review_by=TODAY)], TODAY, {})[1]
 
 
 def test_mutation_three_a_corroborator_mismatch_does_not_suppress():
@@ -122,14 +122,14 @@ def test_mutation_three_a_corroborator_mismatch_does_not_suppress():
     """
     moved = _row("72335259", "2:26-cv-156", "Southern District of West Virginia",
                  status="pending")
-    counted, blocked, lapsed = ca.partition_alarm([moved], [_ack()], TODAY)
+    counted, blocked, lapsed = ca.partition_alarm([moved], [_ack()], TODAY, {})
     assert (len(counted), len(blocked), len(lapsed)) == (1, 0, 1)
     assert "the row moved" in lapsed[0][2]
     # Court alone is enough; the pair is checked together, like the seed join itself.
     court_moved = _blocked_row()
     court_moved["court"] = "District of West Virginia"
-    assert ca.partition_alarm([court_moved], [_ack()], TODAY)[0]
-    assert ca.partition_alarm([court_moved], [_ack()], TODAY)[2]
+    assert ca.partition_alarm([court_moved], [_ack()], TODAY, {})[0]
+    assert ca.partition_alarm([court_moved], [_ack()], TODAY, {})[2]
 
 
 def test_the_corroborator_check_runs_before_the_condition():
@@ -138,7 +138,7 @@ def test_the_corroborator_check_runs_before_the_condition():
     and 'condition fired' would assert something about a pair nobody has checked."""
     both = _row("72335259", "2:26-cv-99999", "Southern District of West Virginia",
                 status="terminated")
-    why = ca.ack_lapse(both, _ack(), TODAY)
+    why = ca.ack_lapse(both, _ack(), TODAY, {})
     assert "the row moved" in why
 
 
@@ -146,7 +146,7 @@ def test_an_unacknowledged_row_is_untouched_by_the_register():
     """The register must not reach rows it does not name -- the failure that would make
     it a blanket silencer rather than a per-row ruling."""
     other = _row("99999999", "1:26-cv-00001", "District of Nowhere", status="pending")
-    counted, blocked, lapsed = ca.partition_alarm([other], [_ack()], TODAY)
+    counted, blocked, lapsed = ca.partition_alarm([other], [_ack()], TODAY, {})
     assert [r["case_id"] for r in counted] == ["99999999"]
     assert (blocked, lapsed) == ([], [])
 
@@ -155,6 +155,98 @@ def test_an_entry_whose_row_stopped_firing_is_reported_not_counted():
     """An entry that outlives its row is the same rot the expiry exists for."""
     assert [a["case_id"] for a in ca.dangling_acks([], [_ack()])] == ["72335259"]
     assert ca.dangling_acks([_blocked_row()], [_ack()]) == []
+
+
+# --- successor_held: a pair waiting on CourtListener holding its successor --
+#
+# Utah's 72334921, ruled 2026-12-24 (Corey): the district row's pair to the Tenth
+# Circuit's 26-4170 has no correct action until CourtListener holds that docket. The
+# entry holds while `cases` has no bound row on the court and docket it names, lapses on
+# the bind, and lapses on review_by with the docket still missing. CourtListener created
+# 26-4170 the same day and collect 51680973955 bound it as 75571547, so Utah's entry
+# never landed and the condition stays with no entry using it (Corey, 2026-12-25). Every
+# row here is one the test writes.
+
+UTAH_DAY = date(2026, 12, 24)
+
+
+def _successor_ack(**over):
+    base = dict(case_id="72334921", docket_number="2:26-cv-00166",
+                court="District of Utah",
+                blocked_because="CourtListener holds no docket for 26-4170",
+                unblocked_when="successor_held",
+                successor_court="ca10", successor_docket="26-4170",
+                acknowledged_on=UTAH_DAY, review_by=date(2027, 1, 24))
+    return {**base, **over}
+
+
+def _district_row():
+    return _row("72334921", "2:26-cv-00166", "District of Utah", status="terminated")
+
+
+def test_successor_held_holds_while_cases_has_no_row_on_the_successor():
+    """The baseline the next three are measured against: nothing on ca10 26-4170, so
+    the entry holds and the row is out of the count."""
+    alarm = [_district_row()]
+    rows = alarm + [
+        # The docket at another court, and another docket at the court: neither is it.
+        _row("1", "26-4170", "Ninth Circuit", status="pending"),
+        _row("2", "26-4171", "Tenth Circuit", status="pending"),
+    ]
+    counted, blocked, lapsed = ca.partition_alarm(alarm, [_successor_ack()], UTAH_DAY,
+                                                  ca.held_dockets(rows))
+    assert (len(counted), len(blocked), len(lapsed)) == (0, 1, 0)
+    # The district row reads terminated, source_terminated's trigger and not this one's.
+    assert blocked[0][1]["unblocked_when"] == "successor_held"
+
+
+def test_successor_held_fires_once_cases_holds_the_successor():
+    """The bind writes the successor's row with the seed's court name. The entry lapses
+    and the row is back in the count, naming the case_id the pair links to."""
+    alarm = [_district_row()]
+    rows = alarm + [_row("75000001", " 26-4170 ", "Tenth Circuit ", status="pending")]
+    held = ca.held_dockets(rows)
+    assert held[("ca10", "26-4170")] == "75000001"
+    counted, blocked, lapsed = ca.partition_alarm(alarm, [_successor_ack()], UTAH_DAY, held)
+    assert (len(counted), len(blocked), len(lapsed)) == (1, 0, 1)
+    assert counted[0] is lapsed[0][0]
+    assert lapsed[0][2] == "condition fired -- successor_held, ca10 26-4170 held as 75000001"
+
+
+def test_successor_held_lapses_by_date_with_the_successor_still_missing():
+    """review_by passes with nothing on ca10 26-4170, and the row comes back."""
+    alarm = [_district_row()]
+    counted, blocked, lapsed = ca.partition_alarm(alarm, [_successor_ack()],
+                                                  date(2027, 1, 25), {})
+    assert (len(counted), len(blocked), len(lapsed)) == (1, 0, 1)
+    assert lapsed[0][2] == "expired -- review_by 2027-01-24"
+    # review_by itself is not past due.
+    assert ca.partition_alarm(alarm, [_successor_ack()], date(2027, 1, 24), {})[1]
+    # Bound and past due at once, the lapse reports the bind, the event that makes the
+    # pair doable.
+    held = ca.held_dockets([_row("75000001", "26-4170", "Tenth Circuit", status="pending")])
+    why = ca.ack_lapse(_district_row(), _successor_ack(), date(2027, 1, 25), held)
+    assert why.startswith("condition fired -- successor_held")
+
+
+def test_held_dockets_keys_on_the_court_id_and_skips_an_unclassified_court():
+    rows = [_row("1", "26-4170", "Tenth Circuit"), _row("2", "1:25-cv-03501", "D.D.C."),
+            _row("3", None, "Tenth Circuit"), _row("4", "26-1", None)]
+    assert ca.held_dockets(rows) == {("ca10", "26-4170"): "1"}
+    # Two bound rows on one key name the first, as main()'s SELECT orders them.
+    assert ca.held_dockets([_row("1", "26-4170", "Tenth Circuit"),
+                            _row("9", "26-4170", "Tenth Circuit")]) == {("ca10", "26-4170"): "1"}
+
+
+def test_a_slug_row_on_the_successor_is_no_bind():
+    """collect_case's B2-only branch writes a slug row with the seed's court and docket
+    for a seed with no court_id, and asks CourtListener nothing. The block is
+    CourtListener holding no docket, so the entry holds through it."""
+    alarm = [_district_row()]
+    slug = _row("united-states-v-utah", "26-4170", "Tenth Circuit", status=None)
+    held = ca.held_dockets(alarm + [slug])
+    assert ("ca10", "26-4170") not in held
+    assert ca.partition_alarm(alarm, [_successor_ack()], UTAH_DAY, held)[1]
 
 
 # --- the loader refuses rather than falling through -------------------------
@@ -218,6 +310,64 @@ def test_a_quoted_date_is_refused(tmp_path):
 def test_a_missing_register_is_empty_rather_than_an_error(tmp_path):
     """No register is the ordinary state for a repo that has acknowledged nothing."""
     assert ca.load_acks(tmp_path / "nope.yaml") == []
+
+
+SUCCESSOR_ENTRY = BASE_ENTRY.replace("  unblocked_when: source_terminated\n",
+                                     "  unblocked_when: successor_held\n"
+                                     "  successor_court: ca10\n"
+                                     '  successor_docket: "26-4170"\n')
+
+
+def test_a_successor_held_entry_loads_with_both_fields(tmp_path):
+    [e] = ca.load_acks(_write(tmp_path, SUCCESSOR_ENTRY))
+    assert (e["unblocked_when"], e["successor_court"], e["successor_docket"]) == (
+        "successor_held", "ca10", "26-4170")
+
+
+def test_a_padded_successor_docket_loads_stripped_and_meets_the_bind(tmp_path):
+    """The loader strips the docket, so a loaded entry fires on the row the bind wrote."""
+    padded = SUCCESSOR_ENTRY.replace('successor_docket: "26-4170"',
+                                     'successor_docket: " 26-4170 "')
+    [e] = ca.load_acks(_write(tmp_path, padded))
+    assert e["successor_docket"] == "26-4170"
+    source = _row("72335259", "2:26-cv-00156", "Southern District of West Virginia")
+    bound = _row("75000001", "26-4170", "Tenth Circuit", status="pending")
+    counted, blocked, lapsed = ca.partition_alarm(
+        [source], [e], date(2026, 9, 20), ca.held_dockets([source, bound]))
+    assert (len(counted), len(blocked), len(lapsed)) == (1, 0, 1)
+    assert lapsed[0][2].startswith("condition fired -- successor_held")
+
+
+@pytest.mark.parametrize("drop", ["  successor_court: ca10\n",
+                                  '  successor_docket: "26-4170"\n'])
+def test_successor_held_is_refused_without_its_fields(tmp_path, drop):
+    """An entry the condition can't evaluate is refused, the same as an unrecognised
+    unblocked_when, since it would read like one that lapses on the bind."""
+    p = _write(tmp_path, SUCCESSOR_ENTRY.replace(drop, ""))
+    with pytest.raises(ValueError, match="unblocked_when successor_held requires successor_"):
+        ca.load_acks(p)
+
+
+@pytest.mark.parametrize("field", ["  successor_court: ca10\n",
+                                   '  successor_docket: "26-4170"\n'])
+def test_the_successor_fields_are_refused_beside_another_condition(tmp_path, field):
+    p = _write(tmp_path, BASE_ENTRY + field)
+    with pytest.raises(ValueError, match=r"is read by \['successor_held'\] alone"):
+        ca.load_acks(p)
+
+
+@pytest.mark.parametrize("old, new, match", [
+    ("successor_court: ca10", "successor_court: ca01", "no CourtListener court id"),
+    ("successor_court: ca10", "successor_court: Tenth Circuit", "no CourtListener court id"),
+    ('successor_docket: "26-4170"', "successor_docket: 264170", "non-empty string"),
+    ('successor_docket: "26-4170"', 'successor_docket: " "', "non-empty string"),
+])
+def test_a_successor_no_row_can_match_is_refused(tmp_path, old, new, match):
+    """A court id COURT_IDS never yields, or a docket no row's string can equal, would
+    leave the entry to review_by alone."""
+    p = _write(tmp_path, SUCCESSOR_ENTRY.replace(old, new))
+    with pytest.raises(ValueError, match=match):
+        ca.load_acks(p)
 
 
 # --- section 1, the reconciliation alarm ------------------------------------
@@ -750,6 +900,52 @@ def test_a_lapsed_acknowledgement_reaches_section_1s_count_and_the_exit_code(
     else:
         assert "1 acknowledged-blocked and excluded from the count, 0 lapsed and counted." in out
         assert "BLOCKED 72335259" in out
+
+
+@pytest.mark.parametrize("successor, exit_code", [(False, 0), (True, 1)])
+def test_successor_held_reaches_section_1_through_main(
+        tmp_path, monkeypatch, capsys, successor, exit_code):
+    """main() offline, every other section empty and silent: Utah's district row fires
+    and its entry waits on ca10 26-4170. With no row there the entry holds, the row prints
+    BLOCKED with the court and docket it waits on, and the audit exits 0. With the
+    successor's row written as the bind writes it, and seeded, the entry lapses and the
+    audit exits 1 on the district row, so main() builds `held` off every cases row."""
+    import db as dbmod
+    path = str(tmp_path / "s1.db")
+    dbmod.init_db(path)
+    conn = dbmod.connect(path)
+    insert = ("INSERT INTO cases (case_id, caption, court, docket_number, status, "
+              "entries_synced_at) VALUES (?, ?, ?, ?, ?, '2026-12-24T06:21:33+00:00')")
+    conn.execute(insert, ("72334921", "United States v. Henderson", "District of Utah",
+                          "2:26-cv-00166", "terminated"))
+    if successor:
+        conn.execute(insert, ("75000001", "United States v. Utah", "Tenth Circuit",
+                              "26-4170", "pending"))
+    conn.execute("INSERT INTO channel_runs (run_id, channel, class, evidence, written_at) "
+                 "VALUES ('1', 'legislation', 'ok', '8 OK replies', ?)",
+                 (datetime.now(timezone.utc).isoformat(),))
+    conn.commit()
+    conn.close()
+    monkeypatch.setattr(ca.config, "load_env", lambda *a, **k: None)
+    real_connect = dbmod.connect
+    monkeypatch.setattr(ca.db, "connect", lambda *a, **k: real_connect(path))
+    monkeypatch.setattr(ca, "seeded_keys", lambda *a, **k: {("26-4170", "Tenth Circuit")})
+    monkeypatch.setattr(ca, "load_tracker_seeds", lambda *a, **k: [])
+    monkeypatch.setattr(ca, "load_acks", lambda *a, **k: [
+        _successor_ack(review_by=date.today() + timedelta(days=30))])
+    assert ca.main() == exit_code
+    out = capsys.readouterr().out
+    assert f"[1] RECONCILIATION ALARM -- unseeded and unlinked: {exit_code}  (expect 0)" in out
+    if successor:
+        assert "0 acknowledged-blocked and excluded from the count, 1 lapsed and counted." in out
+        assert "LAPSED 72334921" in out
+        assert ("condition fired -- successor_held, ca10 26-4170 held as 75000001 "
+                "-- counted again") in out
+        assert "FIRES  72334921" not in out
+    else:
+        assert "1 acknowledged-blocked and excluded from the count, 0 lapsed and counted." in out
+        assert "BLOCKED 72334921" in out
+        assert "unblocks when: successor_held (ca10 26-4170)" in out
 
 
 def test_derived_drift_follows_the_entry_not_the_stale_row(tmp_path):
