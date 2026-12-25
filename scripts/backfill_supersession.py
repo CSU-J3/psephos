@@ -245,6 +245,24 @@ PAIRS = [
     # 2026-12-16 on Corey's order of 2026-12-15, after the bind. The tracker still lists
     # 71982380, so it stays polled while superseded, as Georgia's M.D. Ga. row did.
     ("71982380", "3:25-cv-06078", "75070730", "26-7368"),   # WA -> 9th Cir.
+
+    # Utah, the pair Corey ruled on 2026-12-24 for docs/audit-acks.yaml to hold blocked
+    # under `successor_held` while CourtListener served no docket for 26-4170. Collect
+    # 51680973955 bound it as 75571547 at 2026-12-24T22:52:40Z, the same day, so that
+    # entry never landed. 84966de (2026-12-23) moved the tracker's Utah row to 26-4170,
+    # un-seeding 72334921, which read terminated at its status check of
+    # 2026-10-24T04:49:21Z: date_terminated 2026-10-23, the ECF 69 judgment. The A1
+    # evidence runs forward, 72334921's ECF 73 (2026-12-22), `USCA Case Number Case
+    # Appealed to Tenth Circuit: 26-4170 for 71 Notice of Appeal`, after ECF 71's notice
+    # (12-21). The circuit's nine entries name no district docket, and the reverse
+    # metadata, read 2026-12-25, names the district: 75571547's own appeal_from is utd and
+    # its `appeal_from_str` reads `United States District Court for the District of Utah -
+    # Salt Lake City`, and its originating-court record (1072846) carries docket_number
+    # 2:26-CV-00166, filed 2026-02-26 as 72334921 was, NOA 2026-12-21, assigned_to_str
+    # David Barlow, the judge who signed ECF 69. The circuit map agrees, D. Utah -> 10th.
+    # Both rows read `United States v. Henderson`, NM's caption collision again; the
+    # tracker's caption is United States v. Utah. Ruled 2026-12-25 (Corey).
+    ("72334921", "2:26-cv-00166", "75571547", "26-4170"),   # UT -> 10th Cir.
 ]
 
 
