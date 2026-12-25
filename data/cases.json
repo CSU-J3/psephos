@@ -18176,7 +18176,7 @@
     "state": "Utah",
     "status": "terminated",
     "status_checked_at": "2026-10-24T04:49:21.344480+00:00",
-    "superseded_by": null,
+    "superseded_by": "75571547",
     "timeline": [
       {
         "channel": "litigation",
@@ -31572,7 +31572,7 @@
     "source_url": "https://www.courtlistener.com/docket/75571547/united-states-v-henderson/",
     "state": "Utah",
     "status": "pending",
-    "status_checked_at": "2026-12-24T22:52:40.613294+00:00",
+    "status_checked_at": "2026-12-25T22:53:00.655736+00:00",
     "superseded_by": null,
     "timeline": [
       {
