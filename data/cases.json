@@ -24757,7 +24757,7 @@
     "date_terminated": "2026-10-09T00:00:00",
     "defendant": "U.S. Department of Justice",
     "docket_number": "1:26-cv-01352",
-    "entry_count": 101,
+    "entry_count": 102,
     "entry_moves": [
       {
         "entries": [
@@ -25272,6 +25272,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73218916/common-cause-v-us-department-of-justice/",
         "title": "Common Cause v. U.S. Department of Justice: .Order AND ~Util - Set/Reset Deadlines"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 197235,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73218916/common-cause-v-us-department-of-justice/",
+        "title": "Common Cause v. U.S. Department of Justice: MINUTE ORDER: The Court directs the Plaintiffs to file any response to the 64 Notice by December 28, 2026. Signed by Judge Sparkle L. Sooknanan on 12/23/2026. (lcsls3)"
       }
     ]
   },
@@ -31502,7 +31512,7 @@
     "source_url": "https://www.courtlistener.com/docket/75137677/dscc-v-donald-trump/",
     "state": null,
     "status": "pending",
-    "status_checked_at": "2026-12-24T06:21:56.068498+00:00",
+    "status_checked_at": "2026-12-25T06:22:31.212465+00:00",
     "superseded_by": null,
     "timeline": [
       {
