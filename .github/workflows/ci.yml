@@ -16,6 +16,19 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch: {}
+  # DAILY, FOR THE BOT'S COMMITS (the cron-lag plan, Corey, 2026-12-26). The bot's data
+  # pushes start no run here, so a data commit could break a test that reads a committed
+  # artifact with nothing reporting it: fdde7e0 did on 11-04, and ci_local found it on
+  # 12-10. 18:47Z is half an hour after collect's least-late slot, 18:17Z, which fired a
+  # median 4h30m51.5s late from 12-16, so the run is expected near 23:15Z, after that
+  # slot's data commit. :47 is a minute no other lane's cron uses. A scheduled red shows
+  # as a red check on that day's head commit and in GitHub's notice to the account that
+  # last edited this line. `tools.lanes_since` reads it at the next session open, from
+  # the last session's newest commit on, so a red created earlier inside that session
+  # comes back there through its push's own ci run on the same data. It opens no issue:
+  # this workflow takes no secrets and no write access.
+  schedule:
+    - cron: "47 18 * * *"
 
 permissions:
   contents: read

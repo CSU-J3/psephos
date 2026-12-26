@@ -20,8 +20,8 @@ name: dom-checks
 # `assert-gates --expiry-only` STAYS IN ci.yml and is deliberately not duplicated here.
 # The full run below still executes checks 3, 4 and 5 beside the DOM join, so an
 # expired claim, an unheld listed docket or an uncovered executive-order docket also
-# reaches this lane's issue, where ci.yml, which a GITHUB_TOKEN data commit does not
-# trigger, would stay silent.
+# reaches this lane's issue. ci.yml runs on a push and, since 2026-12-26, daily at
+# 18:47Z, and it opens no issue, so this lane's issue is the one surface that posts.
 # It needs a YAML file and a date string, it gates every push today, and folding it
 # into a lane that can fail on a browser download would let a playwright install take
 # down the one gate check that currently works.

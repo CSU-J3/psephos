@@ -87,7 +87,9 @@
 # class and this field must be kept in step by that person. The grey is the
 # reader's signal and it is never silenced. What `stale` says is "a human has seen
 # that this is past due and has not yet rechecked it". What fires ON the date is
-# check 3 (`--expiry-only` in ci.yml), on the gate id, at the next human push.
+# check 3, on the gate id, in two lanes. dom-checks runs the full assert-gates daily
+# at 03:17Z, checks 3, 4 and 5 with it, and posts a red to its issue. ci runs
+# `--expiry-only` on a push and, since 2026-12-26, daily at 18:47Z.
 #
 # THE EXPIRY CHECKS ARE ONLY AS LIVE AS THE COLLECT LANE (Corey, 2026-09-28). Checks 3
 # and 4 read the RECORD's clock, `data/generated_at.json` -- MAX(items.fetched_at),
