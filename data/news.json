@@ -16728,5 +16728,15 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/editors-choice-stories-were-proud-of",
     "title": "Editors’ choice: stories we’re proud of"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 198630,
+    "kind": "item",
+    "occurred_at": "2026-12-26T12:00:00+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/the-most-clicked-democracy-docket-stories-of-2026",
+    "title": "The most-clicked Democracy Docket stories of 2026"
   }
 ]
