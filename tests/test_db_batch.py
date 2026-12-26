@@ -329,6 +329,59 @@ def test_a_connection_holding_uncommitted_statements_is_refused(remote, tmp_path
         db.batch(local, [(PUT, ["a", "1"])])
 
 
+def _with_raw(conn):
+    """The fixture's connection holds no raw. These tests give it an in-memory libsql one
+    to run statements on through execute."""
+    import libsql
+    raw = libsql.connect(":memory:")
+    raw.execute("CREATE TABLE u (k INTEGER PRIMARY KEY)")
+    raw.execute("INSERT INTO u VALUES (1)")
+    raw.commit()
+    conn._raw = raw
+    return conn
+
+
+def test_a_batch_after_a_read_alone_runs(remote, tmp_path):
+    """A read leaves nothing uncommitted (Corey, 2026-12-20), so it doesn't hold a batch
+    back on Turso, as sqlite3's in_transaction doesn't on the local path."""
+    conn, server, _ = remote()
+    _with_raw(conn)
+    conn.execute("SELECT k FROM u")
+    assert db.batch(conn, [(PUT, ["a", "1"])]) == [1]
+    assert len(server.posts) == 1
+    local = sqlite3.connect(str(tmp_path / "l.db"))
+    local.execute("CREATE TABLE t (k TEXT PRIMARY KEY, v TEXT)")
+    local.commit()
+    local.execute("SELECT k FROM t")
+    assert db.batch(local, [(PUT, ["a", "1"])]) == [1]
+
+
+def test_a_batch_after_a_write_or_a_failed_write_refuses(remote, tmp_path):
+    conn, server, _ = remote()
+    _with_raw(conn)
+    conn.execute("INSERT INTO u VALUES (2)")
+    with pytest.raises(db.BatchError, match="holds uncommitted statements"):
+        db.batch(conn, [(PUT, ["a", "1"])])
+    conn.rollback()
+    with pytest.raises(Exception, match="UNIQUE"):
+        conn.execute("INSERT INTO u VALUES (1)")
+    conn.execute("SELECT k FROM u")
+    with pytest.raises(db.BatchError, match="holds uncommitted statements"):
+        db.batch(conn, [(PUT, ["a", "1"])])
+    assert server.posts == []
+    # The local path agrees: sqlite3 holds the failed INSERT's transaction open through
+    # the read after it.
+    local = sqlite3.connect(str(tmp_path / "l.db"))
+    local.execute("CREATE TABLE u (k INTEGER PRIMARY KEY)")
+    local.execute("INSERT INTO u VALUES (1)")
+    local.commit()
+    with pytest.raises(sqlite3.IntegrityError):
+        local.execute("INSERT INTO u VALUES (1)")
+    local.execute("SELECT k FROM u")
+    with pytest.raises(db.BatchError, match="holds uncommitted statements"):
+        db.batch(local, [(PUT, ["a", "1"])])
+
+
 def test_a_file_url_takes_the_local_path(tmp_path, remote):
     """libsql opens a `file:` URL locally, and a local file has no pipeline to post to."""
     _, server, _ = remote()

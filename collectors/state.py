@@ -693,7 +693,7 @@ def tool_gate(conn, calls: int, monthly_cap: int, what: str) -> bool:
     by accident, which is what this is for."""
     month = ledger_month(_now())
     used = ledger_used(conn, month)
-    conn.commit()     # end the read: a tool's HTTP window is minutes long (see main())
+    conn.commit()     # nothing uncommitted: a tool's HTTP window is minutes long (see main())
     headroom = monthly_cap - used
     worst = calls * common.MAX_RETRIES
     print(f"  {what}: declared worst case {worst} LegiScan queries "
@@ -1655,10 +1655,11 @@ def main() -> int:
         used = ledger_used(conn, ledger_month(now))
         state_ids = measured_state_ids(conn, states)
         missing = [s for s in states if s not in state_ids]
-        # End the read before any HTTP. _Conn marks itself _pending on EVERY statement,
-        # reads included, and a pending connection refuses the one-shot stale-stream
-        # reopen -- so without this, a Hrana stream that expires during the first HTTP
-        # call fails the first write instead of reopening.
+        # Nothing uncommitted before any HTTP: a pending connection refuses the one-shot
+        # stale-stream reopen, so a Hrana stream that expires during the first HTTP call
+        # would fail the first write instead of reopening. Since the read guard (Corey,
+        # 2026-12-20) a read never marks _Conn pending, so with the reads above alone
+        # this commit is a no-op, kept as the line that holds main() to that.
         conn.commit()
 
         # The session calls are paid before anything else; if the ceiling cannot pay

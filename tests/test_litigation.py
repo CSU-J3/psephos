@@ -1333,9 +1333,11 @@ def test_an_unpinned_seed_still_resolves_strictly(tmp_path, monkeypatch):
 def test_collect_case_ends_its_reads_before_every_http_call(tmp_path, monkeypatch):
     """A pending connection refuses the one-shot stale-stream reopen (db._Conn), so a
     Hrana stream that expired during a long walk would fail the first write instead of
-    reopening. collect_case reads -- the reuse lookup, the mark, the history count -- and
-    must end those reads before it goes to the network, as state.main does
-    (test_legiscan_budget.py::test_main_ends_the_ledger_read_before_collect_starts).
+    reopening. collect_case reaches the network with nothing pending, as state.main
+    does (test_legiscan_budget.py::test_main_ends_the_ledger_read_before_collect_starts).
+    Since the read guard (Corey, 2026-12-20) its reads -- the reuse lookup, the mark, the
+    history count -- can't leave the connection pending, so this holds the path to no
+    write left open before HTTP, and its read-ending commits are no-ops it doesn't pin.
     Driven through a pinned seed's bind and full walk, then its next run's poll."""
     import sqlite3
     path = str(tmp_path / "p.db")

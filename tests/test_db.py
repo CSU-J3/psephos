@@ -320,6 +320,185 @@ def test_a_stale_stream_retries_quietly(capsys):
     assert capsys.readouterr().err == ""
 
 
+# --- the read guard: a read never shuts the reopen guard (Corey, 2026-12-20) -----
+# Before the ruling every statement that ran set _pending, and one that raised left it
+# as it was, so a caller that reads and never commits shut the guard at its first
+# SELECT, and 50448413925's export died on a drop with no reopen. The workstation
+# probe of 2026-12-20 played it: a drop on the first statement reopened, and a drop
+# after one SELECT raised with no reopen and nothing on stderr. The first two tests
+# are the ruling's two cases.
+
+
+def _guarded(fake, reopen_to=None):
+    calls = {"reopen": 0}
+
+    def reopen():
+        calls["reopen"] += 1
+        return reopen_to() if reopen_to else _seeded()
+
+    return db._Conn(fake, reopen=reopen), calls
+
+
+def test_a_drop_after_a_select_reopens_and_retries_once_and_says_so(capsys):
+    fake = _DropRaw(_seeded())
+    conn, calls = _guarded(fake)
+    assert conn.execute("SELECT x FROM t").fetchone()["x"] == 7
+    assert conn._pending is False
+    fake.fail_next = True
+    assert conn.execute("SELECT x FROM t").fetchone()["x"] == 7
+    assert calls["reopen"] == 1
+    assert conn._pending is False
+    err = capsys.readouterr().err
+    assert "db: a statement hit a transport error with nothing uncommitted" in err
+    assert "connection closed before message completed" in err and "retrying it once" in err
+
+
+def test_a_drop_after_an_insert_raises_without_a_reopen():
+    real = _seeded()
+    fake = _DropRaw(real)
+    conn, calls = _guarded(fake, lambda: real)
+    conn.execute("INSERT INTO t VALUES (1)")
+    assert conn._pending is True
+    fake.fail_next = True
+    with pytest.raises(ValueError, match="connection closed before message completed"):
+        conn.execute("SELECT x FROM t")
+    assert calls["reopen"] == 0                 # the uncommitted INSERT is never dropped
+
+
+def test_a_first_write_drop_reopens_retries_once_and_keeps_the_guard_on(capsys):
+    fresh = _DropRaw(_seeded())
+    fake = _DropRaw(_seeded())
+    conn, calls = _guarded(fake, lambda: fresh)
+    fake.fail_next = True
+    conn.execute("INSERT INTO t VALUES (1)")
+    assert calls["reopen"] == 1
+    assert conn._pending is True                # the retried INSERT is uncommitted
+    assert "retrying it once" in capsys.readouterr().err
+    assert conn.execute("SELECT COUNT(*) FROM t").fetchone()[0] == 2
+    fresh.fail_next = True
+    with pytest.raises(ValueError, match="connection closed before message completed"):
+        conn.execute("SELECT x FROM t")
+    assert calls["reopen"] == 1
+
+
+def test_a_first_write_whose_retry_drops_too_raises_with_the_guard_on():
+    """Corey, 2026-12-25: a first write drops with nothing pending, the reopen succeeds,
+    and the retry drops too. The error raises, reopen ran once, and the guard is on."""
+    calls = {"reopen": 0}
+
+    def reopen():
+        calls["reopen"] += 1
+        again = _DropRaw(_seeded(), message="Hrana: `http error: `connection reset by peer``")
+        again.fail_next = True
+        return again
+
+    fake = _DropRaw(_seeded())
+    fake.fail_next = True
+    conn = db._Conn(fake, reopen=reopen)
+    with pytest.raises(ValueError, match="connection reset by peer"):
+        conn.execute("INSERT INTO t VALUES (1)")
+    assert calls["reopen"] == 1
+    assert conn._pending is True
+
+
+def test_a_write_that_raises_holds_the_guard_over_its_open_transaction():
+    """A failed write leaves the driver's implicit BEGIN open, so it shuts the guard as a
+    write that ran does, through the reads after it."""
+    real = libsql.connect(":memory:")
+    real.execute("CREATE TABLE u (k INTEGER PRIMARY KEY)")
+    real.execute("INSERT INTO u VALUES (1)")
+    real.commit()
+    fake = _DropRaw(real)
+    conn, calls = _guarded(fake, lambda: real)
+    with pytest.raises(Exception, match="UNIQUE"):
+        conn.execute("INSERT INTO u VALUES (1)")
+    assert conn._pending is True
+    conn.execute("SELECT k FROM u")
+    fake.fail_next = True
+    with pytest.raises(ValueError, match="connection closed before message completed"):
+        conn.execute("SELECT k FROM u")
+    assert calls["reopen"] == 0
+
+
+@pytest.mark.parametrize("sql", [
+    "WITH c AS (SELECT 1 AS v) SELECT v FROM c",
+    "PRAGMA foreign_keys",
+    "-- note\nSELECT 1",
+    "/* note */ SELECT 1",
+    "EXPLAIN SELECT 1",
+    "VALUES (1)",
+    "BEGIN",
+])
+def test_a_statement_the_code_cant_place_counts_as_a_write(sql):
+    real = _seeded()
+    fake = _DropRaw(real)
+    conn, calls = _guarded(fake, lambda: real)
+    conn.execute(sql)
+    assert conn._pending is True
+    fake.fail_next = True
+    with pytest.raises(ValueError, match="connection closed before message completed"):
+        conn.execute("SELECT x FROM t")
+    assert calls["reopen"] == 0
+
+
+@pytest.mark.parametrize("sql", ["select x from t", "\n        SELECT x\n        FROM t",
+                                 "SELECT(1)"])
+def test_a_read_placed_through_its_spelling_leaves_the_guard_open(sql):
+    fake = _DropRaw(_seeded())
+    conn, calls = _guarded(fake)
+    conn.execute(sql)
+    assert conn._pending is False
+    fake.fail_next = True
+    assert conn.execute("SELECT x FROM t").fetchone()["x"] == 7
+    assert calls["reopen"] == 1
+
+
+@pytest.mark.parametrize("sql, can_write", [
+    ("SELECTED", True), ("SELECTX 1", True), ("INSERT INTO t VALUES (1)", True),
+    ("SELECT(1)", False), ("  select 1", False), ("SELECT x FROM t", False),
+])
+def test_can_write_reads_the_first_word(sql, can_write):
+    """A SELECT-plus-word-character statement never runs, so through execute the word
+    boundary shows only as _pending after a statement SQLite rejects. It's read directly
+    here."""
+    assert db._can_write(sql) is can_write
+
+
+def test_the_guard_stays_shut_through_reads_until_a_commit():
+    real = _seeded()
+    fake = _DropRaw(real)
+    conn, calls = _guarded(fake, lambda: real)
+    conn.execute("INSERT INTO t VALUES (1)")
+    conn.execute("SELECT x FROM t")
+    conn.execute("SELECT COUNT(*) FROM t")
+    assert conn._pending is True
+    fake.fail_next = True
+    with pytest.raises(ValueError, match="connection closed before message completed"):
+        conn.execute("SELECT x FROM t")
+    assert calls["reopen"] == 0
+    conn.commit()
+    assert conn._pending is False
+    fake.fail_next = True
+    conn.execute("SELECT x FROM t")
+    assert calls["reopen"] == 1
+
+
+def test_a_stale_stream_after_a_select_retries_quietly(capsys):
+    fake = _DropRaw(_seeded(), message=_STALE)
+    conn, calls = _guarded(fake)
+    conn.execute("SELECT x FROM t")
+    fake.fail_next = True
+    assert conn.execute("SELECT x FROM t").fetchone()["x"] == 7
+    assert calls["reopen"] == 1
+    assert capsys.readouterr().err == ""
+
+
+def test_executescript_turns_the_guard_on():
+    conn = db._Conn(libsql.connect(":memory:"), reopen=_seeded)
+    conn.executescript("CREATE TABLE z (a INTEGER);")
+    assert conn._pending is True
+
+
 # --- transient transport failures at establishment --------------------------
 # The other half of the Turso failure space, and deliberately a separate
 # mechanism from the stale stream above: a 502 from the platform edge, raised

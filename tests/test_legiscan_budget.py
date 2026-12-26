@@ -914,7 +914,8 @@ def _pending_conn():
 
 def test_main_ends_the_ledger_read_before_collect_starts(monkeypatch, clock):
     """A pending connection refuses the stale-stream reopen, so collect() has to start
-    with nothing pending, as it did before the ledger read was added."""
+    with nothing pending. Since the read guard (Corey, 2026-12-20) the ledger read can't
+    leave it pending, so this holds main() to no write left open before collect()."""
     conn = _pending_conn()
     state.register_source(conn, BASE, "B", "2")
     conn.commit()

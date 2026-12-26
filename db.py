@@ -234,6 +234,27 @@ class _Cur:
             yield self._wrap(tup)
 
 
+# --- the reopen guard: which statements can write ---------------------------
+# A read leaves nothing uncommitted, so it doesn't shut the reopen guard (Corey,
+# 2026-12-20). Before the ruling every statement that ran set _Conn._pending, and one
+# that raised left it as it was, so a caller that reads and never commits -- the
+# export, collect_verdict, coverage_audit -- shut the guard at its first SELECT:
+# 50448413925's export died on a Turso drop at build_state_bills with no reopen. A
+# statement the code can't place as a read counts as a write, so the read set is the
+# narrowest one that covers the code's SELECT reads: a statement whose first word is
+# SELECT. WITH, PRAGMA, EXPLAIN, VALUES, BEGIN and a statement opening on a comment all
+# count as writes. By an inventory of the code's execute calls on 4e4bd49, no read
+# opens on WITH or a comment, and its three PRAGMA reads (the one-time
+# rekey_slug_cases' two and _apply_migrations' table_info) count as writes.
+_READ_STATEMENT = re.compile(r"\s*SELECT\b", re.IGNORECASE)
+
+
+def _can_write(sql) -> bool:
+    """Can this statement write? False only for a statement whose first word, after
+    leading whitespace, is SELECT in any case; True for everything else."""
+    return not (isinstance(sql, str) and _READ_STATEMENT.match(sql))
+
+
 class _Conn:
     def __init__(self, raw, reopen=None, fk_enforced=True, url=None, token=None):
         self._raw = raw
@@ -252,15 +273,23 @@ class _Conn:
         # PRAGMA foreign_keys re-applied); None on local SQLite and in tests that
         # wrap a connection directly, which disables the reopen-and-retry path.
         self._reopen = reopen
-        # Has an uncommitted statement run since the last commit/rollback? A reopen
-        # abandons the open transaction, so retry is only safe when nothing is
-        # pending -- otherwise the failing statement's siblings would be dropped.
+        # Has a statement that can write run since the last commit/rollback? A reopen
+        # abandons the open transaction and the failing statement's uncommitted siblings
+        # with it, so the retry needs nothing pending. A read never sets it (_can_write):
+        # it leaves nothing uncommitted.
         self._pending = False
 
     def _run(self, sql, params):
         return self._raw.execute(sql, params) if params is not None else self._raw.execute(sql)
 
     def execute(self, sql, params=None):
+        # The guard as it stood before this statement, which the retry below reads. A
+        # write turns it on here, before it runs, so a write that raises still holds
+        # it over the transaction the driver opened for it, and a retried write keeps
+        # it. A read leaves it as it was (Corey, 2026-12-20).
+        was = self._pending
+        if _can_write(sql):
+            self._pending = True
         try:
             cur = self._run(sql, params)
         except Exception as exc:
@@ -278,11 +307,12 @@ class _Conn:
             #     at a new case's first read, with nothing uncommitted, and took executive,
             #     news and state with it. It is said on stderr, so a survived drop shows.
             # The reopen itself climbs the establishment ladder (connect() hands it over).
-            # When _pending, re-raise; the next cron run redoes the batch idempotently
-            # (INSERT OR IGNORE / content_hash). A failure of the retry raises as it comes.
+            # A write pending before this statement re-raises; the next cron run redoes
+            # the batch idempotently (INSERT OR IGNORE / content_hash). A failure of the
+            # retry raises as it comes.
             # commit() is never retried: it would commit an empty transaction on the fresh
             # connection.
-            if self._reopen is None or self._pending:
+            if self._reopen is None or was:
                 raise
             stale = "stream not found" in str(exc).lower()
             if not stale and not _is_transport_error(exc):
@@ -292,10 +322,12 @@ class _Conn:
                       "reopening the connection and retrying it once", file=sys.stderr)
             self._raw = self._reopen()
             cur = self._run(sql, params)
-        self._pending = True
         return _Cur(cur)
 
     def executescript(self, script):
+        # A script is statements the code doesn't place, so it counts as a write and
+        # turns the guard on before it runs (Corey, 2026-12-20).
+        self._pending = True
         return self._raw.executescript(script)
 
     def commit(self):
