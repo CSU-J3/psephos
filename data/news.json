@@ -16748,5 +16748,25 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/top-10-most-watched-democracy-docket-videos-in-2026",
     "title": "Top 10 most-watched Democracy Docket videos in 2026"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 200028,
+    "kind": "item",
+    "occurred_at": "2026-12-27T18:30:06+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/georgia-panel-recommends-hybrid-paper-ballot-system-with-electronic-voting-option-for-future-elections",
+    "title": "Georgia panel recommends hybrid paper ballot system, with electronic voting option, for future elections"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 200027,
+    "kind": "item",
+    "occurred_at": "2026-12-27T20:23:53+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/i-know-were-not-going-to-get-republicans-on-voting-rights-sen-van-hollen-on-ending-filibuster",
+    "title": "‘I know we’re not going to get [Republicans] on voting rights’: Sen. Van Hollen on ending filibuster"
   }
 ]
