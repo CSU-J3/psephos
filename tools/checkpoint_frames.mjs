@@ -1,9 +1,9 @@
 /**
  * The pixel checkpoint's frames, shot against a running production build.
  *
- *   node tools/checkpoint_frames.mjs <outdir> [--set captions|where] [--base http://localhost:3001] [--case ID ...]
+ *   node tools/checkpoint_frames.mjs <outdir> [--set captions|where|runstatus] [--base http://localhost:3001] [--case ID ...]
  *
- * Two sets, each shot at 1440x900 and then 390x844.
+ * Three sets, each shot at 1440x900 and then 390x844.
  *   --set captions (the default), the 2026-12-10 display-captions checkpoint:
  *   - the homepage's case rail with its "The other N dockets" list opened, in
  *     viewport-height frames from the rail's heading to its foot, the last frame
@@ -14,6 +14,10 @@
  *     rulings): the homepage's "Where this stands" section, each tab clicked in turn and
  *     the whole section shot as one frame, so every gated sentence and recheck chip on
  *     the tab is in view.
+ *   --set runstatus, the staleness element's checkpoint (first shot 2026-12-26 for the
+ *     cron-lag plan): each case of /fixture/run-status shot as one frame, then the
+ *     homepage's live element. The fixture renders only in a build made with
+ *     PSEPHOS_FIXTURES=1 (`PSEPHOS_FIXTURES=1 pnpm build`), which no Vercel deploy sets.
  * Writes the PNGs and a manifest.json (frame number, file, url, width, what it shows,
  * and whether the page scrolls sideways), and prints the manifest. Exit 1 on any error.
  * tools/checkpoint_frames_pdf.py binds the frames into one PDF.
@@ -61,8 +65,8 @@ for (let i = 0; i < args.length; i++) {
   else if (out === null) out = args[i];
   else throw new Error(`unexpected argument ${args[i]}`);
 }
-if (!out) throw new Error("usage: node tools/checkpoint_frames.mjs <outdir> [--set captions|where] [--base URL] [--case ID ...]");
-if (!["captions", "where"].includes(set)) throw new Error(`unknown --set ${set}`);
+if (!out) throw new Error("usage: node tools/checkpoint_frames.mjs <outdir> [--set captions|where|runstatus] [--base URL] [--case ID ...]");
+if (!["captions", "where", "runstatus"].includes(set)) throw new Error(`unknown --set ${set}`);
 const CASES = cases.length ? cases : DEFAULT_CASES;
 base = base.replace(/\/+$/, "");
 
@@ -73,6 +77,36 @@ let n = 0;
 try {
   for (const vp of SIZES) {
     const page = await browser.newPage({ viewport: vp, deviceScaleFactor: 1 });
+    if (set === "runstatus") {
+      await page.goto(base + "/fixture/run-status", { waitUntil: "networkidle" });
+      const ids = await page.$$eval("section[data-fixture-case]", (els) => els.map((e) => e.dataset.fixtureCase));
+      if (ids.length === 0) throw new Error("/fixture/run-status shows no case: build it with PSEPHOS_FIXTURES=1");
+      for (const id of ids) {
+        const section = page.locator(`section[data-fixture-case="${id}"]`);
+        const { name, state } = await section.evaluate((el) => ({
+          name: el.querySelector("h2").innerText.trim(),
+          state: el.querySelector("[data-run-status]").dataset.runStatus,
+        }));
+        const sw = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+        n += 1;
+        const file = `${String(n).padStart(2, "0")}-runstatus-${id}-${vp.width}.png`;
+        await section.screenshot({ path: path.join(out, file) });
+        // No colon in `what`: checkpoint_frames_pdf.py cuts a narrow frame's caption at
+        // its first colon, and a case's heading carries a time.
+        manifest.push({ n, file, url: "/fixture/run-status", width: vp.width,
+          what: `${id} [${state}] ${name.replace(/:/g, "")}`, sideways: sw });
+      }
+      await page.goto(base + "/", { waitUntil: "networkidle" });
+      const live = page.locator("[data-run-status]").first();
+      const state = await live.evaluate((el) => el.dataset.runStatus);
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+      n += 1;
+      const file = `${String(n).padStart(2, "0")}-runstatus-home-${vp.width}.png`;
+      await live.screenshot({ path: path.join(out, file) });
+      manifest.push({ n, file, url: "/", width: vp.width, what: `the homepage's live element [${state}]`, sideways: sw });
+      await page.close();
+      continue;
+    }
     await page.goto(base + "/", { waitUntil: "networkidle" });
     if (set === "where") {
       const section = page.locator('section[data-section="where-this-stands"]');

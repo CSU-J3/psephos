@@ -1,18 +1,18 @@
 """`web/lib/staleness.ts`'s constants must agree with the files they were copied from.
 
-WHY A COPY EXISTS AT ALL. `docs/bands.yaml` is the one place a band edge is written, and
-`tools/window_table.py` derives `heartbeat_far` from it and types it nowhere. No route in
-the read layer reads YAML, so the page carries the derived figure as a literal -- and a
+WHY A COPY EXISTS AT ALL. `docs/bands.yaml` is the one place a band edge is written, the
+staleness element's stall edge `finish_gap.far` among them. No route in the read layer
+reads YAML, so the page carries the edge as a literal -- and a
 literal copied out of a moving file is exactly the shape this repo has been bitten by
 before. The same pattern guards the other constants the web layer duplicates
 (`test_court_alias_agreement`, `test_presidential_types_agreement`): assert the two
 sources against each other, in a test that fails when one of them moves.
 
-WHAT WOULD HAPPEN WITHOUT IT. `wall_clock.far` is the least stable edge in the file --
-declared 2026-09-16, unsignable, and sitting on a band the file itself says is not
-converging. When it moves, `heartbeat_far` moves with it, the page keeps comparing
-against yesterday's edge, and nothing anywhere goes red: the element would simply call a
-healthy late run missed, or stop calling a missed one missed, with every test green.
+WHAT WOULD HAPPEN WITHOUT IT. `finish_gap.far` is an observed maximum, declared
+2026-12-26 on one gap, 20m02s past the next longest healthy gap and 2h35m40s short of
+12-04's censored 13h44m19s. When it moves, the page would keep
+comparing against yesterday's edge and nothing anywhere would go red: the element would
+name a stall on a live cron, or stop naming one on a dead cron, with every test green.
 """
 from __future__ import annotations
 
@@ -40,26 +40,18 @@ def _ts_number(name: str) -> int:
     return int(eval(expr, {"__builtins__": {}}, {}))  # noqa: S307 -- shape asserted above
 
 
-def test_heartbeat_far_agrees_with_the_derived_band():
-    """The join. `heartbeat_far` is derived from docs/bands.yaml and typed nowhere in
-    Python; the page's literal must equal it to the millisecond."""
-    derived = wt.load_bands().heartbeat_far
-    assert _ts_number("HEARTBEAT_FAR_MS") == int(derived.total_seconds() * 1000)
+def test_the_stall_edge_agrees_with_the_declared_band():
+    """The join. `finish_gap.far` is declared in docs/bands.yaml; the page's literal must
+    equal it to the millisecond."""
+    declared = wt.load_bands().finish_gap_far
+    assert _ts_number("FINISH_GAP_FAR_MS") == int(declared.total_seconds() * 1000)
 
 
-def test_the_page_uses_heartbeat_far_and_not_landing_far():
-    """THE SPECIFIC WRONG NUMBER, named so the test fails for a readable reason.
-
-    `landing_far` measures when a data commit lands, mid-run; `heartbeat_far` measures
-    when the run ends. They differ by 8s today and the record holds a run -- 34755670262,
-    the 09-13 06:17Z slot -- whose run-end sits between them, so a page wired to
-    landing_far would have called a healthy run missed.
-    """
-    bands = wt.load_bands()
-    assert bands.heartbeat_far != bands.landing[1], (
-        "the two far edges have converged; this test can no longer tell them apart"
-    )
-    assert _ts_number("HEARTBEAT_FAR_MS") != int(bands.landing[1].total_seconds() * 1000)
+def test_the_page_carries_no_retired_cutoff():
+    """`heartbeat_far` set the old element's cutoff and retired with it (ruled 2026-12-26). A
+    literal left behind would be a second edge nothing joins to the file."""
+    src = STALENESS.read_text(encoding="utf-8")
+    assert "HEARTBEAT_FAR_MS" not in src
 
 
 def test_the_slots_agree_with_the_cron_table():

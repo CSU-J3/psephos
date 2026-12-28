@@ -108,6 +108,11 @@ class Bands:
     commit_far: timedelta
     wall_near: timedelta
     wall_far: timedelta
+    # The stall test's edge in web/lib/staleness.ts (Corey, 2026-12-26): the longest gap
+    # between consecutive runs.finished_at values with no slot missing inside it on either
+    # reading of the four December runs a label can't place on a day.
+    # Declared, never derived -- it is measured on the runs table, not summed from edges.
+    finish_gap_far: timedelta
     # Each edge's declared direction of error, keyed "band.end": "upper" (the observed
     # value sits at or above the true one), "lower" (at or below), or "unsigned" (the
     # file cannot say -- wall_clock.far, where sampling and the updatedAt lag push
@@ -127,31 +132,6 @@ class Bands:
         # Derived, never declared: near = fire near + commit near, far = fire far + commit far.
         return (self.fire_near + self.commit_near, self.fire_far + self.commit_far)
 
-    @property
-    def heartbeat_far(self) -> timedelta:
-        """Slot -> the moment a run that fired has FINISHED. Derived, never declared.
-
-        TWO FAR EDGES, BECAUSE THEY ANSWER DIFFERENT QUESTIONS, and the difference is
-        not a rounding. `landing_far` is fire.far + commit_lag.far: when a DATA COMMIT
-        lands, which happens mid-run, before the export and the push are done. This is
-        fire.far + wall_clock.far: when the RUN ENDS. A heartbeat row is written at run
-        end, so it is the second one a staleness check must compare against.
-
-        The 09-13 06:17Z run is why both exist rather than one standing in for the
-        other. Run 34755670262 set BOTH of landing_far's inputs, so the largest observed
-        slot-to-commit is landing_far exactly, to the second -- and that same run's
-        slot-to-run-end is 6h02m20s, EIGHT SECONDS past the edge on today's figures and
-        six seconds past landing_far itself. A staleness threshold built on landing_far
-        would have declared that healthy run missed.
-
-        BOUND: it inherits wall_clock.far, the one edge docs/bands.yaml cannot sign, so
-        this figure is UNSIGNED where landing_far is a clean lower bound. That is this
-        file's own rule -- a figure is signed only when every input pushes the same way
-        -- and it is the price of measuring the right event. The direction is benign for
-        THIS use: the updatedAt lag overstates every wall-clock sample, which pushes the
-        edge later, away from declaring a live run missed."""
-        return self.fire_far + self.wall_far
-
 
 def load_bands(path: Path = BANDS_PATH) -> Bands:
     import yaml
@@ -159,6 +139,8 @@ def load_bands(path: Path = BANDS_PATH) -> Bands:
     doc = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
 
     def edge(band: str, end: str) -> timedelta:
+        if end not in (doc.get(band) or {}):
+            raise ValueError(f"{path}: declares no {band}.{end}")
         raw = str(doc[band][end]["value"])
         m = DURATION.match(raw.strip())
         if not m:
@@ -181,8 +163,10 @@ def load_bands(path: Path = BANDS_PATH) -> Bands:
         edge("fire", "near"), edge("fire", "far"),
         edge("commit_lag", "near"), edge("commit_lag", "far"),
         edge("wall_clock", "near"), edge("wall_clock", "far"),
-        {f"{band}.{end}": bound(band, end)
-         for band in ("fire", "commit_lag", "wall_clock") for end in ("near", "far")},
+        edge("finish_gap", "far"),
+        {**{f"{band}.{end}": bound(band, end)
+            for band in ("fire", "commit_lag", "wall_clock") for end in ("near", "far")},
+         "finish_gap.far": bound("finish_gap", "far")},
         dict(doc["wall_clock"]["far"].get("retirement") or {}),
     )
     if not (b.fire_near < b.fire_far and b.commit_near < b.commit_far
@@ -324,16 +308,6 @@ CANCEL_PERIOD = timedelta(hours=12)
 # `unsigned` input makes its figure unsigned whatever the other input says.
 _PLUS = {"upper": "high", "lower": "low", "unsigned": None}
 _MINUS = {"upper": "low", "lower": "high", "unsigned": None}
-
-
-def _hb_sign(bands) -> str:
-    """heartbeat_far is a SUM of two far edges, so both contributions push the same way
-    only if both are declared the same way. fire.far is `lower`; wall_clock.far is
-    `unsigned`, so the sum is unsigned today. Computed rather than typed, so that a day
-    when wall_clock.far becomes signable moves this line without an edit."""
-    a = bands.bounds["fire.far"]
-    b = bands.bounds["wall_clock.far"]
-    return a if a == b else "unsigned"
 
 
 def sign(plus_bound: str, minus_bound: str) -> str | None:
@@ -603,10 +577,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"bands ({args.bands}): fire {_fmt(bands.fire[0])} to {_fmt(bands.fire[1])}, "
           f"commit lag {_fmt(bands.commit_near)} to {_fmt(bands.commit_far)}, "
           f"landing (derived) {_fmt(bands.landing[0])} to {_fmt(bands.landing[1])}")
-    # The third derived range, printed on its own line because it is not an interval:
-    # a staleness check needs only the far end, the near end being "a run that fired".
-    print(f"heartbeat far (derived, = fire.far + wall_clock.far) {_fmt(bands.heartbeat_far)}"
-          f"  [{_hb_sign(bands)}]  vs landing far {_fmt(bands.landing[1])} [lower]")
+    # The stall test's edge, declared and printed on its own line: it is not an interval,
+    # and it is measured on the runs table rather than summed from the edges above.
+    print(f"finish gap far (declared, the staleness element's stall edge) "
+          f"{_fmt(bands.finish_gap_far)}  [{bands.bounds['finish_gap.far']}]")
     print(f"wall clock {_fmt(bands.wall_near)} to {_fmt(bands.wall_far)} "
           f"(bounds: {bands.bounds['wall_clock.near']}/{bands.bounds['wall_clock.far']})")
     print("concurrency thresholds (computed at the declared edges; the middle is unpriced)")

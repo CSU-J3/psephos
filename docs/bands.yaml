@@ -41,24 +41,18 @@
 # end (09-07 12:36:16Z reads 19m16s or 6h19m16s; 09-14 12:50:51Z reads 33m51s or
 # 6h33m51s), so the near edge may sit too high and the far edge too low.
 
-# TWO DERIVED FAR EDGES, AND THEY ARE NOT INTERCHANGEABLE (added 2026-09-17). Both are
-# computed in tools/window_table.py and typed nowhere. `landing_far` = fire.far +
-# commit_lag.far answers WHEN A DATA COMMIT LANDS, which happens mid-run. `heartbeat_far`
-# = fire.far + wall_clock.far answers WHEN THE RUN ENDS, which is when a heartbeat row is
-# written. The 09-13 06:17Z run, 34755670262, is why both exist: it set BOTH of
-# landing_far's inputs, so the largest observed slot-to-commit equals landing_far to the
-# second, while that same run's slot-to-run-end is 6h02m20s -- six seconds PAST
-# landing_far and eight seconds under heartbeat_far. A staleness check wired to
-# landing_far would have called that healthy run missed.
-#
-# THEIR BOUNDS DIFFER, which is the cost of measuring the right event. landing_far sums
-# two `lower` edges and is a clean lower bound. heartbeat_far sums fire.far (`lower`) with
-# wall_clock.far (`unsigned`), so it is UNSIGNED -- this file's rule applied, a figure
-# being signed only when every input pushes the same way. For the staleness use the
-# unsignable half is benign in the direction that matters: the updatedAt lag overstates
-# every wall-clock sample, pushing the edge later, away from calling a live run missed.
-# Sampling pushes the other way, and the run record cannot separate them, which is why
-# the figure is still not signed.
+# ONE DERIVED FAR EDGE, AND ONE DECLARED FOR THE STALENESS ELEMENT (rewritten 2026-12-26).
+# `landing_far` = fire.far + commit_lag.far is computed in tools/window_table.py and typed
+# nowhere; it answers WHEN A DATA COMMIT LANDS, which happens mid-run, and it sums two
+# `lower` edges, so it is a clean lower bound. From 2026-09-17 until the staleness commit
+# deployed, a second derived edge, `heartbeat_far` = fire.far + wall_clock.far, set the
+# homepage's staleness cutoff: a slot was named once heartbeat_far had passed it with no
+# row finished since.
+# The cron-lag read of 2026-12-26 replayed that on every instant from 10-05 and found 37
+# of its 38 named slots false, so the element now runs two tests (Corey, 2026-12-26). A
+# skipped-slot test reads `runs.slot` and no clock, and a stall test reads the time since
+# the newest `finished_at` against `finish_gap.far` below. heartbeat_far had no other
+# consumer, and it is gone.
 
 fire:  # run_started_at minus the slot
   near:
@@ -138,7 +132,7 @@ wall_clock:  # updatedAt minus startedAt, scheduled runs only
       min_samples: 20
       trail_bound: 1m00s          # observed max 3.607s, so ~17x headroom: this catches a regime change in when GitHub stamps updatedAt, not noise
       condition: "n >= 20 joined samples, every trail inside [0s, trail_bound], and no sample where updatedAt PRECEDES finished_at"
-      then: "re-sign this edge `bound: lower`. Sampling is then the only cause left and it understates a maximum, so the file's last unsigned figure retires -- and heartbeat_far signs with it, computed by tools/window_table.py's _hb_sign from these bounds with no edit to that file"
+      then: "re-sign this edge `bound: lower`. Sampling is then the only cause left and it understates a maximum, so the file's last unsigned figure retires"
       # NOT A TOLERANCE, A REFUSAL. A sample with updatedAt BEFORE finished_at would
       # falsify the premise that updatedAt sits at or after completion; the lag would stop
       # being an overstatement at all, and the argument for signing collapses rather than
@@ -149,6 +143,24 @@ wall_clock:  # updatedAt minus startedAt, scheduled runs only
         trail: "2.811s to 3.607s"   # sub-second on purpose: whole-second renderings of these three read 2s-3s truncated or 3s-4s rounded, and neither is the measurement
         by: "runs 35308445669, 35338247911, 35368215058 -- the first three heartbeats, all 2026-09-18"
       checked_by: "python -m tools.window_table, which joins `runs` against `gh run list` and prints n, the trail range and whether the condition is met, on every invocation"
+
+finish_gap:  # one runs.finished_at to the next, consecutive scheduled rows of Turso `runs`
+  # THE STALL TEST'S EDGE (Corey, 2026-12-26). web/lib/staleness.ts names a stall once the
+  # newest scheduled finish is older than this, and tests/test_bands_agreement.py joins
+  # its literal to this value. It is the longest gap with no slot missing inside it on
+  # either reading of the four runs after the December gap, which a label can't place on
+  # a day (docs/status.md, *The cron-lag plan*). A gap holding a missing slot is one the
+  # stall test is right to name, so no such gap sets this edge.
+  measured_on: "consecutive runs.finished_at, scheduled rows, Turso"
+  far:
+    value: 11h08m39s
+    n: 393  # every gap between consecutive rows, 09-18 to 12-26
+    n_uncensored: 391  # 12-02's and 12-04's gaps read two ways, below
+    error: "lower bound on the true longest healthy gap: sampling. 12-04's 13h44m19.206s gap (47240840739 to 47357057701) is censored: healthy on the first December reading, the outage on the second. 46976613629 to 47054998476 (12-02 to 12-03, 9h30m15.676s) is censored the other way: the four empty slots on the first reading and none on the second, below the edge on both. GitHub's record before `runs` holds 16h08m24s start to start (34845676455 to 34930929317, 09-14 to 09-15) across the skipped 09-14 18:17Z slot, a gap the stall test is right to name"
+    bound: lower   # an observed maximum understates the true one, so the stall test errs toward naming a live cron's stall
+    set_by: "runs 49307559890 (the 12-14 00:17Z slot), finished 2026-12-14T14:30:47Z, to 49438428346 (the 12-14 06:17Z slot), finished 2026-12-15T01:39:26Z: 11h08m38.902s, rounded up to the second"
+    moved: 2026-12-15
+    first_declared: 2026-12-26
 
 # THE MIDDLE OF A RANGE IS DELIBERATELY UNPRICED, and this line exists so a later
 # session does not propose it again. A median fire lag would be the obvious third

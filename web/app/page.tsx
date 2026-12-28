@@ -134,7 +134,7 @@ export default async function Home() {
   const windowEnd = windowEndLabel(anchorIso);
   // THE SCHEDULE, NOT THE RECORD, and the only place this page reads a clock.
   // `clockNowMs` is the single exempt site `clock.test.ts` names; the value is
-  // compared against `runs.finished_at` and the slot times, never against a record
+  // compared only against `runs.finished_at`, in `stall`, never against a record
   // stamp. Uncached, like the anchor: a cached staleness reading is a timer.
   const heartbeats = await getHeartbeats();
   const nowMs = clockNowMs();

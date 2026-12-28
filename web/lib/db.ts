@@ -337,14 +337,15 @@ export async function getRecordAnchor(): Promise<string | null> {
  *
  * DELIBERATELY NOT CACHED, for the same reason `getRecordAnchor` is not: this is what
  * the staleness element is keyed on, and a cached staleness reading is a timer.
- * Bounded to a fortnight of slots, which is far more than the element reads and small
- * enough that the query never grows with the table.
+ * Bounded to a fortnight of slots, small enough that the query never grows with the
+ * table. The skipped-slot test reads every row it returns, so a skipped slot stays named
+ * while it sits inside these 60, and `started_at` places each row on its slot's day.
  */
 export async function getHeartbeats(): Promise<Heartbeat[]> {
   let rs;
   try {
     rs = await db.execute(
-      "SELECT slot, finished_at, items_written, conclusion FROM runs ORDER BY finished_at DESC LIMIT 60",
+      "SELECT slot, started_at, finished_at, items_written, conclusion FROM runs ORDER BY finished_at DESC LIMIT 60",
     );
   } catch (e) {
     // THE TABLE ARRIVES ON THE NEXT COLLECT RUN, NOT ON THIS DEPLOY, and without this
@@ -362,6 +363,7 @@ export async function getHeartbeats(): Promise<Heartbeat[]> {
   }
   return rs.rows.map((r) => ({
     slot: String(r.slot ?? ""),
+    startedAt: String(r.started_at ?? ""),
     finishedAt: String(r.finished_at ?? ""),
     itemsWritten: Number(r.items_written ?? 0),
     conclusion: String(r.conclusion ?? ""),

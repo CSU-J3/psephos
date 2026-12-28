@@ -104,7 +104,7 @@ historical imports with NULL dates and duplicated ids, which reads as dead cover
 --- section 8, the dead-lane alarm (unit 99, ruling 2b) ------------------------
 A collect run that never happens cannot report itself: collect.yml's Verdict step and
 heartbeat are steps OF the run. Read 2026-09-28, nothing outside collect.yml alarmed
-when collect stopped: the homepage's run-status element turns "missing" after 6h10m but
+when collect stopped: the homepage's run-status element turned "missing" after 6h10m but
 tells no one, dom-checks renders it daily and asserts nothing on it, and no section here
 read freshness. Worse, a stopped collect freezes data/generated_at.json, which disarms
 dom-checks' gate-expiry checks, since they compare against it.

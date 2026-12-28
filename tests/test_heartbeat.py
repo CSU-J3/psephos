@@ -215,19 +215,21 @@ def test_the_workflow_step_is_unconditional_and_last():
     )
 
 
-def test_the_run_status_fixture_is_dev_only():
-    """The fixture renders four states the live page cannot show, off fabricated rows.
+def test_the_run_status_fixture_renders_only_behind_its_build_flag():
+    """The fixture renders the element's states off fabricated rows.
 
     It is a real route so it can be LOOKED AT -- the first draft lived under
     `app/_fixture/`, and a leading underscore makes a Next folder private, which excludes
     it from routing entirely and made the fixture 404. So the guard is what keeps it off
-    the deployed site, and a guard nothing asserts is a guard someone deletes.
+    the deployed site, and a guard nothing asserts is a guard someone deletes. Since
+    2026-12-26 it keys on `PSEPHOS_FIXTURES=1` at build, which no Vercel deploy sets, in
+    place of `NODE_ENV`, so the checkpoint can shoot it from a production build.
     """
     src = (REPO / "web" / "app" / "fixture" / "run-status" / "page.tsx").read_text(
         encoding="utf-8"
     )
-    assert 'process.env.NODE_ENV === "production"' in src
-    assert "notFound()" in src
+    assert 'if (process.env.PSEPHOS_FIXTURES !== "1") notFound();' in src
+    assert "NODE_ENV" not in src.split("export default function")[1]
 
 
 def test_the_heartbeat_is_never_exported():
