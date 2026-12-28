@@ -173,7 +173,7 @@ export function WhereThisStands({ docketRows, bills, stateBills, collectedAt }: 
                 </span>
                 <span>
                   <Grade grade="A1" dense /> EO 14248 per the D.D.C., W.D. Wash. and D. Mass. dockets{" "}
-                  <span className="rk">recheck by Dec 28</span>
+                  <span className="rk">recheck by Jan 11, 2027</span>
                 </span>
                 <span>
                   <Grade grade="A1" dense /> DHS&rsquo;s SAVE system per Supreme Court docket 26A308{" "}
