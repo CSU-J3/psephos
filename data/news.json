@@ -16788,5 +16788,25 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/georgia-supreme-court-gives-democrat-new-chance-to-prove-eligibility-for-seat-he-won-in-election",
     "title": "Georgia Supreme Court gives Democrat new chance to prove eligibility for seat he won in election"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 200733,
+    "kind": "item",
+    "occurred_at": "2026-12-28T20:37:24+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/after-civil-rights-wipeout-harmeet-dhillon-returns-to-culture-war-legal-group",
+    "title": "After civil rights wipeout, Harmeet Dhillon returns to culture war legal group"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 200732,
+    "kind": "item",
+    "occurred_at": "2026-12-28T22:17:50+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/voting-rights-advocates-accuse-trump-doj-of-trying-to-illegally-revive-unlawful-voter-data-crusade",
+    "title": "Voting rights advocates accuse Trump DOJ of trying to revive unlawful voter data crusade"
   }
 ]
