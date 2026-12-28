@@ -16768,5 +16768,25 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/i-know-were-not-going-to-get-republicans-on-voting-rights-sen-van-hollen-on-ending-filibuster",
     "title": "‘I know we’re not going to get [Republicans] on voting rights’: Sen. Van Hollen on ending filibuster"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 200496,
+    "kind": "item",
+    "occurred_at": "2026-12-28T12:00:00+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/democracy-docket-on-the-ground-heres-where-we-chased-news-in-2026",
+    "title": "Democracy Docket on the ground: Here’s where we chased news in 2026"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 200495,
+    "kind": "item",
+    "occurred_at": "2026-12-28T16:15:52+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/georgia-supreme-court-gives-democrat-new-chance-to-prove-eligibility-for-seat-he-won-in-election",
+    "title": "Georgia Supreme Court gives Democrat new chance to prove eligibility for seat he won in election"
   }
 ]
