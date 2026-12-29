@@ -16091,6 +16091,16 @@
   },
   {
     "channel": "news",
+    "grade": "C3",
+    "id": 201439,
+    "kind": "item",
+    "occurred_at": "2026-12-15T08:00:00+00:00",
+    "source_id": "google-news",
+    "source_url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQU3h2V0s5M0R3STdOeDhIOThwS2FzNGxTS2N6TkN4ck9GbndPZk15dWNtV2VJSkktZGxiN3ZZOUN6ZjM3enlLMVJtY2NnczlFSnRrZ3pBZnVFVjJYckhfME5IUjZCV3NzNFVrRENGMXk0cnFTUlJON1JhZjVUMTRkUk5Ybi1GWUd4cXhGV2dwQzdETnhwY1E?oc=5",
+    "title": "🚨 League of Women Voters of Massachusetts et al v. Trump et al - Democracy Docket"
+  },
+  {
+    "channel": "news",
     "grade": "B2",
     "id": 187712,
     "kind": "item",
@@ -16808,5 +16818,15 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/voting-rights-advocates-accuse-trump-doj-of-trying-to-illegally-revive-unlawful-voter-data-crusade",
     "title": "Voting rights advocates accuse Trump DOJ of trying to revive unlawful voter data crusade"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 201437,
+    "kind": "item",
+    "occurred_at": "2026-12-29T12:00:00+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/democracy-defenders-the-people-who-refused-to-back-down-in-2026",
+    "title": "Democracy defenders: the people who refused to back down in 2026"
   }
 ]
