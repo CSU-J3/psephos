@@ -9396,7 +9396,7 @@
     "date_terminated": "2026-11-10T00:00:00",
     "defendant": "Albence",
     "docket_number": "1:25-cv-01453",
-    "entry_count": 169,
+    "entry_count": 171,
     "entry_moves": [
       {
         "entries": [
@@ -9451,7 +9451,7 @@
       }
     ],
     "filed_at": "2025-12-02T00:00:00",
-    "latest_entry_at": "2026-11-10T00:00:00",
+    "latest_entry_at": "2026-12-29T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/71984384/united-states-v-albence/",
     "state": "Delaware",
@@ -10218,6 +10218,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/71984384/united-states-v-albence/",
         "title": "United States v. Delaware: CASE CLOSED per entry of Memorandum Opinion 111 and Order 112 . (aas)"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 201470,
+        "kind": "item",
+        "occurred_at": "2026-12-29T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/71984384/114/united-states-v-albence/",
+        "title": "United States v. Delaware: - NOTICE OF APPEAL - Third Circuit"
       }
     ]
   },
@@ -24757,7 +24767,7 @@
     "date_terminated": "2026-10-09T00:00:00",
     "defendant": "U.S. Department of Justice",
     "docket_number": "1:26-cv-01352",
-    "entry_count": 106,
+    "entry_count": 107,
     "entry_moves": [
       {
         "entries": [
@@ -24795,7 +24805,7 @@
       }
     ],
     "filed_at": "2026-04-21T00:00:00",
-    "latest_entry_at": "2026-12-28T00:00:00",
+    "latest_entry_at": "2026-12-29T00:00:00",
     "plaintiff": "Common Cause",
     "source_url": "https://www.courtlistener.com/docket/73218916/common-cause-v-us-department-of-justice/",
     "state": null,

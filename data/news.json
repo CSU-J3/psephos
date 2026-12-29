@@ -16828,5 +16828,45 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/democracy-defenders-the-people-who-refused-to-back-down-in-2026",
     "title": "Democracy defenders: the people who refused to back down in 2026"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 201681,
+    "kind": "item",
+    "occurred_at": "2026-12-29T16:35:25+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/indiana-supreme-court-finds-gop-officials-improperly-tossed-votes-for-trump-gerrymander-foe",
+    "title": "Indiana Supreme Court finds GOP officials improperly tossed votes for Trump gerrymander foe"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 201680,
+    "kind": "item",
+    "occurred_at": "2026-12-29T18:31:17+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/these-states-will-ring-in-2027-with-restrictive-new-voting-laws",
+    "title": "These states will ring in 2027 with restrictive new voting laws"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 201679,
+    "kind": "item",
+    "occurred_at": "2026-12-29T18:59:48+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/dojs-demand-for-texas-voter-rolls-despite-nationwide-injunction-heads-toward-hearing",
+    "title": "DOJ to delay Texas voter roll demand as judge weighs whether it defies court order"
+  },
+  {
+    "channel": "news",
+    "grade": "C3",
+    "id": 201682,
+    "kind": "item",
+    "occurred_at": "2026-12-29T18:59:48+00:00",
+    "source_id": "google-news",
+    "source_url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPQlRBUWJuTXdzNnJrazBtbjBrZnRzUThPUkpjOGdyYU5YQ0I2X19laEgzVzZlTXlBSkJoZmx4V3dHSHFIYkwxd0dycTBSakJoLUVwb3JrWGpSWjNTb05ZMkRuQkFSaTkwb1VIcjVyNlVtVFZlQjhIbEMydk9HVTlnb09xOVB1bmxmblpmUUpNNWJxT3hFcGZBTGJJQXViWnE5Z3pjM093eFJVd0VMc0FVb2hYT21SQzFsRElIdHgySVJRT2dqeEhvRw?oc=5",
+    "title": "DOJ’s demand for Texas voter rolls, despite nationwide injunction, heads toward hearing - Democracy Docket"
   }
 ]
