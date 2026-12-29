@@ -178,6 +178,9 @@ wall_clock:
   far: {{value: {wf}, n: 1, set_by: x, moved: 2026-01-01, bound: unsigned}}
 finish_gap:
   far: {{value: {gf}, n: 1, set_by: x, moved: 2026-01-01, bound: lower}}
+frozen_tally:
+  fire: {{near: 2h05m29s, far: 5h37m52s}}
+  commit_lag: {{near: 5m38s, far: 24m22s}}
 """
 
 
@@ -229,6 +232,30 @@ def test_a_bands_file_without_the_stall_edge_is_refused(tmp_path):
         wt.load_bands(p)
 
 
+def test_the_tally_classifies_on_the_frozen_edges_whatever_the_live_ones_read(tmp_path):
+    # The prediction tally was classified at a95da6c on that day's landing range, and the
+    # edges moved on 2026-12-26 must not reclassify it (Corey, 2026-12-26). check()
+    # defaults to the frozen range; the live landing range is a separate figure.
+    import inspect
+    b = wt.load_bands()
+    assert (wt._fmt(b.frozen_landing[0]), wt._fmt(b.frozen_landing[1])) == ("2h11m07s", "6h02m14s")
+    assert wt.FROZEN_LANDING == b.frozen_landing
+    assert inspect.signature(wt.check).parameters["landing"].default == wt.FROZEN_LANDING
+    base, moved = _bands(tmp_path), _bands(tmp_path, ff="22h33m39s", cn="4m11s")
+    assert moved.frozen_landing == base.frozen_landing
+    assert moved.landing != base.landing
+
+
+def test_a_bands_file_without_the_frozen_tally_is_refused(tmp_path):
+    p = tmp_path / "bands.yaml"
+    text = BANDS_YAML.format(fn="2h00m00s", ff="5h00m00s", cn="5m00s", cf="20m00s",
+                             wn="5m00s", wf="30m00s", gf="11h00m00s")
+    p.write_text(text.split("frozen_tally:")[0], encoding="utf-8")
+    import pytest
+    with pytest.raises(ValueError, match="frozen_tally"):
+        wt.load_bands(p)
+
+
 def _ret(bands, **over):
     """The live retirement block, overridable. `check_retirement` is pure, so every
     clause below is exercised without Turso, `gh` or a clock."""
@@ -248,9 +275,58 @@ def test_the_retirement_condition_is_read_from_the_file_not_typed_here():
     b = wt.load_bands()
     assert b.retirement["min_samples"] == 20
     assert b.retirement["trail_bound"] == "1m00s"
-    # And the edge it would re-sign is STILL unsigned -- the block is a question, not a
-    # switch, and nothing in the tool may flip it.
-    assert b.bounds["wall_clock.far"] == "unsigned"
+    assert b.retirement["restamp_mark"] == "24h00m00s"
+    # The condition read MET and a person re-signed the edge by hand (Corey, 2026-12-26).
+    # The tool reads the block and never writes `bound`.
+    assert b.bounds["wall_clock.far"] == "lower"
+
+
+def test_a_trail_past_the_restamp_mark_leaves_the_samples():
+    # GitHub's sweep moved updatedAt on runs months old, which reads as a trail of months.
+    # Past the mark a sample leaves, counted apart, and the rest still meet the condition.
+    from datetime import timedelta
+    swept = [{"run_id": "swept", "trail": timedelta(days=90, seconds=12)}]
+    v = wt.check_retirement(_ret(wt.load_bands(), restamp_mark="24h00m00s"), _samples(20) + swept)
+    assert (v["n"], [x["run_id"] for x in v["restamped"]], v["met"]) == (20, ["swept"], True)
+    assert not v["over"]
+
+
+def test_a_trail_of_the_restamp_mark_or_less_stays_and_fails():
+    # Between trail_bound and the mark a sample stays in, and it fails the condition.
+    from datetime import timedelta
+    late = [{"run_id": "late", "trail": timedelta(hours=24)}]
+    v = wt.check_retirement(_ret(wt.load_bands(), restamp_mark="24h00m00s"), _samples(20) + late)
+    assert (v["n"], v["restamped"], v["met"]) == (21, [], False)
+    assert [x["run_id"] for x in v["over"]] == ["late"]
+
+
+def test_a_block_without_the_mark_leaves_nothing_out():
+    from datetime import timedelta
+    swept = [{"run_id": "swept", "trail": timedelta(days=90)}]
+    v = wt.check_retirement(_ret(wt.load_bands()), _samples(20) + swept)
+    assert (v["n"], v["restamped"], v["met"]) == (21, [], False)
+
+
+def test_main_classifies_the_tally_on_the_frozen_range(monkeypatch, capsys):
+    # main() hands check() the frozen range explicitly. On the live edges the tally's three
+    # windows read UNCLASSIFIED and the run exits 1. The join is stubbed: no Turso, no gh.
+    monkeypatch.setattr(wt, "trail_samples", lambda limit=100: ([], "stubbed"))
+    assert wt.main([]) == 0
+    out = capsys.readouterr().out
+    assert "prediction tally's landing (derived from frozen_tally, the edges at a95da6c) 2h11m07s to 6h02m14s" in out
+    assert "UNCLASSIFIED" not in out
+
+
+def test_main_says_whether_the_signed_edge_still_meets_its_condition(monkeypatch, capsys):
+    from datetime import timedelta
+    monkeypatch.setattr(wt, "trail_samples", lambda limit=100: (_samples(20), None))
+    wt.main([])
+    assert "-- MET, signed lower" in capsys.readouterr().out
+    bad = _samples(20) + [{"run_id": "neg", "trail": timedelta(seconds=-1)}]
+    monkeypatch.setattr(wt, "trail_samples", lambda limit=100: (bad, None))
+    wt.main([])
+    out = capsys.readouterr().out
+    assert "1 NEGATIVE" in out and "-- NOT MET while signed lower" in out
 
 
 def test_too_few_samples_is_not_yet_rather_than_a_failure():
@@ -322,11 +398,16 @@ def test_an_edge_without_provenance_is_refused(tmp_path):
 
 def test_a_landing_between_the_two_near_edges_splits_the_ranges():
     # A commit recorded between the fire near edge and the landing near edge, placed off
-    # the DECLARED bands so this test survives an edge moving. Read as a fire range, the
-    # old behaviour, the slot meets the window and the commit is caught. Read as a
-    # landing range, the slot cannot have landed yet: no opportunity.
-    from datetime import datetime, timezone
+    # the DECLARED near edges so this test survives an edge moving. Each far edge is its
+    # near edge plus an hour, so no other slot's range reaches the window: the live far
+    # edges (fire.far 22h33m39s since 2026-12-26) reach slots this table lacks. Read as a
+    # fire range, the old behaviour, the slot meets the window and the commit is caught.
+    # Read as a landing range, the slot cannot have landed yet: no opportunity.
+    import inspect
+    from datetime import datetime, timedelta, timezone
     z = timezone.utc
+    hour = timedelta(hours=1)
+    fire, landing = (wt.FIRE_NEAR, wt.FIRE_NEAR + hour), (wt.LAND_NEAR, wt.LAND_NEAR + hour)
     slot = datetime(2026, 9, 10, 12, 17, tzinfo=z)
     between = slot + wt.FIRE_NEAR + (wt.LAND_NEAR - wt.FIRE_NEAR) / 2
     between = between.replace(microsecond=0)
@@ -335,9 +416,10 @@ def test_a_landing_between_the_two_near_edges_splits_the_ranges():
     slots = _slots(f"  | 09-10 12:17 | `1` | `aaaaaaa` | {between:%m-%d %H:%M:%S} |")
     # classify's third value is WHERE the catch landed -- `between` under the fire
     # range, and nothing at all under the landing range, where there is no catch.
-    assert wt.classify(start, end, slots, wt.FIRE) == ("caught", [], between)
-    assert wt.classify(start, end, slots, wt.LANDING) == ("none", [], None)
-    assert wt.classify(start, end, slots) == ("none", [], None), "classification must default to the landing range"
+    assert wt.classify(start, end, slots, fire) == ("caught", [], between)
+    assert wt.classify(start, end, slots, landing) == ("none", [], None)
+    assert inspect.signature(wt.classify).parameters["rng"].default == wt.LANDING, \
+        "classification must default to the landing range"
 
 
 def test_caught_must_agree_with_rebase():
@@ -372,40 +454,42 @@ def test_thresholds_are_computed_at_the_declared_edges():
     # is the point: the figures are DERIVED, and nothing may type them anywhere else.
     b = wt.load_bands()
     got = {(t["threshold"], t["edge"]): (_fmt(t["low"]), _fmt(t["high"])) for t in wt.thresholds(b)}
-    assert got[("pending", "near")] == ("7h33m02s", "8h00m23s")
-    assert got[("pending", "far")] == ("11h05m25s", "11h32m46s")
-    assert got[("cancellation", "near")] == ("13h33m02s", "14h00m23s")
-    assert got[("cancellation", "far")] == ("17h05m25s", "17h32m46s")
+    assert got[("pending", "near")] == ("7h33m02s", "8h01m11s")
+    assert got[("pending", "far")] == ("28h01m12s", "28h29m21s")
+    assert got[("cancellation", "near")] == ("13h33m02s", "14h01m11s")
+    assert got[("cancellation", "far")] == ("34h01m12s", "34h29m21s")
     # and each is the period plus the lag less the wall clock, not a typed constant
     assert got[("cancellation", "far")][1] == _fmt(
         wt.CANCEL_PERIOD + b.fire_far - b.wall_near
     )
 
 
-def test_only_the_far_edge_high_end_is_signed():
+def test_the_near_low_end_and_the_far_high_end_are_signed():
     signs = {(t["threshold"], t["edge"]): (t["low_sign"], t["high_sign"])
              for t in wt.thresholds(wt.load_bands())}
-    # low ends inherit wall_clock.far, which is unsigned; the near-row high end pairs
-    # inputs that push opposite ways; only the far-row high end has both pushing low.
-    assert signs[("pending", "near")] == (None, None)
+    # Since wall_clock.far's re-sign (2026-12-26) a low end subtracts a lower bound, which
+    # reads high: the near row's fire edge reads high too and signs, the far row's reads
+    # low and doesn't. A high end subtracts wall_clock.near's upper bound, which reads low:
+    # only the far row's fire edge agrees.
+    assert signs[("pending", "near")] == ("high", None)
     assert signs[("pending", "far")] == (None, "low")
-    assert signs[("cancellation", "near")] == (None, None)
+    assert signs[("cancellation", "near")] == ("high", None)
     assert signs[("cancellation", "far")] == (None, "low")
 
 
-def test_the_counterfactual_signs_one_more_figure():
-    # Computed, not asserted: remove the updatedAt limit, so the far wall-clock edge is
-    # an ordinary lower bound on a true maximum. The near-row low end becomes signed
-    # high; nothing else moves; one more figure is signed than in the file as declared.
+def test_the_unsigned_counterfactual_signs_two_fewer_figures():
+    # Computed, not asserted: put wall_clock.far back to `unsigned`, the file as it stood
+    # until 2026-12-26. The near-row low end loses its sign on each threshold, and nothing
+    # else moves.
     b = wt.load_bands()
-    bounds = dict(b.bounds, **{"wall_clock.far": "lower"})
+    bounds = dict(b.bounds, **{"wall_clock.far": "unsigned"})
     signs = {(t["threshold"], t["edge"]): (t["low_sign"], t["high_sign"])
              for t in wt.thresholds(b, bounds)}
-    assert signs[("pending", "near")] == ("high", None)
+    assert signs[("pending", "near")] == (None, None)
     assert signs[("pending", "far")] == (None, "low")
     declared = sum(1 for t in wt.thresholds(b) for k in ("low_sign", "high_sign") if t[k])
     counter = sum(1 for t in wt.thresholds(b, bounds) for k in ("low_sign", "high_sign") if t[k])
-    assert counter == declared + 2, "one more figure signed on each of the two thresholds"
+    assert counter == declared - 2, "one figure fewer signed on each of the two thresholds"
 
 
 def test_flipping_a_declared_direction_moves_the_signs_as_the_rule_predicts():
@@ -420,25 +504,30 @@ def test_flipping_a_declared_direction_moves_the_signs_as_the_rule_predicts():
         return {(t["threshold"], t["edge"]): (t["low_sign"], t["high_sign"])
                 for t in wt.thresholds(b, bounds)}
 
-    # fire.near becomes a lower bound: the near-row high end now has both inputs low.
+    # fire.near becomes a lower bound: the near-row low end loses its sign, and the high
+    # end now has both inputs low.
     assert signs(**{"fire.near": "lower"})[("pending", "near")] == (None, "low")
-    # fire.far becomes an upper bound: the far-row high end loses its sign.
-    assert signs(**{"fire.far": "upper"})[("pending", "far")] == (None, None)
+    # fire.far becomes an upper bound: the far-row low end signs high and the high end
+    # loses its sign.
+    assert signs(**{"fire.far": "upper"})[("pending", "far")] == ("high", None)
     # wall_clock.near becomes a lower bound: subtracting an understatement reads high,
     # so the near-row high end signs high and the far-row high end loses its sign.
     flipped = signs(**{"wall_clock.near": "lower"})
-    assert flipped[("pending", "near")] == (None, "high")
+    assert flipped[("pending", "near")] == ("high", "high")
     assert flipped[("pending", "far")] == (None, None)
-    # wall_clock.far becomes an upper bound: the far-row low end signs low.
-    assert signs(**{"wall_clock.far": "upper"})[("pending", "far")] == ("low", "low")
+    # wall_clock.far becomes an upper bound: the far-row low end signs low and the
+    # near-row low end loses its sign.
+    flipped = signs(**{"wall_clock.far": "upper"})
+    assert flipped[("pending", "far")] == ("low", "low")
+    assert flipped[("pending", "near")] == (None, None)
 
 
 def test_a_missing_or_bad_bound_is_a_refusal(tmp_path):
     # The directions are DECLARED. A file without them cannot be signed, and the loader
     # says so rather than defaulting to a direction nobody wrote down.
     src = (REPO / "docs" / "bands.yaml").read_text(encoding="utf-8")
-    # the FIELD, not the header sentence that names it: both lines carry the string
-    kept = [ln for ln in src.splitlines(True) if not ln.startswith("    bound: unsigned")]
+    # the FIELD on wall_clock.far, the one line that carries its re-sign note
+    kept = [ln for ln in src.splitlines(True) if not ln.startswith("    bound: lower   # re-signed")]
     assert len(kept) == len(src.splitlines(True)) - 1
     broken = tmp_path / "bands.yaml"
     broken.write_text("".join(kept), encoding="utf-8")

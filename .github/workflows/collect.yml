@@ -35,9 +35,15 @@ on:
     # as a hint, not used. Its data commit, dd3af8c, landed 6m19s after the start:
     # a new commit-lag floor, nine samples, 6m19s to 24m22s (docs/status.md).
     #
-    # So a run is expected two to five HOURS after its slot, not minutes. That is
-    # the durable part, and it matters to anyone timing a read against the next
-    # run; getting it wrong once already armed a watcher against the wrong window.
+    # So a run is expected HOURS after its slot, not minutes. How many hours is no
+    # longer written here: "two to five", the figure these lines carried until
+    # 2026-12-26, broke at its far end in every week of docs/status.md's table, and
+    # from 10-05 to 12-26 an uncensored run fired 2h15m51s to 22h33m39s after its
+    # slot, a median of 6h33m34s. The edges are docs/bands.yaml's `fire`, the weekly
+    # table is docs/status.md's (*The cron-lag plan*), and a run's `slot` label, not
+    # its timing, says which slot it serves. That matters to anyone timing a read
+    # against the next run; getting it wrong once already armed a watcher against
+    # the wrong window.
     #
     # THIS IS THE SECOND CORRECTION TO THESE LINES, and saying so is the point.
     # The first fixed an arithmetic error -- the hours had been dropped from every
@@ -111,7 +117,11 @@ on:
     # 42 on `17 */6`, through the 09-14 12:17 slot) held no scheduled run at all,
     # a missed-slot rate near 2.3%, and none ever held two. Counted, an empty
     # interval makes its neighbours unassignable; labelled, it is one absent label
-    # and the runs around it still name themselves.
+    # and the runs around it still name themselves. In the labelled era, 5 of the
+    # 399 slot instances from 09-18 00:17Z to 12-26 12:17Z left no `runs` row:
+    # 10-05 12:17Z, whose run never got a runner, and December's four, whose dates
+    # rest on which reading of the late runs after them is taken (docs/status.md,
+    # *The cron-lag plan*). None held two.
     #
     # CONCURRENCY, set below at workflow level: `cancel-in-progress: false`
     # keeps a queued slot rather than killing a running one, but GitHub holds only
@@ -135,8 +145,11 @@ permissions:
 # `git push`. Pending-run cancellation is explained under CONCURRENCY above.
 # Measured before adding it: two scheduled runs have never overlapped in 300
 # (the three overlaps on record, 06-30 to 07-03, each paired a dispatch with a
-# scheduled run). It does not serialize against a human push racing the bot's; the
-# data commit step retries a raced push instead (see it, below).
+# scheduled run). Re-read 2026-12-26: on the 394 runs since 09-18, Turso's `runs`
+# shows none waiting pending and none starting before the previous one finished,
+# and none of the 460 scheduled runs since 09-01 was cancelled. It does not
+# serialize against a human push racing the bot's; the data commit step retries a
+# raced push instead (see it, below).
 concurrency:
   group: collect
   cancel-in-progress: false
@@ -168,15 +181,18 @@ jobs:
     # The figures, recorded once so a later reader does not re-derive them: 45 minutes
     # against an observed maximum wall clock of 32m27s across 47 scheduled runs since
     # 58c6aca, read 2026-09-16 and declared in docs/bands.yaml as `wall_clock`. 45 was
-    # originally chosen above 2x a then-maximum of 16m42s across 8 runs.
+    # originally chosen above 2x a then-maximum of 16m42s across 8 runs. Re-read
+    # 2026-12-26: 27m08s across the 337 successes still readable (started 09-27 21:18Z
+    # on), 28m54s on the 12-06 failure, and 32m27s stands as the edge.
     #
     # AND NO MULTIPLIER WOULD HAVE HELD, which is why this is a rule change and not a
     # preference. bands.yaml says in its own words that these bands are NOT
-    # converging; `wall_clock.far` is the one edge in that file that cannot even be
-    # SIGNED, because sampling understates a maximum while the `updatedAt` lag
-    # overstates every sample and the run record cannot separate them. A rule of the
-    # form `2x the far edge` would therefore have moved the timeout every time an
-    # unsignable number walked. The 30-minute bound this comment once considered and
+    # converging; until 2026-12-26 `wall_clock.far` was the one edge in that file that
+    # could not even be SIGNED, because sampling understates a maximum while the
+    # `updatedAt` lag overstates every sample. The `runs` table then measured the lag,
+    # and the edge is signed `lower` (Corey, 2026-12-26). A rule of the form `2x the
+    # far edge` would have moved the timeout every time that number walked, signed or
+    # not. The 30-minute bound this comment once considered and
     # rejected would have KILLED run 34122774777 at 32m27s, a healthy success -- so
     # the choice of 45 over 30 was right, and it was right for the hang-detector
     # reason rather than for the arithmetic offered at the time.
@@ -188,7 +204,10 @@ jobs:
     #
     # Re-derive wall clock from the same instrument before touching this number --
     #   gh run list --workflow collect.yml --json databaseId,createdAt,startedAt,updatedAt
-    # across more than one day -- and re-check it before lengthening any ladder. The
+    # across more than one day -- and re-check it before lengthening any ladder. A run
+    # GitHub has re-stamped can't be re-read this way: a sweep seen from at least
+    # 2026-12-09 to 12-28 moved `updatedAt` on runs about 90 to 109 days old, so their
+    # wall clock is gone from the run record (docs/bands.yaml, `updated_at_limit`). The
     # 6-12 minute band this comment carried until 08-13 was five runs from one sweep
     # written as a range without its sample size, and it was falsified at both ends
     # within a day.

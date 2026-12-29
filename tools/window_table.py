@@ -113,10 +113,15 @@ class Bands:
     # reading of the four December runs a label can't place on a day.
     # Declared, never derived -- it is measured on the runs table, not summed from edges.
     finish_gap_far: timedelta
+    # The four edges as they stood when the window table closed at a95da6c (2026-09-19),
+    # declared under bands.yaml's `frozen_tally`: (fire near, fire far, commit near,
+    # commit far). The prediction tally was classified on them, and moving a live edge
+    # must not reclassify it (the cron-lag plan, Corey, 2026-12-26).
+    frozen: tuple = ()
     # Each edge's declared direction of error, keyed "band.end": "upper" (the observed
     # value sits at or above the true one), "lower" (at or below), or "unsigned" (the
-    # file cannot say -- wall_clock.far, where sampling and the updatedAt lag push
-    # opposite ways). Read from the file, never assumed here.
+    # file cannot say). No edge has carried "unsigned" since wall_clock.far was re-signed
+    # `lower` on 2026-12-26. Read from the file, never assumed here.
     bounds: dict = field(default_factory=dict)
     # wall_clock.far's retirement condition, read from the file and never typed here.
     # It travels with the bands so check_retirement() can be exercised offline against a
@@ -132,23 +137,38 @@ class Bands:
         # Derived, never declared: near = fire near + commit near, far = fire far + commit far.
         return (self.fire_near + self.commit_near, self.fire_far + self.commit_far)
 
+    @property
+    def frozen_landing(self) -> tuple[timedelta, timedelta]:
+        # The tally's landing, derived from the frozen edges the same way.
+        fn, ff, cn, cf = self.frozen
+        return (fn + cn, ff + cf)
+
 
 def load_bands(path: Path = BANDS_PATH) -> Bands:
     import yaml
 
     doc = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
 
+    def duration(raw, where: str) -> timedelta:
+        m = DURATION.match(str(raw).strip())
+        if not m:
+            raise ValueError(f"{path}: {where} {raw!r} is not a duration")
+        return timedelta(hours=int(m["h"] or 0), minutes=int(m["m"]), seconds=int(m["s"]))
+
     def edge(band: str, end: str) -> timedelta:
         if end not in (doc.get(band) or {}):
             raise ValueError(f"{path}: declares no {band}.{end}")
-        raw = str(doc[band][end]["value"])
-        m = DURATION.match(raw.strip())
-        if not m:
-            raise ValueError(f"{path}: {band}.{end}.value {raw!r} is not a duration")
         for field in ("n", "set_by", "moved"):
             if field not in doc[band][end]:
                 raise ValueError(f"{path}: {band}.{end} carries no {field!r}")
-        return timedelta(hours=int(m["h"] or 0), minutes=int(m["m"]), seconds=int(m["s"]))
+        return duration(doc[band][end]["value"], f"{band}.{end}.value")
+
+    def frozen(band: str, end: str) -> timedelta:
+        ft = doc.get("frozen_tally") or {}
+        if end not in (ft.get(band) or {}):
+            raise ValueError(f"{path}: declares no frozen_tally.{band}.{end}, the edges "
+                             "the window table's prediction tally was classified on")
+        return duration(ft[band][end], f"frozen_tally.{band}.{end}")
 
     def bound(band: str, end: str) -> str:
         v = doc[band][end].get("bound")
@@ -164,6 +184,8 @@ def load_bands(path: Path = BANDS_PATH) -> Bands:
         edge("commit_lag", "near"), edge("commit_lag", "far"),
         edge("wall_clock", "near"), edge("wall_clock", "far"),
         edge("finish_gap", "far"),
+        (frozen("fire", "near"), frozen("fire", "far"),
+         frozen("commit_lag", "near"), frozen("commit_lag", "far")),
         {**{f"{band}.{end}": bound(band, end)
             for band in ("fire", "commit_lag", "wall_clock") for end in ("near", "far")},
          "finish_gap.far": bound("finish_gap", "far")},
@@ -177,8 +199,10 @@ def load_bands(path: Path = BANDS_PATH) -> Bands:
 
 # --- wall_clock.far's retirement condition, read rather than remembered ---------------
 #
-# WHY THIS IS IN THIS FILE. `docs/bands.yaml` declares wall_clock.far `unsigned` because
-# the updatedAt lag is an overstatement of unknown size. The `runs` table measures that
+# WHY THIS IS IN THIS FILE. `docs/bands.yaml` declared wall_clock.far `unsigned` until
+# 2026-12-26, because the updatedAt lag was an overstatement of unknown size. The
+# condition read MET that day and Corey re-signed the edge `lower`; the condition still
+# reports on every run, so a later change in the lag shows. The `runs` table measures that
 # lag directly -- `updatedAt - finished_at`, where finished_at is written by collect.yml's
 # last step and is therefore at or before true completion -- so the unknown became a
 # bounded quantity the day the heartbeat shipped. The condition for re-signing the edge is
@@ -187,6 +211,12 @@ def load_bands(path: Path = BANDS_PATH) -> Bands:
 # NOTHING HERE RE-SIGNS ANYTHING. check_retirement() returns a verdict; `bound` moves only
 # when a person edits bands.yaml. The point is that the condition reports its own state on
 # every invocation instead of waiting for someone to remember it was pending.
+#
+# THE RE-STAMP RULE (Corey, 2026-12-26). GitHub's sweep moved updatedAt on runs months
+# old, which reads as a trail of months. A sample whose trail exceeds the block's
+# `restamp_mark` (24h) is the sweep's mark and leaves the samples, counted apart; a trail
+# between `trail_bound` and the mark stays in and fails the condition. A file without the
+# mark leaves nothing out.
 
 
 def _fmt_trail(td) -> str:
@@ -210,8 +240,14 @@ def check_retirement(bands: Bands, samples: list[dict]) -> dict:
     """
     r = bands.retirement
     need = int(r.get("min_samples") or 0)
-    m = DURATION.match(str(r.get("trail_bound") or "").strip())
-    bound = timedelta(hours=int(m["h"] or 0), minutes=int(m["m"]), seconds=int(m["s"])) if m else None
+
+    def dur(key: str) -> timedelta | None:
+        m = DURATION.match(str(r.get(key) or "").strip())
+        return timedelta(hours=int(m["h"] or 0), minutes=int(m["m"]), seconds=int(m["s"])) if m else None
+
+    bound, mark = dur("trail_bound"), dur("restamp_mark")
+    restamped = [x for x in samples if mark is not None and x["trail"] > mark]
+    samples = [x for x in samples if not (mark is not None and x["trail"] > mark)]
     trails = [x["trail"] for x in samples]
     negative = [x for x in samples if x["trail"] < timedelta(0)]
     over = [x for x in samples if bound is not None and x["trail"] > bound]
@@ -219,6 +255,8 @@ def check_retirement(bands: Bands, samples: list[dict]) -> dict:
         "n": len(samples),
         "need": need,
         "bound": bound,
+        "mark": mark,
+        "restamped": restamped,
         "low": min(trails) if trails else None,
         "high": max(trails) if trails else None,
         "negative": negative,
@@ -339,6 +377,9 @@ COMMIT_LAG_MIN, COMMIT_LAG_MAX = BANDS.commit_near, BANDS.commit_far
 LAND_NEAR, LAND_FAR = BANDS.landing
 FIRE = BANDS.fire
 LANDING = BANDS.landing
+# The prediction tally's landing, off the edges frozen at a95da6c. check() classifies on
+# it by default, so moving a live edge leaves the tally as it was read.
+FROZEN_LANDING = BANDS.frozen_landing
 
 SLOT_ROW = re.compile(
     r"^\s*\| (?P<slot>\d\d-\d\d (?:00|06|12|18):17) \| (?P<run>`\d+`|—) \| (?P<commit>`[0-9a-f]{7}`|—) \| "
@@ -476,7 +517,7 @@ def window_start(rows: list[Row], i: int) -> datetime | None:
 
 
 def check(rows: list[Row], slots: dict | None = None,
-          landing: tuple[timedelta, timedelta] = LANDING) -> tuple[list[str], dict]:
+          landing: tuple[timedelta, timedelta] = FROZEN_LANDING) -> tuple[list[str], dict]:
     slots = slots or {}
     problems: list[str] = []
     windows: dict[str, timedelta] = {}
@@ -577,6 +618,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"bands ({args.bands}): fire {_fmt(bands.fire[0])} to {_fmt(bands.fire[1])}, "
           f"commit lag {_fmt(bands.commit_near)} to {_fmt(bands.commit_far)}, "
           f"landing (derived) {_fmt(bands.landing[0])} to {_fmt(bands.landing[1])}")
+    print(f"prediction tally's landing (derived from frozen_tally, the edges at a95da6c) "
+          f"{_fmt(bands.frozen_landing[0])} to {_fmt(bands.frozen_landing[1])}")
     # The stall test's edge, declared and printed on its own line: it is not an interval,
     # and it is measured on the runs table rather than summed from the edges above.
     print(f"finish gap far (declared, the staleness element's stall edge) "
@@ -600,11 +643,16 @@ def main(argv: list[str] | None = None) -> int:
             v = check_retirement(bands, samples)
             neg = f", {len(v['negative'])} NEGATIVE" if v["negative"] else ""
             over = f", {len(v['over'])} over bound" if v["over"] else ""
+            swept = (f", {len(v['restamped'])} re-stamped past {_fmt(v['mark'])} left out"
+                     if v["restamped"] else "")
+            signed = bands.bounds["wall_clock.far"] == "lower"
+            verdict = (("MET, signed lower" if signed else "MET, re-sign it by hand") if v["met"]
+                       else ("NOT MET while signed lower: re-read the edge before trusting its sign"
+                             if signed else "not yet"))
             print(f"wall_clock.far retirement: {v['n']} of {v['need']} samples, "
                   f"trail {_fmt_trail(v['low'])} to {_fmt_trail(v['high'])} "
-                  f"(bound {_fmt_trail(v['bound'])}){neg}{over} -- "
-                  f"{'MET, re-sign it by hand' if v['met'] else 'not yet'}")
-    problems, c = check(rows, parse_slots(text), bands.landing)
+                  f"(bound {_fmt_trail(v['bound'])}){neg}{over}{swept} -- {verdict}")
+    problems, c = check(rows, parse_slots(text), bands.frozen_landing)
     print(f"rows {c['rows']}, opens {c['opens']}, follow-ons {c['follow_ons']}, "
           f"equal {c['equal']}, follow-ons rebased {c['follow_on_rebased']}, "
           f"model agrees {c['agree']} of {c['rows']}")

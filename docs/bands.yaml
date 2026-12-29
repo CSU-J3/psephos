@@ -23,12 +23,14 @@
 # and one applies to the commit-lag edges: sampling only, since commit lag is measured
 # within a single run and never needs a slot assignment.
 #
-# AND THE SCHEME ASSUMES ONE CAUSE PER EDGE, WHICH ONE EDGE BREAKS. `wall_clock.far`
-# carries two causes pushing OPPOSITE WAYS -- sampling understates a maximum, the
-# `updatedAt` lag overstates every sample -- and the run record cannot separate them. It
-# is declared `bound: unsigned` and is the only edge in this file that cannot be signed.
-# Anything computed from it inherits that: `tools.window_table` prints a figure as signed
-# only when every input pushes the same way.
+# AND THE SCHEME ASSUMES ONE CAUSE PER EDGE, WHICH ONE EDGE BROKE UNTIL 2026-12-26.
+# `wall_clock.far` carried two causes pushing OPPOSITE WAYS -- sampling understates a
+# maximum, the `updatedAt` lag overstates every sample -- and was declared `bound:
+# unsigned`. The `runs` table measured the lag (the edge's retirement block, below), the
+# condition read MET on every run GitHub's re-stamp sweep left alone, and Corey re-signed
+# the edge `lower` on 2026-12-26. Every edge in this file is now signed, and
+# `tools.window_table` still prints a figure as signed only when every input pushes the
+# same way.
 #
 # THESE BANDS ARE NOT CONVERGING. At the twelfth commit-lag sample, three of the last
 # seven had broken an edge -- 61b8517 (24m22s, 09-13), dd3af8c (6m19s, 09-14) and a627ac3
@@ -40,6 +42,11 @@
 # era's assignability rule excluded exactly the runs that could have extended either
 # end (09-07 12:36:16Z reads 19m16s or 6h19m16s; 09-14 12:50:51Z reads 33m51s or
 # 6h33m51s), so the near edge may sit too high and the far edge too low.
+# AND ON 2026-12-26 FOUR EDGES MOVED AT ONCE, on the cron-lag read of every run since
+# 09-15 (docs/status.md, *The cron-lag plan*): `fire.far` from 5h37m52s to 22h33m39s,
+# `commit_lag.near` from 5m38s to 4m11s, `commit_lag.far` from 24m22s to 32m23s and
+# `wall_clock.near` from 5m06s to 4m18s. The derived landing range went from 2h11m07s to
+# 6h02m14s, to 2h09m40s to 23h06m02s.
 
 # ONE DERIVED FAR EDGE, AND ONE DECLARED FOR THE STALENESS ELEMENT (rewritten 2026-12-26).
 # `landing_far` = fire.far + commit_lag.far is computed in tools/window_table.py and typed
@@ -57,38 +64,38 @@
 fire:  # run_started_at minus the slot
   near:
     value: 2h05m29s
-    n: 38  # counted era on `17 */6`, 09-04 06:17Z to 09-14 12:17Z: 40 runs less 2 excluded outright; 28 of the 40 are unassignable under the strict reading, so 38 is not a face-value count
-    n_uncensored: 4  # labelled era: 09-15 00:17Z, 06:17Z, 12:17Z, 18:17Z, each naming its own slot
-    error: "upper bound on the true near edge: sampling, plus censoring (09-07 12:36:16Z and 09-14 12:50:51Z could read 19m16s and 33m51s, below it)"
+    n: 445  # the counted era's 38 (`17 */6`, 09-04 06:17Z to 09-14 12:17Z, 40 runs less 2 excluded outright, so not a face-value count) plus the 407 labelled runs of 09-15 00:17Z to the 12-26 12:17Z slot, read 2026-12-26
+    n_uncensored: 403  # the labelled runs that read one way; the four after December's gap read two ways (error)
+    error: "upper bound on the true near edge: sampling, plus censoring. 09-07 12:36:16Z and 09-14 12:50:51Z could read 19m16s and 33m51s, and the four runs after December's gap (47054998476, 47133704702, 47185476766, 47240840739) read 47m43s, 2h45m20s, 1h11m59s and 52m19s on the first reading, three of them below it. The lowest labelled lag that reads one way is 2h15m51s (39067176617, 10-17)"
     bound: upper   # the observed value sits AT OR ABOVE the true one
     set_by: "run 33989910962, the 09-05 18:17Z slot, started 20:22:29Z (first written into the record 2026-09-09)"
     moved: 2026-09-05
   far:
-    value: 5h37m52s
-    n: 38  # the same counted-era figure as the near edge, with the same caveat
-    n_uncensored: 4  # labelled era, all firing 3h00m22s to 5h23m27s, so none constrains this edge
-    error: "lower bound on the true far edge: sampling, plus censoring (the same two excluded runs could read 6h19m16s and 6h33m51s, above it)"
+    value: 22h33m39s
+    n: 445  # the same figure as the near edge, with the same caveat
+    n_uncensored: 403
+    error: "lower bound on the true far edge: sampling, plus censoring. The two counted-era exclusions could read 6h19m16s and 6h33m51s, and the four runs after December's gap read 24h47m43s, 26h45m20s, 25h11m59s and 24h52m19s on the second reading, all above it"
     bound: lower   # the observed value sits AT OR BELOW the true one
-    set_by: "run 34755670262, the 09-13 06:17Z slot, started 11:54:52Z"
-    moved: 2026-09-13
+    set_by: "run 46865255433, the 12-01 12:17Z slot, started 2026-12-02 10:50:39Z. Previous edge 5h37m52s, run 34755670262 (the 09-13 06:17Z slot)"
+    moved: 2026-12-02
 
 commit_lag:  # data commit time minus run_started_at, committing runs only
   near:
-    value: 5m38s
-    n: 14
-    n_uncensored: 14  # commit lag needs no slot assignment, so no sample is censored
+    value: 4m11s
+    n: 429  # every committing scheduled run since 58c6aca, read 2026-12-26
+    n_uncensored: 429  # commit lag needs no slot assignment, so no sample is censored
     error: "upper bound on the true minimum: sampling only"
     bound: upper
-    set_by: "fedde82, run 35151323003 (collect 17 18 * * *), started 21:15:13Z on 09-16. Previous edges 5m55s (a627ac3, 09-15) and 6m19s (dd3af8c, 09-14)"
-    moved: 2026-09-17
+    set_by: "e65fbad, run 47240840739 (collect 17 0 * * *), started 2026-12-04 01:09:19Z. Previous edges 5m38s (fedde82, 09-16), 5m55s (a627ac3, 09-15) and 6m19s (dd3af8c, 09-14)"
+    moved: 2026-12-04
   far:
-    value: 24m22s
-    n: 14
-    n_uncensored: 14  # commit lag needs no slot assignment, so no sample is censored
+    value: 32m23s
+    n: 429  # every committing scheduled run since 58c6aca, read 2026-12-26
+    n_uncensored: 429  # commit lag needs no slot assignment, so no sample is censored
     error: "lower bound on the true maximum: sampling only"
     bound: lower
-    set_by: "61b8517, run 34755670262, started 11:54:52Z on 09-13"
-    moved: 2026-09-13
+    set_by: "0bee19c, run 34122774777, started 2026-09-07 12:36:16Z, the run that set wall_clock.far. Previous edge 24m22s (61b8517, run 34755670262, 09-13)"
+    moved: 2026-09-07
 
 wall_clock:  # updatedAt minus startedAt, scheduled runs only
   # THE FIELD THIS BAND IS MEASURED ON IS NOT COMPLETION. `updatedAt` is the run's LAST
@@ -96,33 +103,34 @@ wall_clock:  # updatedAt minus startedAt, scheduled runs only
   # reports completion directly. So every sample here is a wall clock PLUS whatever lag
   # that field carries, and the far edge inherits it -- see its `bound`.
   measured_on: "updatedAt - startedAt"
-  updated_at_limit: "updatedAt is the record's last update, not completion, so every sample is an overstatement of unknown size"
+  updated_at_limit: "updatedAt is the record's last update, not completion, so every sample is an overstatement, measured since 2026-09-18 by the far edge's retirement block. GitHub re-stamped collect runs' updatedAt in a sweep seen from at least 2026-12-09 to 12-28, about 90 to 109 days after each run, so a swept run's wall clock can't be re-read"
   near:
-    value: 5m06s
-    n: 47  # scheduled runs since `58c6aca` (2026-09-04 02:11Z), all `success`, no dispatches in the span
-    n_uncensored: 47  # wall clock needs no slot assignment, so BOTH fire-range exclusions are sampled here
+    value: 4m18s
+    n: 384  # the 47 scheduled successes since `58c6aca` as read 2026-09-16, plus the 337 started 09-27 21:18Z on, re-read 2026-12-26; the runs between were re-stamped by the sweep and can't be re-read
+    n_uncensored: 384  # wall clock needs no slot assignment, so no sample is censored
     error: "upper bound on the true minimum: sampling, plus the updatedAt lag, both pushing high"
     bound: upper
-    set_by: "run 33989910962, the 09-05 18:17Z slot, started 20:22:29Z -- the same run that set the fire range's near edge"
-    sampled: 2026-09-05
+    set_by: "run 47240840739 (collect 17 0 * * *), started 2026-12-04 01:09:19Z, success. Previous edge 5m06s, run 33989910962 (the 09-05 18:17Z slot)"
+    sampled: 2026-12-04
     first_declared: 2026-09-16
-    moved: 2026-09-05
+    moved: 2026-12-04
   far:
     value: 32m27s
-    n: 47
-    n_uncensored: 47
-    error: "INDETERMINATE: sampling makes it a lower bound on the true maximum, the updatedAt lag makes it an overstatement, and the run record cannot separate them"
-    bound: unsigned   # the only unsignable edge in this file
+    n: 384  # the same samples as the near edge
+    n_uncensored: 384
+    error: "lower bound on the true maximum: sampling. The updatedAt lag, measured by the retirement block below, sat at 1.434s to 5.462s on every joined run the sweep left alone, so it no longer outweighs sampling. Until 2026-12-26 this read INDETERMINATE"
+    bound: lower   # re-signed 2026-12-26 (Corey): the retirement condition below read MET
     set_by: "run 34122774777, the 09-07 12:17Z slot, started 12:36:16Z -- one of the two runs the fire range excludes, sampled here because wall clock needs no slot"
     sampled: 2026-09-07
     first_declared: 2026-09-16
     moved: 2026-09-07
-    # THE CONDITION UNDER WHICH THIS EDGE BECOMES SIGNABLE, written 2026-09-18 beside the
-    # field it would change rather than left loose in docs/status.md. NOTHING IS RE-SIGNED
-    # HERE: `bound` above still reads `unsigned` and stays so until the condition below is
-    # met AND a person edits it. This block is a standing question, not a switch.
+    # THE CONDITION UNDER WHICH THIS EDGE BECAME SIGNABLE, written 2026-09-18 beside the
+    # field it would change rather than left loose in docs/status.md. It was a standing
+    # question until 2026-12-26, when it read MET and Corey re-signed `bound` above by
+    # hand. Nothing here re-signs anything, and the block stays: tools.window_table reads
+    # it on every invocation, so a later change in when GitHub stamps updatedAt still shows.
     #
-    # WHAT MADE IT REACHABLE. `updated_at_limit` above is what cannot be signed -- an
+    # WHAT MADE IT REACHABLE. `updated_at_limit` above was what could not be signed -- an
     # overstatement of UNKNOWN SIZE. The `runs` table now gives a SECOND CLOCK on the same
     # interval: RUN_STARTED_AT, stamped by collect.yml's first step, to finished_at,
     # written by its last. So `updatedAt - finished_at` MEASURES the lag rather than
@@ -130,15 +138,24 @@ wall_clock:  # updatedAt minus startedAt, scheduled runs only
     # difference is an upper bound on it. Every scheduled run produces one sample free.
     retirement:
       min_samples: 20
-      trail_bound: 1m00s          # observed max 3.607s, so ~17x headroom: this catches a regime change in when GitHub stamps updatedAt, not noise
-      condition: "n >= 20 joined samples, every trail inside [0s, trail_bound], and no sample where updatedAt PRECEDES finished_at"
-      then: "re-sign this edge `bound: lower`. Sampling is then the only cause left and it understates a maximum, so the file's last unsigned figure retires"
+      trail_bound: 1m00s          # observed max 5.462s on 2026-12-28, so ~11x headroom: this catches a regime change in when GitHub stamps updatedAt, not noise
+      # THE RE-STAMP RULE (Corey, 2026-12-26). GitHub's sweep moved updatedAt on runs about
+      # 90 to 109 days old, which reads as a trail of months. A sample leaves the trail only
+      # where its updatedAt sits more than restamp_mark past its finished_at, the sweep's
+      # mark. A trail between trail_bound and restamp_mark stays in and fails the condition.
+      restamp_mark: 24h00m00s
+      condition: "n >= 20 joined samples, every trail inside [0s, trail_bound], and no sample where updatedAt PRECEDES finished_at. A trail past restamp_mark is the re-stamp sweep and leaves the samples; a trail between trail_bound and restamp_mark stays and fails"
+      then: "re-sign this edge `bound: lower`, DONE 2026-12-26 on Corey's ruling. Sampling is the only cause left and it understates a maximum, so the file's last unsigned figure retired"
       # NOT A TOLERANCE, A REFUSAL. A sample with updatedAt BEFORE finished_at would
       # falsify the premise that updatedAt sits at or after completion; the lag would stop
       # being an overstatement at all, and the argument for signing collapses rather than
       # narrows. One such sample voids the condition however large n has grown.
       zero_floor: "updatedAt < finished_at refutes the premise; it does not merely widen the range"
       observed:
+        n: 336  # scheduled successes the sweep left alone, joined 2026-12-28
+        trail: "1.434s to 5.462s"   # none negative; sub-second on purpose, as below
+        by: "tools.window_table's join of Turso `runs` against `gh run list`, 2026-12-28, over the 383 scheduled successes the list still serves. 47 were re-stamped, every one past restamp_mark (the shortest by 90 days), the three first heartbeats among them; none sat between trail_bound and restamp_mark, and none was negative. The cron-lag read of 2026-12-26 read 337 and 39, and its 100-run join read 89 samples, 1.501s to 5.176s, MET"
+      first_observed:
         n: 3
         trail: "2.811s to 3.607s"   # sub-second on purpose: whole-second renderings of these three read 2s-3s truncated or 3s-4s rounded, and neither is the measurement
         by: "runs 35308445669, 35338247911, 35368215058 -- the first three heartbeats, all 2026-09-18"
@@ -161,6 +178,18 @@ finish_gap:  # one runs.finished_at to the next, consecutive scheduled rows of T
     set_by: "runs 49307559890 (the 12-14 00:17Z slot), finished 2026-12-14T14:30:47Z, to 49438428346 (the 12-14 06:17Z slot), finished 2026-12-15T01:39:26Z: 11h08m38.902s, rounded up to the second"
     moved: 2026-12-15
     first_declared: 2026-12-26
+
+# THE FROZEN TALLY'S EDGES (2026-12-26). The window table's prediction tally was classified
+# when the table closed at a95da6c (2026-09-19), on that day's landing range, 2h11m07s to
+# 6h02m14s. The moved edges above must not reclassify it: on them its three windows
+# (4abdd83, 70f28f6, e4f6ea6) each meet 4 to 5 slots and read UNCLASSIFIED, and the slot
+# table holds no row for 10 of those slots. So the four edges stand here as they did at
+# a95da6c (`git show a95da6c:docs/bands.yaml`), and tools/window_table.py derives the
+# tally's landing from them the way it derives the live one. They are history and never move.
+frozen_tally:
+  as_of: a95da6c
+  fire: {near: 2h05m29s, far: 5h37m52s}
+  commit_lag: {near: 5m38s, far: 24m22s}
 
 # THE MIDDLE OF A RANGE IS DELIBERATELY UNPRICED, and this line exists so a later
 # session does not propose it again. A median fire lag would be the obvious third
