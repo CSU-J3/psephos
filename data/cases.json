@@ -24767,7 +24767,7 @@
     "date_terminated": "2026-10-09T00:00:00",
     "defendant": "U.S. Department of Justice",
     "docket_number": "1:26-cv-01352",
-    "entry_count": 107,
+    "entry_count": 108,
     "entry_moves": [
       {
         "entries": [
@@ -25322,6 +25322,16 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73218916/common-cause-v-us-department-of-justice/",
         "title": "Common Cause v. U.S. Department of Justice: MINUTE ORDER: In light of the Plaintiffs' 66 Emergency Motion for an Administrative Stay to Enforce the Court's Judgment and for Expedited Discovery, the Court ORDERS the Defendant"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 201684,
+        "kind": "item",
+        "occurred_at": "2026-12-29T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73218916/common-cause-v-us-department-of-justice/",
+        "title": "Common Cause v. U.S. Department of Justice: .Order AND ~Util - Set/Reset Deadlines/Hearings"
       }
     ]
   },
