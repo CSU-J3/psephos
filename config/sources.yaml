@@ -340,6 +340,28 @@ litigation:
         71499795, terminated), which names it in its 2026-06-29 entry. Seeded
         2026-08-16; permanent, because the UW tracker carries neither this case nor
         its predecessor.
+    # The D.C. Circuit appeal of Common Cause v. DOJ, seeded 2026-12-30 (Corey, 2026-12-29)
+    # on the 26-5243 precedent: 1:26-cv-01352 is a config seed against a federal agency and
+    # appears nowhere in data/doj_cases.json, so the tracker never carries its appeal, and
+    # waiting for a rewrite would be waiting for an event that cannot occur.
+    # A1 evidence, from the predecessor's own record: ECF 55 (Oct 16, row 93548) on
+    # 73218916 is DOJ's notice of appeal from the Oct 9 vacatur (ECF 52), and 26-5362's own
+    # entry of Oct 19 reads "Appeal assigned USCA Case Number: 26-5362". Circuit map: D.D.C.
+    # appeals lie to the D.C. Circuit. 74980940 is "Common Cause v. DOJ", docket 26-5362,
+    # court cadc, filed 2026-10-19. It held 32 entries as read 2026-12-30, the last of
+    # Dec 16 (two pages): it binds and walks on its first run. No `state`, matching its
+    # predecessor.
+    - caption: Common Cause v. U.S. Department of Justice (D.C. Cir.)
+      docket_number: 26-5362
+      court: D.C. Circuit
+      court_id: cadc
+      category: voter-data
+      case_id: "74980940"
+      notes: >-
+        DOJ's D.C. Circuit appeal of the D.D.C.'s Oct 9 order vacating its Voter List
+        Maintenance Policy in 1:26-cv-01352 (case_id 73218916, ECF 52), noticed Oct 16
+        and docketed Oct 19. Seeded 2026-12-30; permanent, because the UW tracker
+        carries neither this case nor its predecessor.
 
     # --- circuit successors the tracker trails (the second role above) -------
     # THE ANOMALY, dated 2026-08-14 and measured rather than asserted. DOJ noticed

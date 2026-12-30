@@ -1188,9 +1188,9 @@ export async function getRejectionEvidence(): Promise<{
  * `plaintiff`, and lets the section scope on the column that actually means what the
  * sentence says.
  *
- * `state` is nullable here, which is the whole point: League of Women Voters v. DHS,
- * its D.C. Circuit appeal, and Common Cause v. DOJ are suits against federal agencies
- * and name no state. Neither does a docket the seed marks as a challenge to an
+ * `state` is nullable here, which is the whole point: League of Women Voters v. DHS
+ * and Common Cause v. DOJ, each with its D.C. Circuit appeal, are suits against
+ * federal agencies and name no state. Neither does a docket the seed marks as a challenge to an
  * election executive order (`category: executive-order`); the section decides that class before it reads `plaintiff`
  * (lib/stands.ts, THE THREE SETS). */
 export type DocketRow = {

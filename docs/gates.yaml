@@ -24,7 +24,7 @@
 #   4. every docket an authored entry lists in `record_instruments` is held in
 #      data/cases.json, or is a pinned seed not yet bound while the record's clock
 #      is on or before the entry's `record_instruments_due` (2026-09-28 on the
-#      first seeds, 2026-12-19 on 26-5388's)
+#      first seeds, 2026-12-19 on 26-5388's, 2027-01-01 on 26-5362's)
 #   5. COVERAGE (2026-09-29): every docket of the executive-order class is on some
 #      active or stale authored entry's `record_instruments`, or carries a recorded
 #      reason on its seed in config/sources.yaml (`gate_coverage`) -- consolidated
@@ -1008,7 +1008,7 @@
 
 # THE VACATUR, READ 2026-12-29 on 73218916 through row 94447 (the minute order of Dec 28)
 # and on the D.C. Circuit's 26-5362 (CourtListener 74980940) as read 2026-12-29T02:45Z and
-# again at 23:33Z, its last entry still Dec 16.
+# again at 23:33Z, its last entry still Dec 16, and by id on 2026-12-30.
 #   ECF 52 (Oct 9, row 93473), the order: "The Court sets aside and vacates the Defendants'
 #     Voter List Maintenance Policy, which is defined in the Court's Memorandum Opinion, ECF
 #     No. 51." ECF 51 at 9 describes the policy: the Civil Rights Division's "list
@@ -1021,12 +1021,21 @@
 #     motion for a stay pending appeal (ECF 57).
 #   26-5362 holds 32 entries, the last of Dec 16. DOJ's motion [2201924] of Nov 4 to stay the
 #     order pending appeal has been fully briefed since its reply of Nov 23 [2204887], and the
-#     docket holds no ruling on it. psephos holds no row for 26-5362, and its seed is the next
-#     commit's, planned 2026-12-29.
+#     docket holds no ruling on it.
 #   The docket's order-like rows held at the listing, 43, 93472, 93473, 93548, 93599, 93717,
 #     93718, 93719, 93720, 94442 and 94447, sit at or under the watermark, so none flags.
 #   Rows 94448 and 94451, the Dec 29 filings below, sit above it, and neither is order-like
 #     to the test, so the watermark stays at 94447 (Corey, 2026-12-29).
+#
+# 26-5362 IS SEEDED AND LISTED (2026-12-30), on the 26-5243 precedent since the UW tracker
+# never carries it, and pinned to 74980940 on 26-5388's (Corey, 2026-12-29). Nothing on it
+# was held at its first reading, so the reading runs through id 0: every order-like row
+# its first collect writes flags and takes its verdict at the next reading. Of its 32
+# entries, read off CourtListener by id on 2026-12-30, the widened test flags one, the
+# NOTICE OF APPEAL of Oct 19 (entry 481920410), as 26-5388's flagged at its bind. The
+# CLERK'S ORDER of Oct 19 setting the initial submissions trims as scheduling, and the
+# docketing line and the 29 filings flag nothing. Check 4 counts it pending until it
+# binds, and no later than `record_instruments_due`.
 #
 # THE TEXAS DISPUTE STAYS OFF THE PAGE UNTIL THE COURT RULES (Corey, 2026-12-29).
 #   ECF 64 (Dec 23, row 94441): DOJ's notice that it will request Texas's unredacted voter
@@ -1061,15 +1070,20 @@
   source: "United States District Court for the District of Columbia, order of Oct 9, 2026 granting partial summary judgment, Common Cause v. U.S. Department of Justice, No. 1:26-cv-01352 (SLS), ECF 52, with its memorandum opinion ECF 51; the order of Nov 2, 2026 denying a stay pending appeal, ECF 62, with its memorandum opinion ECF 61; DOJ's notice of appeal, ECF 55 of Oct 16, docketed as D.C. Circuit No. 26-5362 on Oct 19, 2026"
   asserted_on: 2026-10-09
   recheck_after: 2027-01-11
-  falsified_by: "an order staying, vacating or reversing ECF 52, by the D.D.C. (1:26-cv-01352), the D.C. Circuit in 26-5362 or the Supreme Court; the instruments are the D.D.C. docket 1:26-cv-01352 (CourtListener 73218916), read directly at every recheck and on the flags' list since its listing on 2026-12-29, the D.C. Circuit docket 26-5362 (CourtListener 74980940), read directly at every recheck, and a search of the Supreme Court's docket for the caption, since an application or a petition takes a new number"
+  falsified_by: "an order staying, vacating or reversing ECF 52, by the D.D.C. (1:26-cv-01352), the D.C. Circuit in 26-5362 or the Supreme Court; the instruments are the D.D.C. docket 1:26-cv-01352 (CourtListener 73218916), read directly at every recheck and on the flags' list since its listing on 2026-12-29, the D.C. Circuit docket 26-5362 (CourtListener 74980940), read directly at every recheck and on the flags' list since its seeding on 2026-12-30, and a search of the Supreme Court's docket for the caption, since an application or a petition takes a new number"
   status: active
-  record_instruments: [73218916]
+  record_instruments: [73218916, 74980940]
+  record_instruments_due: 2027-01-01
   record_read:
     - docket: "73218916"
       read_on: 2026-12-29
       through_entry_id: 94447
       through_entry_at: 2026-12-28
       verdicts: {}
+    - docket: "74980940"
+      read_on: 2026-12-30
+      through_entry_id: 0
+      through_entry_at: 2026-12-16
   renders_as: "On Oct 9, 2026 a D.D.C. court vacated the DOJ policy those requests were part of (Common Cause v. DOJ), and DOJ has appealed"
 
 # --- derived: no literal values below this line ----------------------------------
@@ -1126,7 +1140,7 @@
 - id: related-suits
   kind: derived
   produced_by: "web/lib/stands.ts#relatedSuits"
-  renders_as: "{n} related suits by civil-society plaintiffs against federal agencies, none of them DOJ filings"
+  renders_as: "{n} related suits by civil-society plaintiffs against federal agencies, none of them suits DOJ brought"
 
 # THE THIRD SET: suits whose operative complaint seeks relief against an election
 # executive order, or against agency action the complaint pleads was taken under one

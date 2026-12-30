@@ -291,9 +291,9 @@ export function WhereThisStands({ docketRows, bills, stateBills, collectedAt }: 
               {related.length} related suits by civil-society plaintiffs against federal agencies
             </span>{" "}
             — League of Women Voters v. DHS (the suit behind{" "}
-            <span data-gate-ref="dhs-save-system-stayed">the SAVE-system stay</span> above), its
-            D.C. Circuit appeal, and Common Cause v. DOJ —
-            none of them DOJ filings, and none counted above.{" "}
+            <span data-gate-ref="dhs-save-system-stayed">the SAVE-system stay</span> above) and
+            Common Cause v. DOJ, D.C. Circuit appeals included — none of them suits DOJ brought,
+            and none counted above.{" "}
             <span data-gate="eo-challenges">
               The record holds {eoSuits.length}{" "}
               {eoSuits.length === 1 ? "challenge" : "challenges"} to the mail-ballot executive

@@ -205,7 +205,8 @@ export default async function CampaignPage({
         docket. An unfilled cell means{" "}
         <strong className="font-medium text-neutral-400">no suit in this record</strong>{" "}
         — not that the state complied. DOJ asked 49 states and DC for their voter
-        rolls, all but North Dakota, but psephos holds no compliance data, so the {s.none} blanks say only that no
+        rolls (North Dakota keeps no statewide list), but psephos holds no compliance
+        data, so the {s.none} blanks say only that no
         docket for them has reached the tracker.{" "}
         <strong className="font-medium text-neutral-400">
           Every populated cell is a link — to its row below, or to the docket itself
