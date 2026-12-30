@@ -771,16 +771,47 @@
 # THE RECHECK, 2027-01-11 (Corey, 2026-12-28): no flag watches these dockets, since none is held,
 # and the W.D. Wash. 3(d) ruling can land any day. The First Circuit's appellees' brief falls
 # before it.
+# READ AGAIN 2026-12-30: THE FALSIFIER FIRED ON DEC 29 (Corey, 2026-12-30). W.D. Wash.
+# 2:25-cv-00602 ECF 153 permanently enjoins section 3(d) and ECF 154 enters judgment the same
+# day, so the claim, the source and the sentence's 3(d) clause take them, `asserted_on` moves
+# to Dec 29, and the recheck stays 2027-01-11.
+#   - ECF 153 (Dec 29) grants the plaintiffs' motion for partial summary judgment (Dkt. 136),
+#     denies the defendants' (Dkt. 138), and "PERMANENTLY ENJOINS Defendants United States
+#     Department of Defense and Pete Hegseth, in his official capacity as the Secretary of
+#     Defense, from taking any action to implement or give effect to EO § 3(d)" (p. 2). The
+#     decree at p. 19 para. (3) says the same two defendants "are PERMANENTLY ENJOINED from
+#     taking any action to implement or give effect to EO § 3(d)". Its scope: the plaintiffs
+#     "are entitled to a permanent injunction forbidding enforcement of § 3(d) in its
+#     entirety" (p. 18), since "there is only one FPCA" (p. 18 and n. 20), and the paragraph
+#     ends "the Court grants Plaintiffs' request to issue a permanent injunction as to EO §
+#     3(d) in its entirety" (p. 19). Its n. 21: nothing in the order prevents these defendants
+#     "from independently, and lawfully, updating the FPCA or otherwise effectuating the
+#     UOCAVA's commands pursuant to their delegated authority". CourtListener's text of ECF
+#     153 stops at p. 18. P. 19 is a scanned page, read off the PDF on 2026-12-30.
+#   - ECF 154 (Dec 29), the JUDGMENT IN A CIVIL CASE, enters summary judgment for the
+#     plaintiffs "with respect to their non-statutory, equitable challenges to EO §§ 2(a),
+#     4(a), 4(b), 3(d), 7(a), and 7(b)", the defendants "permanently enjoined from taking any
+#     action to implement or give effect to such provisions, as set forth in the Court's
+#     Orders at Dkts. 126 & 153", and dismisses the remaining claims without prejudice. It
+#     ends the district court's proceedings, which 26-1429 was held pending, so the
+#     instruments gain any new appeal from ECF 153 or 154. RECAP holds nothing after ECF 154.
+#   - ECF 153 p. 5 cites Democratic Nat'l Comm. v. U.S. Dep't of Def., No. 1:26-cv-3431
+#     (D.D.C. Oct. 1, 2026), Dkt. 1 at 16-24, on recent changes to the FPCA. psephos holds no
+#     row for it.
+#   - The other five dockets hold nothing new since Dec 28, as read 2026-12-30T21:41Z and
+#     again by 21:49Z: D.D.C. 1:25-cv-00946 (last ECF 266, Oct 23), D. Mass. 1:25-cv-10810
+#     (last ECF 202, Oct 21), D.C. Cir. 25-5476 (nothing filed after Dec 21), 1st Cir. 26-2038
+#     (last entry Dec 16) and 9th Cir. 26-1429 (last ECF 16, Dec 9).
 - id: eo-14248-enjoined
-  claim: "three federal district courts have permanently enjoined parts of EO 14248, each naming the sections in its decree: D.D.C. (LULAC v. Executive Office of the President, 1:25-cv-00946) section 2(a) (ECF 217, Oct 31, 2025) and sections 2(d) and 3(d) (ECF 235, Jan 30, 2026; final judgment ECF 256, Mar 31, 2026), each in full; W.D. Wash. (Washington v. Trump, 2:25-cv-00602, ECF 126, Jan 9, 2026) sections 2(a) and 4(b) in full, and sections 4(a) and 7(b) and compulsive enforcement of an Election Day ballot-receipt deadline under section 7(a) as to Washington and Oregon; D. Mass. (California v. Trump, 1:25-cv-10810; ruled and enjoined Jun 24, 2026, ECF 190; judgment and order of permanent injunction Jul 13, 2026, ECF 194, which binds the official each section directs) sections 2(a) and 3(d) in full, section 4(a) as to the plaintiff States except Wisconsin, and sections 7(a) and 7(b) as to thirteen of them"
+  claim: "three federal district courts have permanently enjoined parts of EO 14248, each naming the sections in its decree: D.D.C. (LULAC v. Executive Office of the President, 1:25-cv-00946) section 2(a) (ECF 217, Oct 31, 2025) and sections 2(d) and 3(d) (ECF 235, Jan 30, 2026; final judgment ECF 256, Mar 31, 2026), each in full; W.D. Wash. (Washington v. Trump, 2:25-cv-00602) sections 2(a) and 4(b) in full, and sections 4(a) and 7(b) and compulsive enforcement of an Election Day ballot-receipt deadline under section 7(a) as to Washington and Oregon (ECF 126, Jan 9, 2026), and section 3(d) in full (ECF 153, Dec 29, 2026; judgment ECF 154, Dec 29, 2026); D. Mass. (California v. Trump, 1:25-cv-10810; ruled and enjoined Jun 24, 2026, ECF 190; judgment and order of permanent injunction Jul 13, 2026, ECF 194, which binds the official each section directs) sections 2(a) and 3(d) in full, section 4(a) as to the plaintiff States except Wisconsin, and sections 7(a) and 7(b) as to thirteen of them"
   kind: authored
   grade: {source: A, info: 1}
-  source: "the three decrees, read on RECAP 2026-09-29: United States District Court for the District of Columbia, League of United Latin American Citizens v. Executive Office of the President, No. 1:25-cv-00946 (CKK), ECF 217 (order of Oct 31, 2025), ECF 235 (order of Jan 30, 2026) and ECF 256 (final judgment of Mar 31, 2026); United States District Court for the Western District of Washington, State of Washington v. Trump, No. 2:25-cv-00602 (JHC), ECF 126 (order of Jan 9, 2026); United States District Court for the District of Massachusetts, State of California v. Trump, No. 1:25-cv-10810 (DJC), ECF 190 (memorandum and order of Jun 24, 2026) and ECF 194 (judgment and order of permanent injunction of Jul 13, 2026). A stated limit: RECAP holds W.D. Wash. entries through ECF 152 (Dec 22, 2026), read 2026-12-28, so that court's column is as of that date"
-  asserted_on: 2026-07-13
+  source: "the three decrees, read on RECAP 2026-09-29 and W.D. Wash.'s ECF 153 and 154 on 2026-12-30: United States District Court for the District of Columbia, League of United Latin American Citizens v. Executive Office of the President, No. 1:25-cv-00946 (CKK), ECF 217 (order of Oct 31, 2025), ECF 235 (order of Jan 30, 2026) and ECF 256 (final judgment of Mar 31, 2026); United States District Court for the Western District of Washington, State of Washington v. Trump, No. 2:25-cv-00602 (JHC), ECF 126 (order of Jan 9, 2026), ECF 153 (order of Dec 29, 2026) and ECF 154 (judgment of Dec 29, 2026); United States District Court for the District of Massachusetts, State of California v. Trump, No. 1:25-cv-10810 (DJC), ECF 190 (memorandum and order of Jun 24, 2026) and ECF 194 (judgment and order of permanent injunction of Jul 13, 2026). A stated limit: RECAP holds W.D. Wash. entries through ECF 154 (Dec 29, 2026), read 2026-12-30, so that court's column is as of that date"
+  asserted_on: 2026-12-29
   recheck_after: 2027-01-11
-  falsified_by: "an order staying, vacating or modifying any of these injunctions, by the court that entered it, on appeal or by the Supreme Court; or a further W.D. Wash. order on section 3(d), on cross-motions pending since May 15, 2026 and fully briefed Dec 14, 2026, or one on whether its case is still live that alters or vacates ECF 126. The instruments, read directly: D.C. Circuit 25-5476 (consolidated with 25-5478, 26-5099, 26-5102 and 26-5182); W.D. Wash. 2:25-cv-00602 and Ninth Circuit 26-1429 (held since May 6, 2026 pending the district court); First Circuit 26-2038, the appeal from the D. Mass. judgment; the trial dockets D.D.C. 1:25-cv-00946 and D. Mass. 1:25-cv-10810, which kept jurisdiction; and a search of the Supreme Court's docket by each caption"
+  falsified_by: "an order staying, vacating or modifying any of these injunctions, by the court that entered it, on appeal or by the Supreme Court. The instruments, read directly: D.C. Circuit 25-5476 (consolidated with 25-5478, 26-5099, 26-5102 and 26-5182); W.D. Wash. 2:25-cv-00602, Ninth Circuit 26-1429 (held from May 6, 2026 until the district court's proceedings ended, which its judgment of Dec 29, 2026, ECF 154, does) and any new appeal from ECF 153 or 154; First Circuit 26-2038, the appeal from the D. Mass. judgment; the trial dockets D.D.C. 1:25-cv-00946 and D. Mass. 1:25-cv-10810, which kept jurisdiction; and a search of the Supreme Court's docket by each caption"
   status: active
-  renders_as: "Three courts have permanently enjoined parts of EO 14248 (D.D.C. from Oct 31, 2025, W.D. Wash. from Jan 9, 2026, D. Mass. from Jun 24, 2026): section 2(a), proof of citizenship on the federal mail registration form, in all three; section 3(d), the same and proof of eligibility in the voter's State on the post card form for military and overseas voters, in D.D.C. and D. Mass.; section 2(d), citizenship checks before agencies offer the registration form, in D.D.C.; section 4(b), new voting-system standards, in W.D. Wash.; and sections 4(a), 7(a) and 7(b), which tie federal election funds to proof of citizenship and to an Election Day ballot-receipt deadline and direct that deadline's enforcement, only as to plaintiff States, in W.D. Wash. and D. Mass."
+  renders_as: "Three courts have permanently enjoined parts of EO 14248 (D.D.C. from Oct 31, 2025, W.D. Wash. from Jan 9, 2026, D. Mass. from Jun 24, 2026): section 2(a), proof of citizenship on the federal mail registration form, in all three; section 3(d), the same and proof of eligibility in the voter's State on the post card form for military and overseas voters, in all three (W.D. Wash. from Dec 29, 2026); section 2(d), citizenship checks before agencies offer the registration form, in D.D.C.; section 4(b), new voting-system standards, in W.D. Wash.; and sections 4(a), 7(a) and 7(b), which tie federal election funds to proof of citizenship and to an Election Day ballot-receipt deadline and direct that deadline's enforcement, only as to plaintiff States, in W.D. Wash. and D. Mass."
 
 # RULED 2026-09-29 (Corey): the Supreme Court's stay in the SAVE-system suit, read in the
 # courts' own words the same day, proposed, and approved with changes: this entry as
