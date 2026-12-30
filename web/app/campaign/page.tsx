@@ -204,8 +204,8 @@ export default async function CampaignPage({
         {DORMANT_AFTER_DAYS} days · † ended here, with no link asserted to the live
         docket. An unfilled cell means{" "}
         <strong className="font-medium text-neutral-400">no suit in this record</strong>{" "}
-        — not that the state complied. DOJ demanded data from all 50 states and DC,
-        but psephos holds no compliance data, so the {s.none} blanks say only that no
+        — not that the state complied. DOJ asked 49 states and DC for their voter
+        rolls, all but North Dakota, but psephos holds no compliance data, so the {s.none} blanks say only that no
         docket for them has reached the tracker.{" "}
         <strong className="font-medium text-neutral-400">
           Every populated cell is a link — to its row below, or to the docket itself

@@ -8,8 +8,9 @@ import type { SectionKey } from "@/lib/movement";
 // grid, where there is room to grade them. A badge per cell at 51 cells is noise.
 //
 // Empty cells stay in the grid at low contrast. Their absence is the point: DOJ
-// demanded data from all 50 states and DC and sued 31, so the 20 blanks are a
-// finding, not padding. They are NOT a claim about compliance -- psephos holds no
+// asked 49 states and DC for their voter rolls, all but North Dakota, which keeps no
+// statewide list (Common Cause v. DOJ, D.D.C. 1:26-cv-01352, ECF 51 at 9 n.2), and
+// sued 31, so the 20 blanks are a finding, not padding. They are NOT a claim about compliance -- psephos holds no
 // compliance data, and the page says so under the grid.
 const TINT: Record<Cell["status"], string> = {
   live: "border-sky-500/40 bg-sky-500/10 text-sky-200",

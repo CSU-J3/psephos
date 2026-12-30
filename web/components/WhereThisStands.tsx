@@ -258,10 +258,22 @@ export function WhereThisStands({ docketRows, bills, stateBills, collectedAt }: 
           <Fact
             when="since Sep 2025"
             src={
+              // One span per source, as above. The requests and the vacatur are two claims
+              // read off one docket, each with its own recheck (docs/gates.yaml).
               <>
-                <Grade grade="A1" dense /> CourtListener · <span className="gate">derived</span>{" "}
-                <Grade grade="B2" dense /> demands per Democracy Docket{" "}
-                <span className="rk stale" data-gate="doj-demands-all-51">recheck was Nov 30, 2025</span>
+                <span>
+                  <Grade grade="A1" dense /> CourtListener · <span className="gate">derived</span>
+                </span>
+                <span>
+                  <Grade grade="A1" dense /> the requests per D.D.C. docket{" "}
+                  <span className="whitespace-nowrap">1:26-cv-01352</span>{" "}
+                  <span className="rk">recheck by Mar 29, 2027</span>
+                </span>
+                <span>
+                  <Grade grade="A1" dense /> the vacatur per D.D.C. docket{" "}
+                  <span className="whitespace-nowrap">1:26-cv-01352</span>{" "}
+                  <span className="rk">recheck by Jan 11, 2027</span>
+                </span>
               </>
             }
           >
@@ -287,7 +299,17 @@ export function WhereThisStands({ docketRows, bills, stateBills, collectedAt }: 
               {eoSuits.length === 1 ? "challenge" : "challenges"} to the mail-ballot executive
               order, counted apart from DOJ&rsquo;s filings and the related suits
             </span>
-            . The written demands went to all 50 states and DC.
+            .{" "}
+            <span data-gate="doj-requests-49-and-dc">
+              DOJ asked 49 states and DC for their full voter rolls; North Dakota keeps no
+              statewide list
+            </span>
+            .{" "}
+            <span data-gate="doj-voter-list-policy-vacated">
+              On Oct 9, 2026 a D.D.C. court vacated the DOJ policy those requests were part of
+              (Common Cause v. DOJ), and DOJ has appealed
+            </span>
+            .
           </Fact>
 
           <Fact when="through Jul 27, 2026" src={<><Grade grade="A1" dense /> LegiScan · WI <span className="gate">derived</span></>}>

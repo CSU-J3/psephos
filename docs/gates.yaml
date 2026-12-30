@@ -101,10 +101,12 @@
 # by audit.yml): it fires when no collect run has written a `channel_runs` row for over
 # 24h, and its issue is the signal that these dates have stopped moving.
 #
-# AND DO NOT BACKDATE A RECHECK TO DODGE THE GREY. `doj-demands-all-51` below
-# ships grey on its first render, carrying an `asserted_on` from ~Sep 2025,
-# because that is when the reporting behind it was published. Moving the date
-# would make the file lie in exactly the direction it was built to prevent.
+# AND DO NOT BACKDATE A RECHECK TO DODGE THE GREY. `doj-demands-all-51` shipped
+# grey on its first render, carrying an `asserted_on` from ~Sep 2025, because that
+# is when the reporting behind it was published; it rendered grey until a court
+# record falsified it on 2026-12-29, and `doj-requests-49-and-dc` below keeps its
+# id as an alias. Moving the date would have made the file lie in exactly the
+# direction it was built to prevent.
 #
 # recheck_after defaults by grade, per recon section 7.5, as starting numbers to
 # be adjusted rather than a law: C3 30 days, B2 90 days, statutes 365 days.
@@ -971,25 +973,104 @@
         93225: duplicate
   renders_as: "The D.D.C. order of Jun 22 vacating DHS's modified SAVE system (Systematic Alien Verification for Entitlements, not the SAVE Act), which added Social Security records and bulk searches to its citizenship checks, has been stayed by the Supreme Court since Sep 25, 2026, pending appeal and any certiorari petition"
 
-- id: doj-demands-all-51
-  claim: "the written voter-roll demands went to all 50 states and DC"
+# THE VOTER-ROLL REQUESTS: TWO A1 CLAIMS IN PLACE OF ONE B2 (Corey, 2026-12-29).
+# doj-demands-all-51, "the written voter-roll demands went to all 50 states and DC" (B2,
+# Democracy Docket, asserted about Sep 2025, grey from its first render on 2026-09-07), is
+# FALSIFIED on its own falsifier, "a jurisdiction shown never to have received a demand
+# letter". The claim entered in 9a8bc37 (2026-06-27), the spec's first commit. The
+# instrument is the D.D.C.'s memorandum opinion of Oct 9, 2026 in Common Cause v. U.S.
+# Department of Justice, No. 1:26-cv-01352 (SLS), ECF 51, read off RECAP 2026-12-29:
+#   p. 9: "The administrative record reflects that the Division made these requests to 49
+#         states and the District of Columbia."
+#   n. 2 cites a page of the record for each, CRT-2107 (Alabama) to CRT-3401 (Wyoming),
+#         Colorado's a proposed MOU (CRT-2432) and Wisconsin's an email (CRT-3231), and
+#         ends: "North Dakota does not maintain a statewide voter registration list, see
+#         Brakebill v. Jaeger, 905 F.3d 553, 556 (8th Cir. 2018) ... so DOJ did not demand
+#         one from that state."
+#   p. 74's "the letters that DOJ sent to every state" is loose wording beside n. 2's count.
+# The count keeps the old id as its alias, so a record naming it still resolves.
+#
+# THE COUNT'S RECHECK, 2027-03-29 (Corey, 2026-12-29), is 90 days from the reading.
+# The figure is a reading of the administrative record. A court's later reading of that
+# record, the D.C. Circuit's in 26-5362 first, or a request shown made to North Dakota is
+# what moves it, and neither has a date.
+- id: doj-requests-49-and-dc
+  aliases: [doj-demands-all-51]
+  claim: "DOJ's Civil Rights Division asked 49 states and DC for their complete, unredacted statewide voter registration lists; North Dakota keeps no statewide list, and DOJ asked it for none"
   kind: authored
-  grade: {source: B, info: 2}
-  source: "Democracy Docket"
-  # SHIPS GREY ON DAY ONE, deliberately, and this is the decision embedded in the
-  # unit D handoff rather than an oversight. The reporting behind it is from about
-  # September 2025; a B2 90-day recheck dated from the source therefore expired in
-  # 2025. The honest options were "re-verify now and carry a fresh date" or "ship
-  # grey with the real one"; the second was chosen. The day is approximate because
-  # the source is a month, not a date -- see `asserted_precision`.
-  asserted_on: 2025-09-01
-  asserted_precision: month
-  recheck_after: 2025-11-30
-  falsified_by: "a jurisdiction shown never to have received a demand letter"
-  # stale, not active: a human has seen the expiry and has not rechecked. Check 3
-  # passes; the chip still renders grey with its 2025 date.
-  status: stale
-  renders_as: "The written demands went to all 50 states and DC."
+  grade: {source: A, info: 1}
+  source: "United States District Court for the District of Columbia, memorandum opinion of Oct 9, 2026, Common Cause v. U.S. Department of Justice, No. 1:26-cv-01352 (SLS), ECF 51 at 9 and n.2, which cites the administrative record's page for each request (CRT-2107 to CRT-3401) and says that North Dakota keeps no statewide voter registration list, so DOJ did not demand one from it"
+  asserted_on: 2026-10-09
+  recheck_after: 2027-03-29
+  falsified_by: "a jurisdiction among the 49 states and DC shown never to have received a request for its voter list, or a request shown made to North Dakota; the instruments are ECF 51 at 9 and n.2 in 1:26-cv-01352 and any later reading of its administrative record, the D.C. Circuit's in 26-5362 first"
+  status: active
+  renders_as: "DOJ asked 49 states and DC for their full voter rolls; North Dakota keeps no statewide list"
+
+# THE VACATUR, READ 2026-12-29 on 73218916 through row 94447 (the minute order of Dec 28)
+# and on the D.C. Circuit's 26-5362 (CourtListener 74980940) as read 2026-12-29T02:45Z and
+# again at 23:33Z, its last entry still Dec 16.
+#   ECF 52 (Oct 9, row 93473), the order: "The Court sets aside and vacates the Defendants'
+#     Voter List Maintenance Policy, which is defined in the Court's Memorandum Opinion, ECF
+#     No. 51." ECF 51 at 9 describes the policy: the Civil Rights Division's "list
+#     maintenance project", requesting states' unredacted voter rolls, disclosing them to
+#     other federal agencies, comparing them against a federal database and demanding that
+#     states remove voters on the results.
+#   ECF 55 (Oct 16, row 93548), DOJ's notice of appeal, docketed in the D.C. Circuit as
+#     26-5362 on Oct 19.
+#   ECF 62 (Nov 2, row 93719), with its memorandum opinion ECF 61 (row 93720), denies DOJ's
+#     motion for a stay pending appeal (ECF 57).
+#   26-5362 holds 32 entries, the last of Dec 16. DOJ's motion [2201924] of Nov 4 to stay the
+#     order pending appeal has been fully briefed since its reply of Nov 23 [2204887], and the
+#     docket holds no ruling on it. psephos holds no row for 26-5362, and its seed is the next
+#     commit's, planned 2026-12-29.
+#   The docket's order-like rows held at the listing, 43, 93472, 93473, 93548, 93599, 93717,
+#     93718, 93719, 93720, 94442 and 94447, sit at or under the watermark, so none flags.
+#   Rows 94448 and 94451, the Dec 29 filings below, sit above it, and neither is order-like
+#     to the test, so the watermark stays at 94447 (Corey, 2026-12-29).
+#
+# THE TEXAS DISPUTE STAYS OFF THE PAGE UNTIL THE COURT RULES (Corey, 2026-12-29).
+#   ECF 64 (Dec 23, row 94441): DOJ's notice that it will request Texas's unredacted voter
+#     roll used in the 2026 general election, with its 500,000 backlogged registration
+#     applications and their voting histories, under Title III of the Civil Rights Act of
+#     1960, around noon EST on Dec 30. DOJ "does not believe this request violates the
+#     Court's previous vacatur decision".
+#   ECF 66 (Dec 28, row 94445): the plaintiffs' emergency motion for an administrative stay
+#     of that demand, to enforce the judgment and for expedited discovery.
+#   The minute order of Dec 28 (row 94447) directs DOJ to file a notice by Dec 29 saying
+#     whether it will hold the Texas demand until Jan 8, 2027, so the court can hold a status
+#     conference early the next week.
+#   ECF 67 (Dec 29, row 94448), DOJ's answer: it will hold the Texas request until Jan 6,
+#     2027, two days short of the court's date, and can attend a status conference on Jan 4
+#     and 5 and the morning of Jan 6. The 12:17Z slot's collect (f9d68c8) took it in, moving
+#     the docket from 106 entries to 107.
+#   An unnumbered order of Dec 29 (3:52 PM EST, CourtListener entry 490682517, row 94451)
+#     sets or resets deadlines or hearings. CourtListener had no text for it at
+#     2026-12-29T23:39Z, and the 18:17Z slot's collect (6cc4aa2) took it in, the docket's
+#     108th entry. The recheck test passes over its title: the leading dot of
+#     ".Order AND ~Util" keeps it from the order head, and without the dot the trim drops
+#     it as scheduling.
+#   An order enforcing ECF 52 leaves the sentence standing. An order staying, vacating or
+#   reversing it is the falsifier.
+#
+# THE RECHECK, 2027-01-11 (Corey, 2026-12-29), reads 1:26-cv-01352 and 26-5362 directly and
+# searches the Supreme Court's docket for the caption.
+- id: doj-voter-list-policy-vacated
+  claim: "DOJ's Voter List Maintenance Policy, under which its Civil Rights Division requested states' voter rolls, is set aside and vacated by the D.D.C.'s order of Oct 9, 2026 (Common Cause v. DOJ, 1:26-cv-01352 ECF 52, with its memorandum opinion ECF 51), which that court declined to stay pending appeal on Nov 2, 2026 (ECF 62); DOJ's appeal is D.C. Circuit 26-5362"
+  kind: authored
+  grade: {source: A, info: 1}
+  source: "United States District Court for the District of Columbia, order of Oct 9, 2026 granting partial summary judgment, Common Cause v. U.S. Department of Justice, No. 1:26-cv-01352 (SLS), ECF 52, with its memorandum opinion ECF 51; the order of Nov 2, 2026 denying a stay pending appeal, ECF 62, with its memorandum opinion ECF 61; DOJ's notice of appeal, ECF 55 of Oct 16, docketed as D.C. Circuit No. 26-5362 on Oct 19, 2026"
+  asserted_on: 2026-10-09
+  recheck_after: 2027-01-11
+  falsified_by: "an order staying, vacating or reversing ECF 52, by the D.D.C. (1:26-cv-01352), the D.C. Circuit in 26-5362 or the Supreme Court; the instruments are the D.D.C. docket 1:26-cv-01352 (CourtListener 73218916), read directly at every recheck and on the flags' list since its listing on 2026-12-29, the D.C. Circuit docket 26-5362 (CourtListener 74980940), read directly at every recheck, and a search of the Supreme Court's docket for the caption, since an application or a petition takes a new number"
+  status: active
+  record_instruments: [73218916]
+  record_read:
+    - docket: "73218916"
+      read_on: 2026-12-29
+      through_entry_id: 94447
+      through_entry_at: 2026-12-28
+      verdicts: {}
+  renders_as: "On Oct 9, 2026 a D.D.C. court vacated the DOJ policy those requests were part of (Common Cause v. DOJ), and DOJ has appealed"
 
 # --- derived: no literal values below this line ----------------------------------
 #
