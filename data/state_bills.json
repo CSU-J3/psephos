@@ -48194,8 +48194,8 @@
   {
     "bill_number": "H0013",
     "is_vehicle": false,
-    "last_action": "Filed",
-    "last_action_at": "2026-12-04T00:00:00",
+    "last_action": "Now in Government Operations Subcommittee",
+    "last_action_at": "2026-12-29T00:00:00",
     "session": "2027 Regular Session",
     "state": "FL",
     "state_bill_id": "2166384",
@@ -48210,6 +48210,46 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/FL/bill/H0013/2027",
         "title": "FL H0013: Filed"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 202387,
+        "kind": "item",
+        "occurred_at": "2026-12-29T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/FL/bill/H0013/2027",
+        "title": "FL H0013: Referred to Government Operations Subcommittee"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 202388,
+        "kind": "item",
+        "occurred_at": "2026-12-29T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/FL/bill/H0013/2027",
+        "title": "FL H0013: Referred to Criminal Justice Subcommittee"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 202389,
+        "kind": "item",
+        "occurred_at": "2026-12-29T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/FL/bill/H0013/2027",
+        "title": "FL H0013: Referred to State Affairs Committee"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 202390,
+        "kind": "item",
+        "occurred_at": "2026-12-29T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/FL/bill/H0013/2027",
+        "title": "FL H0013: Now in Government Operations Subcommittee"
       }
     ],
     "title": "Restoration of Voting Rights Database",
