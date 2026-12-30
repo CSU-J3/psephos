@@ -7,7 +7,7 @@
     "date_terminated": "2026-02-05T00:00:00",
     "defendant": "State of Oregon",
     "docket_number": "6:25-cv-01666",
-    "entry_count": 111,
+    "entry_count": 112,
     "entry_moves": [
       {
         "entries": [
@@ -28,7 +28,7 @@
       }
     ],
     "filed_at": "2025-09-16T00:00:00",
-    "latest_entry_at": "2026-03-12T00:00:00",
+    "latest_entry_at": "2026-12-30T00:00:00",
     "plaintiff": "United States",
     "source_url": "https://www.courtlistener.com/docket/71363789/united-states-v-state-of-oregon/",
     "state": "Oregon",
@@ -31494,6 +31494,116 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/74793201/42/united-states-v-kris-warner/",
         "title": "United States v. West Virginia: Order filed"
+      }
+    ]
+  },
+  {
+    "caption": "Common Cause v. DOJ",
+    "case_id": "74980940",
+    "category": "voter-data",
+    "court": "D.C. Circuit",
+    "date_terminated": null,
+    "defendant": "DOJ",
+    "docket_number": "26-5362",
+    "entry_count": 32,
+    "filed_at": "2026-10-19T00:00:00",
+    "latest_entry_at": "2026-12-16T00:00:00",
+    "plaintiff": "Common Cause",
+    "source_url": "https://www.courtlistener.com/docket/74980940/common-cause-v-doj/",
+    "state": null,
+    "status": "pending",
+    "status_checked_at": "2026-12-30T23:41:02.333480+00:00",
+    "superseded_by": null,
+    "timeline": [
+      {
+        "channel": "litigation",
+        "grade": "B2",
+        "id": 202656,
+        "kind": "item",
+        "occurred_at": "2026-10-19T00:00:00",
+        "source_id": "seed-cases",
+        "source_url": "https://www.courtlistener.com/docket/74980940/common-cause-v-doj/",
+        "title": "Common Cause v. U.S. Department of Justice (D.C. Cir.) — voter-data"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 202657,
+        "kind": "item",
+        "occurred_at": "2026-10-19T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74980940/01208899186/common-cause-v-doj/",
+        "title": "Common Cause v. U.S. Department of Justice (D.C. Cir.): NOTICE OF APPEAL [2198767] seeking review of a decision by the U.S. District Court in 1:26-cv-01352-SLS filed by Todd Blanche and DOJ. Appeal assigned USCA Case Number: 26-5362. [2"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 202658,
+        "kind": "item",
+        "occurred_at": "2026-10-19T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74980940/01208899189/common-cause-v-doj/",
+        "title": "Common Cause v. U.S. Department of Justice (D.C. Cir.): CLERK'S ORDER [2198768] filed directing party to file initial submissions: APPELLANT docketing statement due 11/18/2026. APPELLANT certificate as to parties due 11/18/2026. APPELLA"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 202659,
+        "kind": "item",
+        "occurred_at": "2026-11-04T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74980940/01208905364/common-cause-v-doj/",
+        "title": "Common Cause v. U.S. Department of Justice (D.C. Cir.): MOTION [2201924] to stay underlying order pending appeal filed by Todd Blanche and DOJ (Service Date: 11/04/2026 by CM/ECF NDA) Length Certification: 5150. [26-5362] (Wei, Benjamin"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 202660,
+        "kind": "item",
+        "occurred_at": "2026-11-16T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74980940/01208908361/common-cause-v-doj/",
+        "title": "Common Cause v. U.S. Department of Justice (D.C. Cir.): RESPONSE IN OPPOSITION [2203428] to motion for stay pending appeal [2201924-2] filed by Common Cause, Common Cause Education Fund, Linda Duckworth, Ruth Nasrullah, Anthony Nel and "
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 202661,
+        "kind": "item",
+        "occurred_at": "2026-11-23T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74980940/01208911348/common-cause-v-doj/",
+        "title": "Common Cause v. U.S. Department of Justice (D.C. Cir.): REPLY [2204887] filed by Todd Blanche and DOJ to response [2203428-2] [Service Date: 11/23/2026 by CM/ECF NDA] Length Certification: 2529. [26-5362] (Wei, Benjamin) [Entered: 11/23"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 202662,
+        "kind": "item",
+        "occurred_at": "2026-11-24T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74980940/01208911785/common-cause-v-doj/",
+        "title": "Common Cause v. U.S. Department of Justice (D.C. Cir.): CONSENT MOTION [2205147] to participate as amicus curiae [Disclosure Listing: Not Applicable to this Party] filed by Bipartisan Current and Former Members of Congress [Service Date"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 202663,
+        "kind": "item",
+        "occurred_at": "2026-11-24T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74980940/01208911955/common-cause-v-doj/",
+        "title": "Common Cause v. U.S. Department of Justice (D.C. Cir.): CONSENT MOTION [2205241] to participate as amicus curiae [Disclosure Listing: Attached] filed by National Association for the Advancement of Colored People and Lawyers' Committee f"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 202664,
+        "kind": "item",
+        "occurred_at": "2026-11-24T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/74980940/01208911989/common-cause-v-doj/",
+        "title": "Common Cause v. U.S. Department of Justice (D.C. Cir.): CONSENT MOTION [2205253] to participate as amicus curiae [Disclosure Listing: Not Applicable to this Party] filed by Former Employees of the U.S. Department of Justice [Service Dat"
       }
     ]
   },
