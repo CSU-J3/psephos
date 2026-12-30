@@ -16821,6 +16821,16 @@
   },
   {
     "channel": "news",
+    "grade": "C3",
+    "id": 202652,
+    "kind": "item",
+    "occurred_at": "2026-12-29T08:00:00+00:00",
+    "source_id": "google-news",
+    "source_url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQdGk1bmxLaHFjVk9XUHI3a2hPYUljd1k0aEZlQmo4NHNzT2hucVJ3MFduNjFTX3RnemU2Qnd2WmxxQUdBb3o0LWdFQ25vNlFlNWNQMFM3N3VhUmNzR0haMFhqWEY2OU5lMTZjMUpERWRZeHVNS2xiRjZ2TDFZdy1oSFo2MA?oc=5",
+    "title": "Court Cases - Texas DOJ Voter Data Sharing Challenge - Democracy Docket"
+  },
+  {
+    "channel": "news",
     "grade": "B2",
     "id": 201437,
     "kind": "item",
@@ -16888,5 +16898,25 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/trump-dojs-greatest-courtroom-misadventures-of-2026",
     "title": "Trump DOJ’s greatest courtroom misadventures of 2026"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 202649,
+    "kind": "item",
+    "occurred_at": "2026-12-30T16:09:12+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/pro-voting-groups-sue-to-stop-texas-from-handing-unredacted-voter-roll-to-trumps-doj",
+    "title": "Pro-voting groups sue to stop Texas from handing unredacted voter roll to Trump’s DOJ"
+  },
+  {
+    "channel": "news",
+    "grade": "C3",
+    "id": 202648,
+    "kind": "item",
+    "occurred_at": "2026-12-30T19:22:11+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/trumps-proof-of-citizenship-order-for-overseas-voters-unlawful-federal-judge-says",
+    "title": "Trump’s proof of citizenship order for overseas voters ‘unlawful,’ federal judge says"
   }
 ]
