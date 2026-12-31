@@ -33400,12 +33400,12 @@
   {
     "bill_number": "SB0693",
     "is_vehicle": false,
-    "last_action": "Presented To Governor 12/21/2026 8:38 Am",
-    "last_action_at": "2026-12-22T00:00:00",
+    "last_action": "Assigned Pa 0170'26",
+    "last_action_at": "2026-12-23T00:00:00",
     "session": "103rd Legislature",
     "state": "MI",
     "state_bill_id": "2051132",
-    "status": "3",
+    "status": "4",
     "timeline": [
       {
         "channel": "state",
@@ -33636,6 +33636,36 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
         "title": "MI SB0693: Presented To Governor 12/21/2026 8:38 Am"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 203426,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
+        "title": "MI SB0693: Approved By Governor 12/29/2026 1:38 Pm"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 203427,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
+        "title": "MI SB0693: Filed With Secretary Of State 12/29/2026 6:22 Pm"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 203428,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0693/2025",
+        "title": "MI SB0693: Assigned Pa 0170'26"
       }
     ],
     "title": "Elections: scheduling; reference to August primary election in 1851 PA 156; revise to May primary election. Amends sec. 16c of 1851 PA 156 (MCL 46.16c). TIE BAR WITH: SB 0691'25",
@@ -33644,12 +33674,12 @@
   {
     "bill_number": "SB0691",
     "is_vehicle": false,
-    "last_action": "Passed Roll Call #406 Yeas 91 Nays 10 Excused 0 Not Voting 9",
-    "last_action_at": "2026-12-16T00:00:00",
+    "last_action": "Assigned Pa 0168'26",
+    "last_action_at": "2026-12-23T00:00:00",
     "session": "103rd Legislature",
     "state": "MI",
     "state_bill_id": "2051152",
-    "status": "3",
+    "status": "4",
     "timeline": [
       {
         "channel": "state",
@@ -33990,6 +34020,36 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
         "title": "MI SB0691: Presented To Governor 12/21/2026 8:34 Am"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 203400,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Approved By Governor 12/29/2026 1:34 Pm"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 203401,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Filed With Secretary Of State 12/29/2026 6:18 Pm"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 203402,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0691/2025",
+        "title": "MI SB0691: Assigned Pa 0168'26"
       }
     ],
     "title": "Elections: scheduling; August primary election date; eliminate, move primary election date to May, and add the February regular election date. Amends (See bill).",
@@ -33998,12 +34058,12 @@
   {
     "bill_number": "SB0694",
     "is_vehicle": false,
-    "last_action": "Presented To Governor 12/21/2026 8:40 Am",
-    "last_action_at": "2026-12-22T00:00:00",
+    "last_action": "Assigned Pa 0171'26",
+    "last_action_at": "2026-12-23T00:00:00",
     "session": "103rd Legislature",
     "state": "MI",
     "state_bill_id": "2051213",
-    "status": "3",
+    "status": "4",
     "timeline": [
       {
         "channel": "state",
@@ -34244,6 +34304,36 @@
         "source_id": "legiscan",
         "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
         "title": "MI SB0694: Presented To Governor 12/21/2026 8:40 Am"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 203453,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
+        "title": "MI SB0694: Approved By Governor 12/29/2026 1:40 Pm"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 203454,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
+        "title": "MI SB0694: Filed With Secretary Of State 12/29/2026 6:24 Pm"
+      },
+      {
+        "channel": "state",
+        "grade": "B2",
+        "id": 203455,
+        "kind": "item",
+        "occurred_at": "2026-12-23T00:00:00",
+        "source_id": "legiscan",
+        "source_url": "https://legiscan.com/MI/bill/SB0694/2025",
+        "title": "MI SB0694: Assigned Pa 0171'26"
       }
     ],
     "title": "Elections: scheduling; reference to August primary election in the revised judicature act of 1961; revise to May primary election. Amends secs. 550, 550a, 805, 8175 & 8176 of 1961 PA 236 (MCL 600.550 et seq.). TIE BAR WITH: SB 0691'25",
