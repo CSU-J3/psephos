@@ -16938,5 +16938,25 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/the-best-and-worst-of-2026-a-very-strange-year-for-democracy",
     "title": "The best and worst of 2026, a very strange year for democracy"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 203691,
+    "kind": "item",
+    "occurred_at": "2026-12-31T17:47:35+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/texas-argues-pro-voting-lawsuit-cannot-yet-block-it-from-giving-voter-rolls-to-doj",
+    "title": "Texas argues pro-voting lawsuit cannot yet block it from giving voter rolls to DOJ"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 203690,
+    "kind": "item",
+    "occurred_at": "2026-12-31T19:17:59+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/these-states-resolved-to-make-casting-your-ballot-easier-in-2027",
+    "title": "These states resolved to make casting your ballot easier in 2027"
   }
 ]
