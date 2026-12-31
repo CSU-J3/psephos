@@ -24787,7 +24787,7 @@
     "date_terminated": "2026-10-09T00:00:00",
     "defendant": "U.S. Department of Justice",
     "docket_number": "1:26-cv-01352",
-    "entry_count": 108,
+    "entry_count": 109,
     "entry_moves": [
       {
         "entries": [
@@ -25352,6 +25352,26 @@
         "source_id": "courtlistener",
         "source_url": "https://www.courtlistener.com/docket/73218916/common-cause-v-us-department-of-justice/",
         "title": "Common Cause v. U.S. Department of Justice: .Order AND ~Util - Set/Reset Deadlines/Hearings"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 203694,
+        "kind": "item",
+        "occurred_at": "2026-12-29T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73218916/67/common-cause-v-us-department-of-justice/",
+        "title": "Common Cause v. U.S. Department of Justice: NOTICE in Response to Minute Order of December 28, 2026 by TODD W. BLANCHE, U.S. DEPARTMENT OF JUSTICE (Dibblee, Christian) (Entered: 12/29/2026)"
+      },
+      {
+        "channel": "litigation",
+        "grade": "A1",
+        "id": 203695,
+        "kind": "item",
+        "occurred_at": "2026-12-29T00:00:00",
+        "source_id": "courtlistener",
+        "source_url": "https://www.courtlistener.com/docket/73218916/common-cause-v-us-department-of-justice/",
+        "title": "Common Cause v. U.S. Department of Justice: MINUTE ORDER: The Court directs the Parties to appear for a Status Conference on January 4, 2027, at 1:30 PM, in Courtroom 14 (in person) before Judge Sparkle L. Sooknanan. Signed "
       }
     ]
   },

@@ -16958,5 +16958,25 @@
     "source_id": "democracy-docket",
     "source_url": "https://www.democracydocket.com/news-alerts/these-states-resolved-to-make-casting-your-ballot-easier-in-2027",
     "title": "These states resolved to make casting your ballot easier in 2027"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 203930,
+    "kind": "item",
+    "occurred_at": "2026-12-31T21:29:56+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/georgia-democrat-urges-state-supreme-court-to-reinstate-his-midterm-win",
+    "title": "Georgia Democrat urges state Supreme Court to reinstate his midterm win"
+  },
+  {
+    "channel": "news",
+    "grade": "B2",
+    "id": 203929,
+    "kind": "item",
+    "occurred_at": "2026-12-31T23:15:23+00:00",
+    "source_id": "democracy-docket",
+    "source_url": "https://www.democracydocket.com/news-alerts/judge-temporarily-bars-texas-from-handing-voter-data-to-trumps-doj",
+    "title": "Judge temporarily bars Texas from handing voter data to Trump’s DOJ"
   }
 ]
