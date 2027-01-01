@@ -1508,5 +1508,15 @@
     "source_id": "federal-register",
     "source_url": "https://www.federalregister.gov/documents/2026/12/30/2026-26545/certification-of-texas-capital-counsel-mechanism",
     "title": "Certification of Texas Capital Counsel Mechanism"
+  },
+  {
+    "channel": "executive",
+    "grade": "A1",
+    "id": 204331,
+    "kind": "item",
+    "occurred_at": "2027-01-04T00:00:00",
+    "source_id": "federal-register",
+    "source_url": "https://www.federalregister.gov/documents/2027/01/04/2026-26671/extension-of-ukraine-designation-for-temporary-protected-status",
+    "title": "Extension of Ukraine Designation for Temporary Protected Status"
   }
 ]
