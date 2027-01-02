@@ -503,6 +503,17 @@ litigation:
     # forces them to widen. No `state`, which the same test enforces: these sue the
     # President and federal agencies, and stay off the /campaign grid.
     #
+    # TAKEN UNDER AN ORDER, for close cases (Corey, 2026-12-31): an agency action counts
+    # as taken under an order where the complaint says the action implements the order,
+    # or pleads that the agency gave the order as its reason. A shared goal or a
+    # comparison is not enough. EPIC v. USCIS passes on it (its ECF 1 at para. 2,
+    # "agency action to implement Section 2(a)"), and DSCC v. ICE stays out on it
+    # ("part and parcel with" both orders, para. 57). LWV of the United States v. USCIS
+    # passes on it (its ECF 2 at para. 49, USCIS giving section 9 of EO 14248 as a reason
+    # for its ban), and the court's Aug 3 holding that the orders are not the ban's basis
+    # (ECF 59 at 66) does not move it, since the test reads the complaint (Corey, the
+    # same day).
+    #
     # EACH PINS ITS COURTLISTENER ID, checked offline against a text fetched by that id:
     # the six trial dockets' RECAP complaints carry their case numbers in their page
     # headers, and CourtListener's own docket search returned 26-2029 as 74755121,

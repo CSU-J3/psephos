@@ -1065,8 +1065,15 @@
 # entries, read off CourtListener by id on 2026-12-30, the widened test flags one, the
 # NOTICE OF APPEAL of Oct 19 (entry 481920410), as 26-5388's flagged at its bind. The
 # CLERK'S ORDER of Oct 19 setting the initial submissions trims as scheduling, and the
-# docketing line and the 29 filings flag nothing. Check 4 counts it pending until it
-# binds, and no later than `record_instruments_due`.
+# docketing line and the 29 filings flag nothing. Check 4 counted it pending until it
+# bound. It BOUND 2026-12-30 (collect 52862858240, data commit 1d629cd), 32 rows, 94468
+# to 94499, and the recheck flags read 2026-12-31 flagged 94468 alone, the notice of
+# appeal. Corey ruled it noise on 2026-12-31, a SEEDING ARTIFACT, as 26-5388's 94356
+# was: this gate has cited the same notice from its listing, as ECF 55 (row 93548) on
+# the D.D.C. docket. Its reading moved to 94499, read 2026-12-31, in the commit that
+# links 73218916 to 74980940 (scripts/backfill_supersession.py). The widened test's
+# period bar counts this verdict until the exclusion of a flag on an entry filed before
+# its docket's listing is built (Corey, 2026-12-17 and 2026-12-30).
 #
 # THE TEXAS DISPUTE STAYS OFF THE PAGE UNTIL THE COURT RULES (Corey, 2026-12-29).
 #   ECF 64 (Dec 23, row 94441): DOJ's notice that it will request Texas's unredacted voter
@@ -1112,9 +1119,11 @@
       through_entry_at: 2026-12-28
       verdicts: {}
     - docket: "74980940"
-      read_on: 2026-12-30
-      through_entry_id: 0
+      read_on: 2026-12-31
+      through_entry_id: 94499
       through_entry_at: 2026-12-16
+      verdicts:
+        94468: noise    # a seeding artifact (Corey, 2026-12-31): 93548 on 73218916, the same notice
   renders_as: "On Oct 9, 2026 a D.D.C. court vacated the DOJ policy those requests were part of (Common Cause v. DOJ), and DOJ has appealed"
 
 # --- derived: no literal values below this line ----------------------------------

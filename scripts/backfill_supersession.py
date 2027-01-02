@@ -263,6 +263,22 @@ PAIRS = [
     # Both rows read `United States v. Henderson`, NM's caption collision again; the
     # tracker's caption is United States v. Utah. Ruled 2026-12-25 (Corey).
     ("72334921", "2:26-cv-00166", "75571547", "26-4170"),   # UT -> 10th Cir.
+
+    # Common Cause v. DOJ, the second pair with no state on either side, on the LWV
+    # precedent above: both rows sue a federal agency, so neither appears on /campaign.
+    # Its successor is a config seed (2026-12-30, config/sources.yaml), since the UW
+    # tracker carries neither row, bound by collect 52862858240 on 2026-12-30 (data
+    # commit 1d629cd) as rows 94468 to 94499. 73218916 read terminated at its status
+    # check of 2026-10-10T06:07:45Z: date_terminated 2026-10-09, the ECF 52 order vacating
+    # DOJ's Voter List Maintenance Policy. A1 both ways, both in case_entries: forward,
+    # 73218916's row 93600 (CourtListener 481968584, 2026-10-19), `USCA Case Number
+    # 26-5362 for 55 Notice of Appeal to DC Circuit Court`; reverse, 74980940's row 94468
+    # (481920410, the same day), `NOTICE OF APPEAL [2198767] seeking review of a decision
+    # by the U.S. District Court in 1:26-cv-01352-SLS`. The circuit map agrees, D.D.C. ->
+    # D.C. Cir. 73218916 stays seeded and polled while superseded, as Georgia's M.D. Ga.
+    # row is, since the district court still rules on its judgment (docs/gates.yaml,
+    # `doj-voter-list-policy-vacated`). Ruled 2026-12-29 (Corey), to follow the bind.
+    ("73218916", "1:26-cv-01352", "74980940", "26-5362"),   # Common Cause -> D.C. Cir.
 ]
 
 
