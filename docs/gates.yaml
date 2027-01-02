@@ -257,6 +257,29 @@
 # THE RECHECK, 2027-01-05 (Corey, 2026-12-11), the day after 26-5388's dispositive-motion
 # deadline. No ruling is scheduled before it.
 #
+# READ AGAIN 2027-01-02, AND THE SENTENCE STANDS (Corey, 2027-01-02). The planning chat read
+# the dockets at 00:12Z that day, and the commit that moved this recheck read them again the
+# same day, with the Supreme Court's docket searched by caption.
+#   - 1:26-cv-01114 (73131864) holds nothing after Nov 18, its last entry the USCA case number
+#     line for ECF 211 (row 93975). Its two consolidated suits hold nothing after Sep 1,
+#     1:26-cv-01132 (73134260) at ECF 32 and 1:26-cv-01151 (73143746) at ECF 20.
+#   - On 26-5388 the twelve appellant States moved on Dec 23 to dismiss their own appeal
+#     voluntarily ([2210036], CourtListener 490291025, row 94420), and no ruling shows. The
+#     docket's 13 entries end there.
+#   - The Supreme Court's docket search finds no docket from these suits or from 26-5388.
+#     Its searches for "DSCC" (5 items), "Democratic Senatorial Campaign Committee" (6) and
+#     "DSCC v. Trump" (1) were read whole. DSCC is the lead plaintiff below and an appellee
+#     in 26-5388, so any docket from either names it among its parties. Their hits are other
+#     cases, 26A305 and 26A124 among them. The searches for "League of United Latin American
+#     Citizens", "NAACP", "Executive Office of the President" and "Postal Service" were
+#     read on their first page only.
+#   - An order granting the States' dismissal goes in this comment and leaves the sentence as
+#     is, since a voluntary dismissal leaves the injunction standing. So the falsifier names a
+#     D.C. Circuit ruling on the merits of an appeal from ECF 193. Any other order on either
+#     docket goes to Corey first (Corey, 2027-01-02).
+# THE RECHECK, 2027-02-08 (Corey, 2027-01-02), the day eo-14399-s2-3-stayed comes due, with
+# the chip. The paragraph above that sets 2027-01-05 is the recheck as set 2026-12-11.
+#
 # THE FIRST READINGS (2026-09-29), on this entry and the three others that list dockets.
 # CLASS DOCKETS: each watermark is the MAX(id) the gate-coverage D0's dump held for the
 # docket (taken 18:13Z). The D0 labelled its window (entries filed 2026-09-15..09-28, 251
@@ -304,8 +327,8 @@
   grade: {source: A, info: 1}
   source: "United States District Court for the District of Columbia, order of Sep 13, 2026 granting preliminary injunctions, DSCC v. Trump, No. 1:26-cv-01114 (CJN), ECF 193, with League of United Latin American Citizens v. Executive Office of the President, No. 1:26-cv-01132, and NAACP v. Trump, No. 1:26-cv-01151; its memorandum opinion is ECF 192, whose pp. 2-3 carry the rule's issuance at EO 14399's direction"
   asserted_on: 2026-09-13
-  recheck_after: 2027-01-05
-  falsified_by: "an order staying, vacating or modifying the Sep 13 injunction (1:26-cv-01114 ECF 193), by the D.D.C. court, the D.C. Circuit or the Supreme Court, or a D.C. Circuit ruling on an appeal from it (the intervenor States' appeal is 26-5388, docketed Nov 18); the instruments are the D.D.C. docket 1:26-cv-01114 and D.C. Circuit docket 26-5388 (CourtListener 75137677), each read directly at every recheck, with 26-5388 on the flags' list since its seeding on 2026-12-17"
+  recheck_after: 2027-02-08
+  falsified_by: "an order staying, vacating or modifying the Sep 13 injunction (1:26-cv-01114 ECF 193), by the D.D.C. court, the D.C. Circuit or the Supreme Court, or a D.C. Circuit ruling on the merits of an appeal from it (the intervenor States' appeal is 26-5388, docketed Nov 18); the instruments are the D.D.C. docket 1:26-cv-01114 and D.C. Circuit docket 26-5388 (CourtListener 75137677), each read directly at every recheck, with 26-5388 on the flags' list since its seeding on 2026-12-17"
   status: active
   record_instruments: [73131864, 75137677]
   record_instruments_due: 2026-12-19
@@ -1096,6 +1119,28 @@
 #     108th entry. The recheck test passes over its title: the leading dot of
 #     ".Order AND ~Util" keeps it from the order head, and without the dot the trim drops
 #     it as scheduling.
+#   The status conference is in person before Judge Sooknanan on Jan 4, 2027, at 1:30 PM EST
+#     (18:30Z), set by a minute order of Dec 29 (CourtListener 490918743, row 94502). The
+#     2026-12-31 18:17Z slot's collect (b2f478a) took that order in, with ECF 67's docket text
+#     as a second row of 490656117 (94501). Read 2027-01-02, the docket shows nothing after
+#     the minute order.
+#   A Travis County, Texas district court (the 200th) signed a temporary restraining order on
+#     Dec 31, 2026, at 4:40 PM CST (22:40Z), in LULAC v. Howden, No. D-1-GN-26-012336. The
+#     League of United Latin American Citizens and the Texas Alliance for Retired Americans
+#     filed the suit on Dec 29. The order bars the Secretary of State and the directors of the
+#     Elections Division and the Department of Public Safety (DPS) from giving DOJ Social
+#     Security numbers, Texas driver's license numbers, DPS identification numbers and dates
+#     of birth, or any part of them, "contained within the Requested Records". The petition
+#     (para. 4) defines those as the three sets ECF 64 names, the unredacted roll among them.
+#     A roll without the four fields is outside the order. The clerk issues it on the
+#     plaintiffs' $100 bond, it runs 14 days from entry, and the hearing on a temporary
+#     injunction is Jan 14 at 9:00 AM CST (15:00Z). The order and the petition (A1) are linked
+#     on Democracy Docket's case page (item 202652) and were read through a web fetch on
+#     2027-01-02. Judge Maria Cantú Hexsel's name comes off Democracy Docket's report (item
+#     203929, B2), which dates the suit to Wednesday (Dec 30). The petition's file stamp reads
+#     Dec 29, 10:10 PM. It is a state-court order, so CourtListener carries no docket for it.
+#   Texas stays off the page until Judge Sooknanan rules (Corey, 2027-01-02), and the direct
+#   read of 73218916 on Jan 6 stands.
 #   An order enforcing ECF 52 leaves the sentence standing. An order staying, vacating or
 #   reversing it is the falsifier.
 #

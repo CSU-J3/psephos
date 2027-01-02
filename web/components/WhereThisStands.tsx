@@ -211,7 +211,7 @@ export function WhereThisStands({ docketRows, bills, stateBills, collectedAt }: 
                 <span>
                   <Grade grade="A1" dense /> the USPS rule in D.D.C. per docket{" "}
                   <span className="whitespace-nowrap">1:26-cv-01114</span>{" "}
-                  <span className="rk">recheck by Jan 5, 2027</span>
+                  <span className="rk">recheck by Feb 8, 2027</span>
                 </span>
                 <span>
                   <Grade grade="A1" dense /> the USPS rule in D. Mass. per Supreme Court docket 26A305{" "}
