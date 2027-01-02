@@ -24831,7 +24831,7 @@
     "state": null,
     "status": "terminated",
     "status_checked_at": "2026-10-10T06:07:45.181303+00:00",
-    "superseded_by": null,
+    "superseded_by": "74980940",
     "timeline": [
       {
         "channel": "litigation",
@@ -31762,7 +31762,7 @@
     "source_url": "https://www.courtlistener.com/docket/75137677/dscc-v-donald-trump/",
     "state": null,
     "status": "pending",
-    "status_checked_at": "2027-01-01T07:13:57.026971+00:00",
+    "status_checked_at": "2027-01-02T06:43:41.210837+00:00",
     "superseded_by": null,
     "timeline": [
       {
