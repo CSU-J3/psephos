@@ -25,12 +25,14 @@
 #      data/cases.json, or is a pinned seed not yet bound while the record's clock
 #      is on or before the entry's `record_instruments_due` (2026-09-28 on the
 #      first seeds, 2026-12-19 on 26-5388's, 2027-01-01 on 26-5362's)
-#   5. COVERAGE (2026-09-29): every docket of the executive-order class is on some
-#      active or stale authored entry's `record_instruments`, or carries a recorded
-#      reason on its seed in config/sources.yaml (`gate_coverage`) -- consolidated
-#      into a listed lead, quoting the notice that says so, or read through a date
-#      with no order bearing on any claim. No grace: a seed commit is red until
-#      someone has read its orders.
+#   5. COVERAGE (2026-09-29, widened to the related suits 2026-12-30): every docket of
+#      the executive-order class or a related suit is on some active or stale authored
+#      entry's `record_instruments`, or carries a recorded reason on its seed in
+#      config/sources.yaml (`gate_coverage`) -- consolidated into a listed lead,
+#      quoting the notice that says so, or read through a date with no order bearing on
+#      any claim. A reason needs its seed to pin `case_id`, and a class seed neither
+#      held nor pinned reads red. A seed commit is red until someone has read its orders,
+#      with no grace period.
 #
 # READINGS (2026-09-29). An entry with `record_instruments` carries `record_read`, one
 # item per listed docket and no other:

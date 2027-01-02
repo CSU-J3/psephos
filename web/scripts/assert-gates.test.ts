@@ -21,23 +21,28 @@ const SCRIPT = join(WEB, "scripts", "assert-gates.mjs");
 
 type Seed = Record<string, unknown> & { case_id?: string; category?: string };
 type Gate = Record<string, unknown> & { id: string };
+type Row = Record<string, unknown> & { case_id: string };
 
 const realGates = (): Gate[] => YAML.parse(readFileSync(join(REPO, "docs", "gates.yaml"), "utf8"));
 const realSources = () => YAML.parse(readFileSync(join(REPO, "config", "sources.yaml"), "utf8"));
 const realCases = () => JSON.parse(readFileSync(join(REPO, "data", "cases.json"), "utf8"));
 
 function run(
-  mutate: { gates?: (g: Gate[]) => void; seeds?: (s: Seed[]) => void; clock?: string } = {}
+  mutate: {
+    gates?: (g: Gate[]) => void; seeds?: (s: Seed[]) => void; cases?: (r: Row[]) => void; clock?: string;
+  } = {}
 ) {
   const dir = mkdtempSync(join(tmpdir(), "assert-gates-"));
   const gates = realGates();
   const sources = realSources();
+  const cases = realCases();
   const clock = mutate.clock ?? defaultClock();
   mutate.gates?.(gates);
   mutate.seeds?.(sources.litigation.seed_cases);
+  mutate.cases?.(cases);
   writeFileSync(join(dir, "gates.yaml"), YAML.stringify(gates));
   writeFileSync(join(dir, "sources.yaml"), YAML.stringify(sources));
-  writeFileSync(join(dir, "cases.json"), JSON.stringify(realCases()));
+  writeFileSync(join(dir, "cases.json"), JSON.stringify(cases));
   // A clock before every real recheck date, so check 3 stays quiet and each case fails
   // on its planted fault alone.
   writeFileSync(join(dir, "generated_at.json"),
@@ -87,6 +92,30 @@ const newSeed = (extra: Record<string, unknown>): Seed => ({
   caption: "Planted v. Test", docket_number: "1:26-cv-99999", court: "D.D.C.", court_id: "dcd",
   category: "executive-order", order: "EO 14399", case_id: "99999999", notes: "planted", ...extra,
 });
+// A related suit's seed and a DOJ filing's, with their held rows and a gate listing a
+// docket, all planted under ids and docket numbers of this test's own, so no real row is
+// assumed (Corey, 2026-12-30).
+const RELATED = "99999990";
+const DOJ = "99999991";
+const relatedSeed = (extra: Record<string, unknown> = {}): Seed => ({
+  caption: "Planted League v. U.S. Department of Tests", docket_number: "1:26-cv-99990", court: "D.D.C.",
+  court_id: "dcd", category: "voter-data", case_id: RELATED, notes: "planted", ...extra,
+});
+const dojSeed = (extra: Record<string, unknown> = {}): Seed => ({
+  caption: "United States of America v. Planted State", docket_number: "1:26-cv-99991", court: "D.D.C.",
+  court_id: "dcd", category: "voter-data", case_id: DOJ, notes: "planted", ...extra,
+});
+const heldRow = (id: string, of: Seed, plaintiff: string): Row => ({
+  case_id: id, docket_number: of.docket_number, court: of.court, caption: of.caption, plaintiff,
+  defendant: "Planted", category: of.category, status: "pending", superseded_by: null, timeline: [],
+});
+const listingGate = (docket: string, clock: string): Gate => ({
+  id: "planted-listing", kind: "authored", claim: "planted", source: "planted", falsified_by: "planted",
+  grade: { source: "A", info: 1 }, asserted_on: clock, recheck_after: plusDays(clock, 30), status: "active",
+  record_instruments: [docket],
+  record_read: [{ docket, read_on: clock, through_entry_id: 0, through_entry_at: clock, verdicts: {} }],
+});
+const noClaimOrder = (d: string) => ({ unlisted: "no-claim-order", read_through: d, ruled: "test, 2026-12-30" });
 
 describe("check 5, coverage, on the real files", () => {
   it("passes, with both consolidated members found on the lead's timeline", () => {
@@ -159,14 +188,17 @@ describe("check 5 fails every planted gap with exit 5", () => {
   });
 
   it("a member consolidated into a listed docket outside the class fails", () => {
+    // Since the related suits joined the class (2026-12-30), every listed real docket is in
+    // it, so the docket outside it is a planted DOJ filing, held and listed.
+    const clock = defaultClock();
     const { code, out } = run({
-      seeds: (s) => {
-        const gc = seed(s, MEMBERS[0]).gate_coverage as Record<string, unknown>;
-        gc.into = "73544809"; // 26-5243: voter-data, listed on dhs-save-system-stayed
-      },
+      clock,
+      seeds: (s) => { (seed(s, MEMBERS[0]).gate_coverage as Record<string, unknown>).into = DOJ; },
+      cases: (r) => { r.push(heldRow(DOJ, dojSeed(), "United States")); },
+      gates: (g) => { g.push(listingGate(DOJ, clock)); },
     });
     expect(code, out).toBe(5);
-    expect(out).toMatch(/FAIL  73134260 .*consolidated into 73544809, which is not a class docket/);
+    expect(out).toMatch(new RegExp(`FAIL  73134260 .*consolidated into ${DOJ}, which is not a class docket`));
   });
 
   it("a stale gate still lists its dockets, and a lead listed there still clears its members", () => {
@@ -194,16 +226,15 @@ describe("check 5 fails every planted gap with exit 5", () => {
     expect(out).toMatch(/FAIL  99999999 1:26-cv-99999 -- on no gate's record_instruments/);
   });
 
-  it("a reason on a seed outside the class fails", () => {
-    const { code, out } = run({
-      seeds: (s) => {
-        const other = s.find((x) => x.case_id && x.category !== "executive-order");
-        if (!other) throw new Error("no non-class seed");
-        other.gate_coverage = { unlisted: "no-claim-order", read_through: "2026-09-29", ruled: "test" };
-      },
-    });
-    expect(code, out).toBe(5);
-    expect(out).toMatch(/carries a coverage reason outside the class/);
+  it("a reason on a seed outside the class fails: a DOJ filing's, held or not", () => {
+    const withReason = { seeds: (s: Seed[]) => { s.push(dojSeed({ gate_coverage: noClaimOrder("2026-09-29") })); } };
+    const expected = new RegExp(`FAIL  seed ${DOJ} 1:26-cv-99991 -- carries a coverage reason outside the class`);
+    const unheld = run(withReason);
+    expect(unheld.code, unheld.out).toBe(5);
+    expect(unheld.out).toMatch(expected);
+    const held = run({ ...withReason, cases: (r) => { r.push(heldRow(DOJ, dojSeed(), "United States")); } });
+    expect(held.code, held.out).toBe(5);
+    expect(held.out).toMatch(expected);
   });
 
   it("no-claim-order past the record's clock plus a day fails; on it, passes", () => {
@@ -229,6 +260,93 @@ describe("check 5 fails every planted gap with exit 5", () => {
     });
     expect(code, out).toBe(0);
     expect(out).toMatch(/PASS  99999999 .*its record on 99999999 is PENDING, not yet held/);
+  });
+});
+
+// THE RELATED SUITS (planned 2026-12-29, APPROVED 2026-12-30 with a related seed joining
+// the class at its seed commit). The plan's three tests are the first two here and the DOJ
+// filing's reason above. Corey's three additions of 2026-12-30 follow the two, then an
+// unheld EO seed pinning nothing (Corey, 2027-01-02), and the last three hold the
+// seed-to-row reading both ways and the guard on a reason.
+describe("check 5 covers the related suits", () => {
+  const held = (r: Row[]) => { r.push(heldRow(RELATED, relatedSeed(), "Planted League")); };
+
+  it("an unlisted related row reads red", () => {
+    const { code, out } = run({ cases: held });
+    expect(code, out).toBe(5);
+    expect(out).toMatch(new RegExp(`FAIL  ${RELATED} 1:26-cv-99990 -- on no gate's record_instruments`));
+  });
+
+  it("a reason on a related seed passes", () => {
+    const clock = defaultClock();
+    const { code, out } = run({ clock, cases: held,
+      seeds: (s) => { s.push(relatedSeed({ gate_coverage: noClaimOrder(clock) })); } });
+    expect(code, out).toBe(0);
+    expect(out).toMatch(new RegExp(`PASS  ${RELATED} 1:26-cv-99990 -- read through ${clock}`));
+  });
+
+  it("an unheld, unlisted related seed reads red at its seed commit", () => {
+    const { code, out } = run({ seeds: (s) => { s.push(relatedSeed()); } });
+    expect(code, out).toBe(5);
+    expect(out).toMatch(new RegExp(`FAIL  ${RELATED} 1:26-cv-99990 -- on no gate's record_instruments`));
+  });
+
+  it("an unheld related seed with a reason passes", () => {
+    const clock = defaultClock();
+    const { code, out } = run({ clock, seeds: (s) => { s.push(relatedSeed({ gate_coverage: noClaimOrder(clock) })); } });
+    expect(code, out).toBe(0);
+    expect(out).toMatch(new RegExp(`PASS  ${RELATED} 1:26-cv-99990 -- read through ${clock}`));
+  });
+
+  it("an unheld related seed with no case_id reads red", () => {
+    const { code, out } = run({ seeds: (s) => { const x = relatedSeed(); delete x.case_id; s.push(x); } });
+    expect(code, out).toBe(5);
+    expect(out).toMatch(/FAIL  seed 1:26-cv-99990 D\.D\.C\. -- in the class, not yet held, pinning no case_id/);
+  });
+
+  it("an unheld EO seed with no case_id reads red, with a reason and without one", () => {
+    // The rule for a seed neither held nor pinned covers the whole class (Corey, 2027-01-02).
+    const clock = defaultClock();
+    const expected = /FAIL  seed 1:26-cv-99999 D\.D\.C\. -- in the class, not yet held, pinning no case_id/;
+    for (const extra of [{}, { gate_coverage: noClaimOrder(clock) }]) {
+      const { code, out } = run({ clock, seeds: (s) => { const x = newSeed(extra); delete x.case_id; s.push(x); } });
+      expect(code, out).toBe(5);
+      expect(out).toMatch(expected);
+    }
+  });
+
+  it("a seed that pins no case_id reads as the row held for its docket number and court", () => {
+    const { code, out } = run({ cases: held, seeds: (s) => { const x = relatedSeed(); delete x.case_id; s.push(x); } });
+    expect(code, out).toBe(5);
+    expect(out).toMatch(new RegExp(`FAIL  ${RELATED} 1:26-cv-99990 -- on no gate's record_instruments`));
+    expect(out).not.toMatch(/pinning no case_id/);
+  });
+
+  it("a reason on a held seed that pins no case_id reads red, a related seed's or an EO seed's", () => {
+    // tools/recheck_flags.py watches a no-claim-order reason only on a pinned seed, so a
+    // reason it can't watch clears nothing (the build's review, 2027-01-02).
+    const clock = defaultClock();
+    const unpinned = (x: Seed) => { delete x.case_id; return x; };
+    const related = run({ clock, cases: held,
+      seeds: (s) => { s.push(unpinned(relatedSeed({ gate_coverage: noClaimOrder(clock) }))); } });
+    expect(related.code, related.out).toBe(5);
+    expect(related.out).toMatch(
+      new RegExp(`FAIL  ${RELATED} 1:26-cv-99990 -- carries a coverage reason on a seed that pins no case_id`));
+    const eo = run({ clock,
+      seeds: (s) => { s.push(unpinned(newSeed({ gate_coverage: noClaimOrder(clock) }))); },
+      cases: (r) => { r.push(heldRow("99999999", newSeed({}), "Planted Committee")); } });
+    expect(eo.code, eo.out).toBe(5);
+    expect(eo.out).toMatch(/FAIL  99999999 1:26-cv-99999 -- carries a coverage reason on a seed that pins no case_id/);
+  });
+
+  it("once the row is held, its plaintiff is read over the seed's caption", () => {
+    // Captioned as a civil-society suit, held as DOJ's filing: out of the class, so no red.
+    const { code, out } = run({
+      seeds: (s) => { s.push(relatedSeed()); },
+      cases: (r) => { r.push(heldRow(RELATED, relatedSeed(), "United States")); },
+    });
+    expect(code, out).toBe(0);
+    expect(out).not.toContain(RELATED);
   });
 });
 

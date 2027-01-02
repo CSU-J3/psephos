@@ -122,7 +122,10 @@ export function dojFilings<T extends DocketLike>(rows: readonly T[]): T[] {
  *
  *  NAMED BY BOTH EXCLUSIONS, not as the complement of one. It was `!isDojFiling` until
  *  the class existed, and under that definition every EO challenge seeded would have
- *  joined this count, under a clause that names its three captions. */
+ *  joined this count, under a clause that names its three captions.
+ *
+ *  assert-gates check 5 covers this set too (2026-12-30), through a copy of these tests in
+ *  scripts/coverage-class.mjs that scripts/coverage-class.test.ts holds to this one. */
 export function relatedSuits<T extends DocketLike>(rows: readonly T[]): T[] {
   return rows.filter((r) => !isEoChallenge(r) && !isDojFiling(r));
 }

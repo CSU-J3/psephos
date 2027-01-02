@@ -21,15 +21,17 @@
  *      neither held in data/cases.json nor a pinned seed awaiting its bind
  *   5  COVERAGE failed -- a class docket on no active or stale claim's list with no valid
  *      reason, a listed docket still carrying a reason, a reason on a seed outside the
- *      class, or an empty class; the FAIL lines say which, and each carries its own fix
+ *      class, a reason on a seed that pins no `case_id`, a class seed neither held nor
+ *      pinning one, or an empty class; the FAIL lines say which, and each carries its own
+ *      fix
  *
  * CHECK 5, COVERAGE (Corey, 2026-09-29). Check 4 confirms that a LISTED docket is held;
  * it reads none of its orders (the recheck flags, tools/recheck_flags.py and
  * coverage_audit section 9, report order-like entries above a listed docket's reading).
  * Neither could have caught the case that prompted this check, 1:26-cv-01114, whose
  * Sep 13 injunction sat unread on a docket no gate listed until a hand-read found it.
- * So every docket of the class -- `category: executive-order`, on a seed or a held
- * row -- must be on some active or stale authored claim's `record_instruments`, or carry
+ * So every docket of the class -- `category: executive-order` or a related suit, on a
+ * seed or a held row -- must be on some active or stale authored claim's `record_instruments`, or carry
  * a reason on its seed in config/sources.yaml, `gate_coverage`, in a closed vocabulary:
  *
  *   consolidated    -- `into` a class docket that is itself listed (reasons do not
@@ -58,9 +60,21 @@
  * member is watched only as far as its orders land on its listed lead. A shape error in a
  * reason is exit 3, like any malformed register.
  *
- * THE CLASS IS THE EXECUTIVE-ORDER DOCKETS ONLY (ruled). The voter-data rows' page
- * figures are derived gates, read from the record every render; scoping them in would
- * turn 53 rows red to be cleared by 53 stamps.
+ * THE CLASS IS THE EXECUTIVE-ORDER DOCKETS AND THE RELATED SUITS (ruled 2026-09-29,
+ * widened 2026-12-30). The related suits are the dockets that are neither an EO challenge
+ * nor a DOJ filing, the two tests `relatedSuits` applies in web/lib/stands.ts, the EO test
+ * first; scripts/coverage-class.mjs carries them, and its test holds them to the page's
+ * sets. The widening is for the Oct 9 vacatur in Common Cause v. DOJ, unread for 81 days
+ * on a docket no gate listed while this check read executive-order dockets alone. A
+ * related seed joins the class at its seed commit (Corey, 2026-12-30): until its row is
+ * held the check reads its plaintiff off the caption, the text before " v. ", and off the
+ * row from then on. A seed that pins no `case_id` is matched to its held row on docket
+ * number and court, as check 4 matches the collector's reuse path, and a class seed that
+ * is neither held nor pinned reads red, since no gate can list it. A reason on a seed
+ * that pins no `case_id` reads red too: tools/recheck_flags.py watches a no-claim-order
+ * reason only on a pinned seed (the build's review, 2027-01-02). DOJ's own suits stay
+ * out: their page figures are derived gates, read from the record every render, and
+ * scoping them in would turn 53 rows red to be cleared by 53 stamps.
  *
  * READINGS (2026-09-29). An authored claim with `record_instruments` carries
  * `record_read`, one item per listed docket and no other, each with `docket`, `read_on`,
@@ -137,6 +151,7 @@ import { createRequire } from "node:module";
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { inCoverageClass, seedAsRow } from "./coverage-class.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -166,9 +181,6 @@ const EXIT_CANNOT_RUN = 3;
 const EXIT_HELD = 4;
 const EXIT_COVERAGE = 5;
 
-/** The class check 5 covers (ruled 2026-09-29): read off `category` alone, as the page
- *  reads it (web/lib/stands.ts isEoChallenge). */
-const COVERAGE_CLASS = new Set(["executive-order"]);
 /** Each reason kind's exact keys. A key outside them is a malformed register. */
 const COVERAGE_KEYS = {
   consolidated: ["unlisted", "into", "record", "ruled"],
@@ -733,7 +745,7 @@ function coverageShapeProblems(seeds) {
 
 /** Check 5. Returns a cannot-run message instead of exiting, as check 4 does. */
 function checkCoverage(gates, today) {
-  console.log(`\n--- coverage, the executive-order class against the gates' lists ---`);
+  console.log(`\n--- coverage, the executive-order class and the related suits against the gates' lists ---`);
   if (!existsSync(SOURCES_PATH)) return `no sources file at ${SOURCES_PATH}`;
   let doc;
   try {
@@ -756,14 +768,33 @@ function checkCoverage(gates, today) {
   if (!Array.isArray(rows)) return `${CASES_PATH} must be a list of cases`;
 
   const heldById = new Map(rows.map((r) => [String(r?.case_id), r]));
-  // The class: every seed marked, and every held row marked (a row the collector holds
-  // under a mark its seed no longer carries is still on the page).
+  // A seed's held row: the row under its pinned id, or, for a seed that pins none, the row
+  // the collector resolved it to, matched on docket number and court as check 4 matches
+  // the reuse path. LWV's two seeds and Common Cause's D.D.C. seed pin no id.
+  const pinned = (s) => s?.case_id !== undefined && s?.case_id !== null;
+  const heldFor = (s) => pinned(s)
+    ? heldById.get(String(s.case_id)) ?? null
+    : rows.find((r) => r?.docket_number === s?.docket_number && r?.court === s?.court) ?? null;
+  const read = seeds.map((s) => {
+    const row = heldFor(s);
+    return { s, row, asRow: seedAsRow(s, row) };
+  });
+
+  // The class: every seed in it, keyed by its held row's id, or by its pin until it is held,
+  // and every held row in it (a row the collector holds under a mark its seed no longer
+  // carries is still on the page). A related seed joins at its seed commit (Corey,
+  // 2026-12-30). A class seed neither held nor pinned can go on no gate's list, and reads
+  // red, an EO seed's as a related one's (Corey, 2027-01-02).
   const cls = new Map();
-  for (const s of seeds)
-    if (COVERAGE_CLASS.has(s?.category) && s?.case_id !== undefined && s?.case_id !== null)
-      cls.set(String(s.case_id), { docket: s.docket_number, seed: s });
+  const unpinned = [];
+  for (const { s, row, asRow } of read) {
+    if (!inCoverageClass(asRow)) continue;
+    if (row) cls.set(String(row.case_id), { docket: row.docket_number, seed: s });
+    else if (pinned(s)) cls.set(String(s.case_id), { docket: s.docket_number, seed: s });
+    else unpinned.push(s);
+  }
   for (const r of rows)
-    if (COVERAGE_CLASS.has(r?.category) && !cls.has(String(r.case_id)))
+    if (inCoverageClass(r) && !cls.has(String(r.case_id)))
       cls.set(String(r.case_id), { docket: r.docket_number, seed: null });
   // Active or stale, never falsified: a retracted claim reads nothing.
   const listed = new Map();
@@ -771,18 +802,29 @@ function checkCoverage(gates, today) {
     if (g.kind === "authored" && g.status !== "falsified" && Array.isArray(g.record_instruments))
       for (const c of g.record_instruments.map(String)) listed.set(c, [...(listed.get(c) ?? []), g.id]);
 
-  for (const s of seeds)
-    if (s?.gate_coverage !== undefined && !COVERAGE_CLASS.has(s?.category))
+  for (const { s, asRow } of read)
+    if (s?.gate_coverage !== undefined && !inCoverageClass(asRow))
       check(false, `seed ${s.case_id ?? s.docket_number} ${s.docket_number} -- carries a coverage reason outside the class`,
-        `\`gate_coverage\` is read on ${[...COVERAGE_CLASS].join(", ")} seeds only; remove it`);
+        "`gate_coverage` is read on executive-order seeds and related suits only, and a DOJ filing is neither; remove it");
 
   check(cls.size > 0, `the class holds at least one docket (${cls.size})`);
+  for (const s of unpinned)
+    check(false, `seed ${s.docket_number} ${s.court} -- in the class, not yet held, pinning no case_id`,
+      "No gate can list it without an id: pin its CourtListener docket id as `case_id` on the seed.");
   for (const [c, { docket, seed }] of [...cls].sort()) {
     const reason = seed?.gate_coverage;
     const label = `${c} ${docket}`;
     if (listed.has(c)) {
       check(!reason, `${label} -- listed on ${listed.get(c).join(", ")}`,
         reason ? "it also carries a coverage reason on its seed: a listed docket needs none; remove the reason" : undefined);
+      continue;
+    }
+    // A reason the recheck flags can't watch clears nothing: reason_readings keys a
+    // no-claim-order reason on the seed's pinned id.
+    if (reason && !pinned(seed)) {
+      check(false, `${label} -- carries a coverage reason on a seed that pins no case_id`,
+        "The recheck flags watch a reason only on a pinned seed (tools/recheck_flags.py reason_readings): " +
+          "pin its CourtListener docket id as `case_id` on the seed.");
       continue;
     }
     if (!reason) {
